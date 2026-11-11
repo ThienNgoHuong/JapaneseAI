@@ -496,3 +496,5 @@ appsettings.Development.json
 # Frontend (sau này)
 node_modules/
 dist/
+
+/data/

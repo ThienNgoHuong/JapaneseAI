@@ -16,5 +16,7 @@ namespace JapaneseAI.DAL.Entities
 
         public ICollection<VocabularyReading> Readings { get; set; } = new List<VocabularyReading>();
         public ICollection<VocabularySense> Senses { get; set; } = new List<VocabularySense>();
+
+        public ICollection<VocabularyKanjiForm> KanjiForms { get; set; } = new List<VocabularyKanjiForm>();
     }
 }

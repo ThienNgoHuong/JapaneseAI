@@ -53,5 +53,59 @@ namespace JapaneseAI.BLL.Services
                 JlptLevel = vocabulary.JlptLevel
             };
         }
+
+        public async Task<List<VocabularySearchResponse>> SearchDetailedAsync(string keyword, int limit = 20, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(keyword))
+            {
+                throw new ArgumentException("Search Keyword is required.");
+            }
+
+            keyword = keyword.Trim();
+
+            if (keyword.Length > 100)
+            {
+                throw new ArgumentException("Search Keyword is too long.");
+            }
+
+            if (limit < 1 || limit > 50)
+                throw new ArgumentOutOfRangeException(nameof(limit));
+
+            var vocabularies = await _repository.SearchDetailedAsync(keyword, limit, cancellationToken);
+
+            return vocabularies.Select(v => new VocabularySearchResponse
+            {
+                Id = v.Id,
+                Word = v.Word,
+                JlptLevel = v.JlptLevel,
+                KanjiForms = v.KanjiForms
+                    .OrderBy(k => k.SortOrder)
+                    .Select(k => k.Text)
+                    .ToList(),
+
+                Readings = v.Readings
+                    .OrderBy(r => r.SortOrder)
+                    .Select(r => r.Reading)
+                    .ToList(),
+
+                Senses = v.Senses
+                    .OrderBy(s => s.Order)
+                    .Select(s => new VocabularySenseResponse
+                {
+                    Order = s.Order,
+                    EnglishMeanings = s.Glosses
+                        .Where(g => g.Language == "eng")
+                        .OrderBy(g => g.SortOrder)
+                        .Select(g => g.Meaning)
+                        .ToList(),
+
+                    VietnameseMeanings = s.Glosses
+                        .Where(g => g.Language == "vie")
+                        .OrderBy(g => g.SortOrder)
+                        .Select(g => g.Meaning)
+                        .ToList()
+                }).ToList()
+            }).ToList();
+        }
     }
 }

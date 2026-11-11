@@ -50,5 +50,32 @@ namespace JapaneseAI.Api.Controllers
             }
             return Ok(result);
         }
+
+        [HttpGet("search/v2")]
+        public async Task<IActionResult> SearchV2([FromQuery] string? q, [FromQuery] int limit = 20, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(q))
+                return BadRequest(new
+                {
+                    message = "Search keyword is required."
+                });
+
+            if (q.Trim().Length > 100)
+                return BadRequest(new
+                {
+                    message = "Search Keyword is too long"
+                });
+
+            if (limit < 1 || limit > 50)
+                return BadRequest(new
+                {
+                    message = "Limit must be between 1 and 50."
+                });
+
+            var result = await _service.SearchDetailedAsync(
+                q, limit, cancellationToken);
+
+            return Ok(result);
+        }
     }
 }

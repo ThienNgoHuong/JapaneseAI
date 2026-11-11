@@ -7,10 +7,16 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+
+
+
 // Add services to the container.
 
 builder.Services.AddScoped<IVocabularyRepository, VocabularyRepository>();
 builder.Services.AddScoped<IVocabularyService, VocabularyService>();
+
+builder.Services.AddScoped<IJmdictImportRepository, JmdictImportRepository>();
+builder.Services.AddScoped<IJmdictImportService, JmdictImportService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -24,6 +30,24 @@ builder.Services.AddControllers();
 
 
 var app = builder.Build();
+
+if (args.Length >= 2 && args[0] == "--import-jmdict")
+{
+    if (!app.Environment.IsDevelopment())
+        throw new InvalidOperationException(
+            "Import is only enabled in Development.");
+
+    using var scope = app.Services.CreateScope();
+
+    var importer = scope.ServiceProvider
+        .GetRequiredService<IJmdictImportService>();
+
+    var count = await importer.ImportAsync(args[1]);
+
+    Console.WriteLine($"Imported {count} vocabulary entries.");
+
+    return;
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

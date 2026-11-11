@@ -15,6 +15,9 @@ namespace JapaneseAI.DAL.Context
         public DbSet<Vocabulary> Vocabularies => Set<Vocabulary>();
         public DbSet<VocabularyReading> VocabularyReadings => Set<VocabularyReading>();
         public DbSet<VocabularySense> VocabularySenses => Set<VocabularySense>();
+        public DbSet<VocabularyKanjiForm> VocabularyKanjiForms => Set<VocabularyKanjiForm>();
+        public DbSet<VocabularyGloss> VocabularyGlosses => Set<VocabularyGloss>();
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -42,6 +45,31 @@ namespace JapaneseAI.DAL.Context
                 entity.Property(x => x.Meaning).IsRequired().HasMaxLength(1000);
                 entity.Property(x => x.Language).HasMaxLength(10);
                 entity.HasOne(x => x.Vocabulary).WithMany(x => x.Senses).HasForeignKey(x => x.VocabularyId);
+            });
+
+            modelBuilder.Entity<VocabularyKanjiForm>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+                entity.Property(x => x.Text).IsRequired().HasMaxLength(200);
+                entity.HasIndex(x => new
+                {
+                    x.VocabularyId,
+                    x.SortOrder
+                });
+                entity.HasOne(x => x.Vocabulary).WithMany(x => x.KanjiForms).HasForeignKey(x => x.VocabularyId);
+            });
+
+            modelBuilder.Entity<VocabularyGloss>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+                entity.Property(x => x.Language).IsRequired().HasMaxLength(10);
+                entity.Property(x => x.Meaning).IsRequired().HasMaxLength(1000);
+                entity.HasIndex(x => new
+                {
+                    x.VocabularySenseId,
+                    x.Language
+                });
+                entity.HasOne(x => x.VocabularySense).WithMany(x => x.Glosses).HasForeignKey(x => x.VocabularySenseId);
             });
         }
     }

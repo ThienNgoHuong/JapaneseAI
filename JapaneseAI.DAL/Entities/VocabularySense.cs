@@ -12,5 +12,7 @@ namespace JapaneseAI.DAL.Entities
         public string Language { get; set; } = "eng";
         public int Order { get; set; }
         public Vocabulary Vocabulary { get; set; } = null!;
+
+        public ICollection<VocabularyGloss> Glosses { get; set; } = new List<VocabularyGloss>();
     }
 }

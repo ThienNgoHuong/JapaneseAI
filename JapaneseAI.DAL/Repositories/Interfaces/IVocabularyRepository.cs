@@ -9,5 +9,7 @@ namespace JapaneseAI.DAL.Repositories.Interfaces
     {
         Task<List<Vocabulary>> SearchAsync(string keyword, CancellationToken cancellationToken = default);
         Task<Vocabulary?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
+
+        Task<List<Vocabulary>> SearchDetailedAsync(string keyword, int limit, CancellationToken cancellationToken = default);
     }
 }
