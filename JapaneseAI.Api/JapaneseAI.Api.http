@@ -1,0 +1,6 @@
+@JapaneseAI.Api_HostAddress = http://localhost:5223
+
+GET {{JapaneseAI.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

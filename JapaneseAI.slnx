@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="JapaneseAI.Api/JapaneseAI.Api.csproj" />
+  <Project Path="JapaneseAI.BLL/JapaneseAI.BLL.csproj" />
+  <Project Path="JapaneseAI.DLL/JapaneseAI.DLL.csproj" />
+  <Project Path="JapaneseAI.Service/JapaneseAI.Service.csproj" />
+</Solution>
