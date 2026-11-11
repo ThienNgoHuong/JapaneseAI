@@ -1,4 +1,5 @@
 ﻿using JapaneseAI.BLL.Interfaces;
+using JapaneseAI.BLL.Services;
 using Microsoft.AspNetCore.Mvc;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
@@ -80,10 +81,22 @@ namespace JapaneseAI.Api.Controllers
                     message = "Limit must be between 1 and 50."
                 });
 
-            var result = await _service.SearchDetailedAsync(
-                q, limit, cancellationToken);
+            try
+            {
+                var results = await _service.SearchDetailedAsync(
+                    q,
+                    limit,
+                    cancellationToken);
 
-            return Ok(result);
+                return Ok(results);
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested)
+            {
+                // Client đã ngắt kết nối hoặc hủy request.
+                // Không có response nào cần gửi nữa.
+                return new EmptyResult();
+            }
         }
     }
 }
