@@ -1,9 +1,16 @@
-using JapaneseAI.DLL.Context;
+using JapaneseAI.BLL.Interfaces;
+using JapaneseAI.BLL.Services;
+using JapaneseAI.DAL.Context;
+using JapaneseAI.DAL.Repositories;
+using JapaneseAI.DAL.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+
+builder.Services.AddScoped<IVocabularyRepository, VocabularyRepository>();
+builder.Services.AddScoped<IVocabularyService, VocabularyService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

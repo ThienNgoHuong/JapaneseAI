@@ -1,0 +1,12 @@
+﻿using JapaneseAI.DAL.Entities;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace JapaneseAI.DAL.Repositories.Interfaces
+{
+    public interface IVocabularyRepository
+    {
+        Task<List<Vocabulary>> SearchAsync(string keyword, CancellationToken cancellationToken = default);
+    }
+}

@@ -1,10 +1,11 @@
-﻿using JapaneseAI.DLL.Entities;
+﻿using JapaneseAI.DAL.Context;
+using JapaneseAI.DAL.Entities;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace JapaneseAI.DLL.Context
+namespace JapaneseAI.DAL.Context
 {
     public class JapaneseAIDbContext : DbContext
     {
@@ -18,7 +19,7 @@ namespace JapaneseAI.DLL.Context
             base.OnModelCreating(modelBuilder);
             modelBuilder.Entity<Vocabulary>(entity =>
             {
-                entity.HasKey(x => x.id);
+                entity.HasKey(x => x.Id);
                 entity.Property(x => x.Word).IsRequired().HasMaxLength(200);
                 entity.Property(x => x.Reading).IsRequired().HasMaxLength(200);
                 entity.Property(x => x.Meaning).IsRequired().HasMaxLength(1000);

@@ -16,8 +16,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\JapaneseAI.Service\JapaneseAI.Service.csproj" />
-    <ProjectReference Include="..\JapaneseAI.DLL\JapaneseAI.DLL.csproj" />
+    <ProjectReference Include="..\JapaneseAI.BLL\JapaneseAI.BLL.csproj" />
+    <ProjectReference Include="..\JapaneseAI.DAL\JapaneseAI.DAL.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,7 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\JapaneseAI.DLL\JapaneseAI.DLL.csproj" />
+    <ProjectReference Include="..\JapaneseAI.DAL\JapaneseAI.DAL.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.14" />
   </ItemGroup>
 
   <PropertyGroup>
