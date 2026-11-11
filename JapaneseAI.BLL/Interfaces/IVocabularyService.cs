@@ -8,5 +8,6 @@ namespace JapaneseAI.BLL.Interfaces
     public interface IVocabularyService
     {
         Task<List<VocabularyResponse>> SearchAsync(string keyword, CancellationToken cancellationToken = default);
+        Task<VocabularyResponse?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
     }
 }

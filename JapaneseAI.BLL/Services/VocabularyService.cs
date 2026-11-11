@@ -36,5 +36,22 @@ namespace JapaneseAI.BLL.Services
                 JlptLevel = v.JlptLevel
             }).ToList();
         }
+
+        public async Task<VocabularyResponse?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+        {
+            if (id <= 0)
+                return null;
+            var vocabulary = await _repository.GetByIdAsync(id, cancellationToken);
+            if (vocabulary == null)
+                return null;
+            return new VocabularyResponse
+            {
+                Id = vocabulary.Id,
+                Word = vocabulary.Word,
+                Reading = vocabulary.Reading,
+                Meaning = vocabulary.Meaning,
+                JlptLevel = vocabulary.JlptLevel
+            };
+        }
     }
 }

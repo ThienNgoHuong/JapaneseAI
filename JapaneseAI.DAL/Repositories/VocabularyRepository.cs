@@ -32,5 +32,12 @@ namespace JapaneseAI.DAL.Repositories
                 .Take(50)
                 .ToListAsync();
         }
+
+        public async Task<Vocabulary?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+        {
+            return await _context.Vocabularies
+                .AsNoTracking()
+                .FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
+        }
     }
 }

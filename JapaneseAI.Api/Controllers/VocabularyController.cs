@@ -34,29 +34,21 @@ namespace JapaneseAI.Api.Controllers
             return Ok(result);
         }
 
-        // GET api/<VocabularyController>/5
-        [HttpGet("{id}")]
-        public string Get(int id)
+        // GET api/{id}
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetAsync(int id, CancellationToken cancellationToken)
         {
-            return "value";
-        }
-
-        // POST api/<VocabularyController>
-        [HttpPost]
-        public void Post([FromBody] string value)
-        {
-        }
-
-        // PUT api/<VocabularyController>/5
-        [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
-        {
-        }
-
-        // DELETE api/<VocabularyController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
+            var result = await _service.GetByIdAsync(id, cancellationToken);
+            if (result == null)
+            {
+                return NotFound(
+                    new
+                    {
+                        message = "Vocabulary not found"
+                    }
+                    );
+            }
+            return Ok(result);
         }
     }
 }

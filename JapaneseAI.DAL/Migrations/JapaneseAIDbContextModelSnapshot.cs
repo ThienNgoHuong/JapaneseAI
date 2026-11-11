@@ -33,6 +33,9 @@ namespace JapaneseAI.DAL.Migrations
                         .HasMaxLength(2)
                         .HasColumnType("integer");
 
+                    b.Property<int?>("JmdictEntryId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Meaning")
                         .IsRequired()
                         .HasMaxLength(1000)
@@ -50,7 +53,96 @@ namespace JapaneseAI.DAL.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("JmdictEntryId")
+                        .IsUnique();
+
                     b.ToTable("Vocabularies");
+                });
+
+            modelBuilder.Entity("JapaneseAI.DAL.Entities.VocabularyReading", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Reading")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("VocabularyId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("isPrimary")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VocabularyId");
+
+                    b.ToTable("VocabularyReadings");
+                });
+
+            modelBuilder.Entity("JapaneseAI.DAL.Entities.VocabularySense", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("Meaning")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("VocabularyId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VocabularyId");
+
+                    b.ToTable("VocabularySenses");
+                });
+
+            modelBuilder.Entity("JapaneseAI.DAL.Entities.VocabularyReading", b =>
+                {
+                    b.HasOne("JapaneseAI.DAL.Entities.Vocabulary", "Vocabulary")
+                        .WithMany("Readings")
+                        .HasForeignKey("VocabularyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Vocabulary");
+                });
+
+            modelBuilder.Entity("JapaneseAI.DAL.Entities.VocabularySense", b =>
+                {
+                    b.HasOne("JapaneseAI.DAL.Entities.Vocabulary", "Vocabulary")
+                        .WithMany("Senses")
+                        .HasForeignKey("VocabularyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Vocabulary");
+                });
+
+            modelBuilder.Entity("JapaneseAI.DAL.Entities.Vocabulary", b =>
+                {
+                    b.Navigation("Readings");
+
+                    b.Navigation("Senses");
                 });
 #pragma warning restore 612, 618
         }
