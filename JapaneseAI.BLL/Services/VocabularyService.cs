@@ -107,5 +107,47 @@ namespace JapaneseAI.BLL.Services
                 }).ToList()
             }).ToList();
         }
+
+        public async Task<VocabularySearchResponse?> GetDetailedByIdAsync(int id, CancellationToken cancellationToken = default)
+        {
+            if (id <= 0)
+                return null;
+            var v = await _repository.GetDetailedByIdAsync(id, cancellationToken);
+            if (v == null)
+                return null;
+            return new VocabularySearchResponse
+            {
+                Id = v.Id,
+                Word = v.Word,
+                JlptLevel = v.JlptLevel,
+                KanjiForms = v.KanjiForms
+                    .OrderBy(k => k.SortOrder)
+                    .Select(k => k.Text)
+                    .ToList(),
+
+                Readings = v.Readings
+                    .OrderBy(r => r.SortOrder)
+                    .Select(r => r.Reading)
+                    .ToList(),
+
+                Senses = v.Senses
+                    .OrderBy(s => s.Order)
+                    .Select(s => new VocabularySenseResponse
+                    {
+                        Order = s.Order,
+                        EnglishMeanings = s.Glosses
+                            .Where(g => g.Language == "eng")
+                            .OrderBy(g => g.SortOrder)
+                            .Select(g => g.Meaning)
+                            .ToList(),
+
+                        VietnameseMeanings = s.Glosses
+                            .Where(g => g.Language == "vie")
+                            .OrderBy(g => g.SortOrder)
+                            .Select(g => g.Meaning)
+                            .ToList()
+                    }).ToList()
+            };
+        }
     }
 }

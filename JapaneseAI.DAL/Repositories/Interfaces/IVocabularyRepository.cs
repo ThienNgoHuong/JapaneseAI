@@ -11,5 +11,6 @@ namespace JapaneseAI.DAL.Repositories.Interfaces
         Task<Vocabulary?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
 
         Task<List<Vocabulary>> SearchDetailedAsync(string keyword, int limit, CancellationToken cancellationToken = default);
+        Task<Vocabulary?> GetDetailedByIdAsync(int id, CancellationToken cancellationToken = default);
     }
 }

@@ -36,9 +36,17 @@ namespace JapaneseAI.Api.Controllers
 
         // GET api/{id}
         [HttpGet("{id:int}")]
-        public async Task<IActionResult> GetAsync(int id, CancellationToken cancellationToken)
+        public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
         {
-            var result = await _service.GetByIdAsync(id, cancellationToken);
+
+            if (id <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Invalid vocabulary ID"
+                });
+            }
+            var result = await _service.GetDetailedByIdAsync(id, cancellationToken);
             if (result == null)
             {
                 return NotFound(
