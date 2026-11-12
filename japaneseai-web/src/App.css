@@ -159,3 +159,19 @@ header p {
   padding-left: 22px;
   line-height: 1.8;
 }
+.kanji-character {
+  font-size: 4rem;
+  line-height: 1.3;
+  font-weight: 500;
+  margin: 0 0 12px;
+}
+
+.kanji-detail .kanji-character {
+  font-size: 7rem;
+  text-align: center;
+}
+
+.kanji-detail h2 {
+  margin-top: 24px;
+  font-size: 1.2rem;
+}

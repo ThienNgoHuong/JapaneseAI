@@ -39,5 +39,49 @@ namespace JapaneseAI.DAL.Repositories
 
             _context.ChangeTracker.Clear();
         }
+
+
+        public async Task<int> AddSinoVietnameseReadingsAsync(Dictionary<string, List<string>> readings, CancellationToken cancellationToken = default)
+        {
+            if (readings.Count == 0)
+                return 0;
+
+            var literals = readings.Keys.ToList();
+
+            var kanjis = await _context.Kanjis
+                .Where(k => literals.Contains(k.Literal))
+                .Include(k => k.Readings)
+                .ToListAsync(cancellationToken);
+
+            var addedCount = 0;
+
+            foreach (var kanji in kanjis)
+            {
+                var existing = kanji.Readings
+                    .Where(r => r.Type == "SinoVietnamese")
+                    .Select(r => r.Reading)
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                foreach (var reading in readings[kanji.Literal])
+                {
+                    if (!existing.Add(reading))
+                        continue;
+
+                    kanji.Readings.Add(new KanjiReading
+                    {
+                        Type = "SinoVietnamese",
+                        Reading = reading
+                    });
+
+                    addedCount++;
+                }
+            }
+
+            await _context.SaveChangesAsync(cancellationToken);
+            _context.ChangeTracker.Clear();
+
+            return addedCount;
+        }
+
     }
 }

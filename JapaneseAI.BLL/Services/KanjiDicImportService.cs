@@ -28,6 +28,11 @@ public class KanjiDicImportService : IKanjiDicImportService
         var batch = new List<Kanji>(BatchSize);
         var importedCount = 0;
 
+        var updatedReadingsCount = 0;
+
+        var sinoVietnameseBatch =
+            new Dictionary<string, List<string>>();
+
         var settings = new XmlReaderSettings
         {
             DtdProcessing = DtdProcessing.Parse,
@@ -56,7 +61,30 @@ public class KanjiDicImportService : IKanjiDicImportService
                 continue;
 
             if (!existingLiterals.Add(kanji.Literal))
+            {
+                var readings = kanji.Readings
+                    .Where(r => r.Type == "SinoVietnamese")
+                    .Select(r => r.Reading)
+                    .Distinct()
+                    .ToList();
+
+                if (readings.Count > 0)
+                {
+                    sinoVietnameseBatch[kanji.Literal] = readings;
+                }
+
+                if (sinoVietnameseBatch.Count >= BatchSize)
+                {
+                    updatedReadingsCount +=
+                        await _repository.AddSinoVietnameseReadingsAsync(
+                            sinoVietnameseBatch,
+                            cancellationToken);
+
+                    sinoVietnameseBatch.Clear();
+                }
+
                 continue;
+            }
 
             batch.Add(kanji);
 
@@ -80,6 +108,16 @@ public class KanjiDicImportService : IKanjiDicImportService
             importedCount += batch.Count;
         }
 
+        if (sinoVietnameseBatch.Count > 0)
+        {
+            updatedReadingsCount +=
+                await _repository.AddSinoVietnameseReadingsAsync(
+                    sinoVietnameseBatch,
+                    cancellationToken);
+        }
+
+        Console.WriteLine(
+            $"Added Sino-Vietnamese readings: {updatedReadingsCount}");
         return importedCount;
     }
 
@@ -112,12 +150,18 @@ public class KanjiDicImportService : IKanjiDicImportService
         {
             var type = reading.Attribute("r_type")?.Value;
 
-            if (type != "ja_on" && type != "ja_kun")
+            if (type != "ja_on" && type != "ja_kun" && type != "vietnam")
                 continue;
 
             kanji.Readings.Add(new KanjiReading
             {
-                Type = type == "ja_on" ? "On" : "Kun",
+                Type = type switch
+                {
+                    "ja_on" => "On",
+                    "ja_kun" => "Kun",
+                    "vietnam" => "SinoVietnamese",
+                    _ => "Other"
+                },
                 Reading = reading.Value.Trim()
             });
         }

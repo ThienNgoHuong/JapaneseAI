@@ -21,6 +21,9 @@ builder.Services.AddScoped<IJmdictImportService, JmdictImportService>();
 builder.Services.AddScoped<IKanjiImportRepository, KanjiImportRepository>();
 builder.Services.AddScoped<IKanjiDicImportService, KanjiDicImportService>();
 
+builder.Services.AddScoped<IKanjiRepository, KanjiRepository>();
+builder.Services.AddScoped<IKanjiService, KanjiService>();
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
