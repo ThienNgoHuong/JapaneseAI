@@ -21,6 +21,95 @@ namespace JapaneseAI.DAL.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("JapaneseAI.DAL.Entities.Kanji", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("Frequency")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Grade")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("JlptLevel")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Literal")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)");
+
+                    b.Property<int>("StrokeCount")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Literal")
+                        .IsUnique();
+
+                    b.ToTable("Kanjis");
+                });
+
+            modelBuilder.Entity("JapaneseAI.DAL.Entities.KanjiMeaning", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("KanjiId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("Meaning")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KanjiId", "Language");
+
+                    b.ToTable("KanjiMeanings");
+                });
+
+            modelBuilder.Entity("JapaneseAI.DAL.Entities.KanjiReading", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("KanjiId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Reading")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KanjiId", "Type");
+
+                    b.ToTable("KanjiReadings");
+                });
+
             modelBuilder.Entity("JapaneseAI.DAL.Entities.Vocabulary", b =>
                 {
                     b.Property<int>("Id")
@@ -176,6 +265,28 @@ namespace JapaneseAI.DAL.Migrations
                     b.ToTable("VocabularySenses");
                 });
 
+            modelBuilder.Entity("JapaneseAI.DAL.Entities.KanjiMeaning", b =>
+                {
+                    b.HasOne("JapaneseAI.DAL.Entities.Kanji", "Kanji")
+                        .WithMany("Meanings")
+                        .HasForeignKey("KanjiId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Kanji");
+                });
+
+            modelBuilder.Entity("JapaneseAI.DAL.Entities.KanjiReading", b =>
+                {
+                    b.HasOne("JapaneseAI.DAL.Entities.Kanji", "Kanji")
+                        .WithMany("Readings")
+                        .HasForeignKey("KanjiId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Kanji");
+                });
+
             modelBuilder.Entity("JapaneseAI.DAL.Entities.VocabularyGloss", b =>
                 {
                     b.HasOne("JapaneseAI.DAL.Entities.VocabularySense", "VocabularySense")
@@ -218,6 +329,13 @@ namespace JapaneseAI.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("Vocabulary");
+                });
+
+            modelBuilder.Entity("JapaneseAI.DAL.Entities.Kanji", b =>
+                {
+                    b.Navigation("Meanings");
+
+                    b.Navigation("Readings");
                 });
 
             modelBuilder.Entity("JapaneseAI.DAL.Entities.Vocabulary", b =>

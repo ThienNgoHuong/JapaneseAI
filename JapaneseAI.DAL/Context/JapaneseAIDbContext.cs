@@ -18,6 +18,10 @@ namespace JapaneseAI.DAL.Context
         public DbSet<VocabularyKanjiForm> VocabularyKanjiForms => Set<VocabularyKanjiForm>();
         public DbSet<VocabularyGloss> VocabularyGlosses => Set<VocabularyGloss>();
 
+        public DbSet<Kanji> Kanjis => Set<Kanji>();
+        public DbSet<KanjiReading> KanjiReadings => Set<KanjiReading>();
+        public DbSet<KanjiMeaning> KanjiMeanings => Set<KanjiMeaning>();
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -70,6 +74,47 @@ namespace JapaneseAI.DAL.Context
                     x.Language
                 });
                 entity.HasOne(x => x.VocabularySense).WithMany(x => x.Glosses).HasForeignKey(x => x.VocabularySenseId);
+            });
+
+            modelBuilder.Entity<Kanji>(entity =>
+            {
+                entity.HasKey(k => k.Id);
+
+                entity.Property(k => k.Literal).HasMaxLength(4).IsRequired();
+
+                entity.HasIndex(k => k.Literal).IsUnique();
+
+                entity.HasMany(k => k.Readings)
+                    .WithOne(r => r.Kanji)
+                    .HasForeignKey(r => r.KanjiId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasMany(k => k.Meanings)
+                    .WithOne(m => m.Kanji)
+                    .HasForeignKey(m => m.KanjiId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<KanjiReading>(entity =>
+            {
+                entity.HasKey(r => r.Id);
+
+                entity.Property(r => r.Type).HasMaxLength(20).IsRequired();
+
+                entity.Property(r => r.Reading).HasMaxLength(100).IsRequired();
+
+                entity.HasIndex(r => new { r.KanjiId, r.Type });
+            });
+
+            modelBuilder.Entity<KanjiMeaning>(entity =>
+            {
+                entity.HasKey(m => m.Id);
+
+                entity.Property(m => m.Language).HasMaxLength(10).IsRequired();
+
+                entity.Property(m => m.Meaning).HasMaxLength(500).IsRequired();
+
+                entity.HasIndex(m => new { m.KanjiId, m.Language });
             });
         }
     }
