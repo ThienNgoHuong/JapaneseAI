@@ -23,7 +23,7 @@ namespace JapaneseAI.BLL.Services
             if (string.IsNullOrWhiteSpace(keyword))
                 return [];
 
-            keyword = keyword.Trim();
+            keyword = keyword.Normalize(NormalizationForm.FormC);
             limit = Math.Clamp(limit, 1, 100);
 
             var kanjis = await _repository.SearchAsync(keyword, limit, cancellationToken);
@@ -35,6 +35,7 @@ namespace JapaneseAI.BLL.Services
                 .ToDictionary(x => x.literal, x => x.index);
 
             return kanjis.OrderBy(k => order.GetValueOrDefault(k.Literal, int.MaxValue))
+                .ThenBy(k => k.Frequency ?? int.MaxValue)
                 .Select(MapToDto)
                 .ToList();
         }

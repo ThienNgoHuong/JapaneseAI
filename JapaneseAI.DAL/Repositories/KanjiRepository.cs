@@ -24,14 +24,20 @@ namespace JapaneseAI.DAL.Repositories
                 .Distinct()
                 .ToList();
 
-            return await _context.Kanjis
+            var kanjis = await _context.Kanjis
                 .AsNoTracking()
-                .Where(k => characters.Contains(k.Literal))
+                .Where(k => characters.Contains(k.Literal) || k.Readings.Any(r =>
+                                                                    r.Type == "SinoVietnamese" &&
+                                                                    EF.Functions.ILike(r.Reading, keyword)
+                ))
+                .OrderBy(k => k.Frequency ?? int.MaxValue)
+                .Take(limit)
                 .Include(k => k.Readings)
                 .Include(k => k.Meanings)
                 .AsSplitQuery()
-                .Take(limit)
                 .ToListAsync(cancellationToken);
+
+            return kanjis;
         }
 
         public async Task<Kanji?> GetByLiteralAsync(string literal, CancellationToken cancellationToken = default)

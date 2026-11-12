@@ -1,9 +1,10 @@
 ﻿
-using System.Xml;
-using System.Xml.Linq;
 using JapaneseAI.BLL.Interfaces;
 using JapaneseAI.DAL.Entities;
 using JapaneseAI.DAL.Repositories.Interfaces;
+using System.Text;
+using System.Xml;
+using System.Xml.Linq;
 
 namespace JapaneseAI.BLL.Services;
 
@@ -162,7 +163,7 @@ public class KanjiDicImportService : IKanjiDicImportService
                     "vietnam" => "SinoVietnamese",
                     _ => "Other"
                 },
-                Reading = reading.Value.Trim()
+                Reading = reading.Value.Trim().Normalize(NormalizationForm.FormC)
             });
         }
 
