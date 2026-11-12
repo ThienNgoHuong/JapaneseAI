@@ -2,6 +2,11 @@ export interface ExampleSentence {
     tatoebaId: number
     japaneseText: string
     vietnameseTranslations: string[]
+    furigana: FuriganaPart[] | null
+}
+export interface FuriganaPart {
+    text: string
+    reading: string | null
 }
 
 export async function searchExampleSentences(

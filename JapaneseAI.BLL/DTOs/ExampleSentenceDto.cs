@@ -12,5 +12,12 @@ namespace JapaneseAI.BLL.DTOs
 
         public List<string> VietnameseTranslations { get; set; } = new();
         public string? MatchedText { get; set; }
+        public List<FuriganaPartDto>? Furigana { get; set; }
+    }
+
+    public class FuriganaPartDto
+    {
+        public string Text { get; set; } = string.Empty;
+        public string? Reading { get; set; }
     }
 }

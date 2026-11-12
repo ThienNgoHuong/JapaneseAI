@@ -498,3 +498,45 @@ node_modules/
 dist/
 
 /data/
+
+# Python virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Python environment variables
+.env
+.env.*
+!.env.example
+
+# Python packaging
+*.egg-info/
+dist/
+build/
+
+# Large dictionary and Tatoeba datasets
+data/
+
+# React / Vite
+node_modules/
+.vite/
+japaneseai-web/dist/
+
+# .NET build output
+**/bin/
+**/obj/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+
+# Local logs
+*.log

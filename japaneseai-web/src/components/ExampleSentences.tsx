@@ -1,13 +1,16 @@
+
 import { useEffect, useState } from 'react'
 import {
     searchExampleSentences,
     type ExampleSentence,
+    type FuriganaPart,
 } from '../api/exampleSentenceApi'
 
 interface ExampleSentencesProps {
     keyword: string
     limit?: number
 }
+
 function renderHighlightedText(
     text: string,
     matchedText: string | null
@@ -28,6 +31,66 @@ function renderHighlightedText(
             {part}
         </span>
     ))
+}
+
+function renderFurigana(
+    parts: FuriganaPart[],
+    matchedText: string | null
+) {
+    // Tìm vị trí từ cần highlight trong toàn bộ câu.
+    // Cách này vẫn hoạt động khi từ bị chia thành nhiều đoạn.
+    const fullText = parts.map(part => part.text).join('')
+    const highlightRanges: Array<[number, number]> = []
+
+    if (matchedText) {
+        let position = 0
+
+        while (true) {
+            const index = fullText.indexOf(matchedText, position)
+            if (index === -1) break
+
+            highlightRanges.push([
+                index,
+                index + matchedText.length,
+            ])
+
+            position = index + matchedText.length
+        }
+    }
+
+    let offset = 0
+
+    return parts.map((part, index) => {
+        const start = offset
+        const end = start + part.text.length
+        offset = end
+
+        const isHighlighted = highlightRanges.some(
+            ([from, to]) => start < to && end > from
+        )
+
+        const content = part.reading ? (
+            <ruby>
+                {part.text}
+                <rt>{part.reading}</rt>
+            </ruby>
+        ) : (
+            part.text
+        )
+
+        return (
+            <span
+                key={index}
+                className={
+                    isHighlighted
+                        ? 'example-sentence-highlight'
+                        : undefined
+                }
+            >
+                {content}
+            </span>
+        )
+    })
 }
 
 export default function ExampleSentences({
@@ -86,7 +149,10 @@ export default function ExampleSentences({
         <section className="example-sentences">
             <div className="example-sentences-header">
                 <h2>Câu ví dụ</h2>
+
                 <span>例文</span>
+
+
             </div>
 
             {loading && (
@@ -96,7 +162,9 @@ export default function ExampleSentences({
             )}
 
             {!loading && error && (
-                <p className="example-sentences-error">{error}</p>
+                <p className="example-sentences-error">
+                    {error}
+                </p>
             )}
 
             {!loading && !error && sentences.length === 0 && (
@@ -107,16 +175,24 @@ export default function ExampleSentences({
 
             {!loading && !error && sentences.length > 0 && (
                 <div className="example-sentences-list">
-                    {sentences.map((sentence) => (
+                    {sentences.map(sentence => (
                         <article
                             className="example-sentence-item"
                             key={sentence.tatoebaId}
                         >
-                            <p className="example-sentence-japanese" lang="ja">
-                                {renderHighlightedText(
-                                    sentence.japaneseText,
-                                    sentence.matchedText
-                                )}
+                            <p
+                                className="example-sentence-japanese"
+                                lang="ja"
+                            >
+                                {sentence.furigana?.length
+                                    ? renderFurigana(
+                                        sentence.furigana,
+                                        sentence.matchedText
+                                    )
+                                    : renderHighlightedText(
+                                        sentence.japaneseText,
+                                        sentence.matchedText
+                                    )}
                             </p>
 
                             {sentence.vietnameseTranslations.map(

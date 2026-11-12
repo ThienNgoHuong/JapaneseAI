@@ -602,3 +602,59 @@ header p {
   padding: 2px 1px;
   font-weight: 700;
 }
+.example-sentences-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.example-furigana-toggle {
+    margin-left: auto;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 6px 12px;
+    background: transparent;
+    color: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.example-furigana-toggle:hover {
+    background: rgba(148, 163, 184, 0.1);
+}
+
+/* ===== Furigana ===== */
+
+.example-sentence-japanese {
+    line-height: 2.8;
+    padding-top: 18px;
+}
+
+.example-sentence-japanese ruby {
+    ruby-position: over;
+    ruby-align: center;
+}
+
+.example-sentence-japanese rt {
+    font-size: 0.55em;
+    font-weight: 400;
+    color: #64748b;
+}
+
+/* Đẩy vùng highlight xuống một chút,
+   không để nền vàng sát Furigana */
+.example-sentence-japanese .example-sentence-highlight {
+    background: rgba(245, 158, 11, 0.2);
+    color: inherit;
+    border-radius: 4px;
+    padding: 0 2px;
+    font-weight: 700;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+
+.example-sentence-japanese ruby rt {
+    position: relative;
+    top: -4px;
+}

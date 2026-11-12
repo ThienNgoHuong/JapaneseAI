@@ -29,6 +29,9 @@ namespace JapaneseAI.DAL.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("FuriganaJson")
+                        .HasColumnType("text");
+
                     b.Property<string>("JapaneseText")
                         .IsRequired()
                         .HasColumnType("text");

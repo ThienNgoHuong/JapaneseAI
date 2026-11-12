@@ -2,6 +2,7 @@
 using JapaneseAI.BLL.Interfaces;
 using JapaneseAI.DAL.Repositories.Interfaces;
 using System.Text;
+using System.Text.Json;
 
 namespace JapaneseAI.BLL.Services
 {
@@ -60,7 +61,14 @@ namespace JapaneseAI.BLL.Services
                         .Distinct()
                         .ToList(),
 
-                    MatchedText = matchedText
+                    MatchedText = matchedText,
+                    Furigana = string.IsNullOrWhiteSpace(s.FuriganaJson)
+                        ? null
+                        : JsonSerializer.Deserialize<List<FuriganaPartDto>>( s.FuriganaJson,new JsonSerializerOptions
+                        {
+                            PropertyNameCaseInsensitive = true
+                        }
+                    ),
                 };
             }).ToList();
         }

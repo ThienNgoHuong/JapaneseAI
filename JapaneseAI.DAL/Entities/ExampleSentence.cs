@@ -10,6 +10,7 @@ namespace JapaneseAI.DAL.Entities
 
         public int TatoebaId { get; set; }
         public string JapaneseText { get; set; } = string.Empty;
+        public string? FuriganaJson { get; set; }
 
         public ICollection<ExampleTranslation> Translations { get; set; } = new List<ExampleTranslation>();
 
