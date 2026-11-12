@@ -1,0 +1,123 @@
+import { useEffect, useState } from 'react'
+import {
+    searchExampleSentences,
+    type ExampleSentence,
+} from '../api/exampleSentenceApi'
+
+interface ExampleSentencesProps {
+    keyword: string
+    limit?: number
+}
+
+export default function ExampleSentences({
+    keyword,
+    limit = 5,
+}: ExampleSentencesProps) {
+    const [sentences, setSentences] = useState<ExampleSentence[]>([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
+
+    useEffect(() => {
+        const controller = new AbortController()
+
+        async function load() {
+            setSentences([])
+            setError('')
+
+            if (!keyword.trim()) {
+                setLoading(false)
+                return
+            }
+
+            setLoading(true)
+
+            try {
+                const result = await searchExampleSentences(
+                    keyword,
+                    limit,
+                    controller.signal
+                )
+
+                if (!controller.signal.aborted) {
+                    setSentences(result)
+                }
+            } catch (err) {
+                if (controller.signal.aborted) return
+
+                setError(
+                    err instanceof Error
+                        ? err.message
+                        : 'Không thể tải câu ví dụ.'
+                )
+            } finally {
+                if (!controller.signal.aborted) {
+                    setLoading(false)
+                }
+            }
+        }
+
+        void load()
+
+        return () => controller.abort()
+    }, [keyword, limit])
+
+    return (
+        <section className="example-sentences">
+            <div className="example-sentences-header">
+                <h2>Câu ví dụ</h2>
+                <span>例文</span>
+            </div>
+
+            {loading && (
+                <p className="example-sentences-status">
+                    Đang tải câu ví dụ...
+                </p>
+            )}
+
+            {!loading && error && (
+                <p className="example-sentences-error">{error}</p>
+            )}
+
+            {!loading && !error && sentences.length === 0 && (
+                <p className="example-sentences-status">
+                    Chưa có câu ví dụ Nhật–Việt cho mục này.
+                </p>
+            )}
+
+            {!loading && !error && sentences.length > 0 && (
+                <div className="example-sentences-list">
+                    {sentences.map((sentence) => (
+                        <article
+                            className="example-sentence-item"
+                            key={sentence.tatoebaId}
+                        >
+                            <p className="example-sentence-japanese" lang="ja">
+                                {sentence.japaneseText}
+                            </p>
+
+                            {sentence.vietnameseTranslations.map(
+                                (translation, index) => (
+                                    <p
+                                        className="example-sentence-vietnamese"
+                                        key={`${sentence.tatoebaId}-${index}`}
+                                    >
+                                        {translation}
+                                    </p>
+                                )
+                            )}
+
+                            <a
+                                className="example-sentence-source"
+                                href={`https://tatoeba.org/en/sentences/show/${sentence.tatoebaId}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Nguồn: Tatoeba ↗
+                            </a>
+                        </article>
+                    ))}
+                </div>
+            )}
+        </section>
+    )
+}

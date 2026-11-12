@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { getKanjiByLiteral, type Kanji } from '../api/kanjiApi'
 import KanjiStrokeOrder from '../components/KanjiStrokeOrder'
+import ExampleSentences from '../components/ExampleSentences'
 
 export default function KanjiDetailPage() {
     const { literal } = useParams<{ literal: string }>()
@@ -167,6 +168,8 @@ export default function KanjiDetailPage() {
                                     'Chưa có dữ liệu'}
                             </p>
                         </div>
+
+                        <ExampleSentences keyword={kanji.literal} limit={5} />
                     </section>
                 </>
             )}

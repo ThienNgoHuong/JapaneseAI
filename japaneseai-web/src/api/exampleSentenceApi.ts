@@ -1,0 +1,27 @@
+export interface ExampleSentence {
+    tatoebaId: number
+    japaneseText: string
+    vietnameseTranslations: string[]
+}
+
+export async function searchExampleSentences(
+    keyword: string,
+    limit = 5,
+    signal?: AbortSignal
+): Promise<ExampleSentence[]> {
+    const params = new URLSearchParams({
+        q: keyword,
+        limit: String(limit),
+    })
+
+    const response = await fetch(
+        `/api/example-sentences/search?${params.toString()}`,
+        { signal }
+    )
+
+    if (!response.ok) {
+        throw new Error('Không thể tải câu ví dụ.')
+    }
+
+    return (await response.json()) as ExampleSentence[]
+}

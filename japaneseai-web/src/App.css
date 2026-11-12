@@ -504,3 +504,94 @@ header p {
         max-width: 100%;
     }
 }
+/* Example Sentences */
+
+.example-sentences {
+  margin-top: 24px;
+  padding: 24px;
+  background: var(--card-background, #fff);
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+}
+
+.example-sentences-header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.example-sentences-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.example-sentences-header span {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.example-sentences-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.example-sentence-item {
+  padding: 18px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.example-sentence-item:first-child {
+  padding-top: 0;
+}
+
+.example-sentence-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.example-sentence-japanese {
+  margin: 0 0 10px;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.example-sentence-vietnamese {
+  margin: 0 0 8px;
+  color: #4b5563;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.example-sentence-source {
+  display: inline-block;
+  margin-top: 6px;
+  color: #2563eb;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.example-sentence-source:hover {
+  text-decoration: underline;
+}
+
+.example-sentences-status {
+  color: #6b7280;
+}
+
+.example-sentences-error {
+  color: #dc2626;
+}
+
+@media (max-width: 768px) {
+  .example-sentences {
+    padding: 18px;
+  }
+
+  .example-sentence-japanese {
+    font-size: 17px;
+  }
+}

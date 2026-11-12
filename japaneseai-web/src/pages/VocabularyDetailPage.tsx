@@ -4,6 +4,7 @@ import {
     getVocabularyById,
     type Vocabulary,
 } from '../api/vocabularyApi'
+import ExampleSentences from '../components/ExampleSentences'
 
 type DictionaryLocationState = {
     search?: string
@@ -147,7 +148,10 @@ export default function VocabularyDetailPage() {
                             </div>
                         ))}
                     </section>
+
+                    <ExampleSentences keyword={vocabulary.word} limit={5} />
                 </article>
+
             )}
         </main>
     )

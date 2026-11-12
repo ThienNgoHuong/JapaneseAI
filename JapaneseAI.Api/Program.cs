@@ -27,6 +27,9 @@ builder.Services.AddScoped<IKanjiService, KanjiService>();
 builder.Services.AddScoped<IExampleSentenceImportRepository, ExampleSentenceImportRepository>();
 builder.Services.AddScoped<ITatoebaImportService, TatoebaImportService>();
 
+builder.Services.AddScoped<IExampleSentenceRepository, ExampleSentenceRepository>();
+builder.Services.AddScoped<IExampleSentenceService, ExampleSentenceService>();
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
