@@ -18,6 +18,9 @@ builder.Services.AddScoped<IVocabularyService, VocabularyService>();
 builder.Services.AddScoped<IJmdictImportRepository, JmdictImportRepository>();
 builder.Services.AddScoped<IJmdictImportService, JmdictImportService>();
 
+builder.Services.AddScoped<IKanjiImportRepository, KanjiImportRepository>();
+builder.Services.AddScoped<IKanjiDicImportService, KanjiDicImportService>();
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -45,6 +48,29 @@ if (args.Length >= 2 && args[0] == "--import-jmdict")
     var count = await importer.ImportAsync(args[1]);
 
     Console.WriteLine($"Imported {count} vocabulary entries.");
+
+    return;
+}
+
+if (args.Length >= 2 && args[0] == "--import-kanjidic")
+{
+    if (!app.Environment.IsDevelopment())
+    {
+        Console.Error.WriteLine(
+            "Chỉ cho phép import trong Development.");
+
+        return;
+    }
+
+    var filePath = args[1];
+
+    using var scope = app.Services.CreateScope();
+
+    var importer = scope.ServiceProvider.GetRequiredService<IKanjiDicImportService>();
+
+    var importedCount = await importer.ImportAsync(filePath);
+
+    Console.WriteLine($"KANJIDIC2 import completed. New Kanji: {importedCount}");
 
     return;
 }
