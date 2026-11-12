@@ -24,6 +24,7 @@ namespace JapaneseAI.DAL.Context
 
         public DbSet<ExampleSentence> ExampleSentences => Set<ExampleSentence>();
         public DbSet<ExampleTranslation> ExampleTranslations => Set<ExampleTranslation>();
+        public DbSet<ExampleSentenceIndex> ExampleSentenceIndices => Set<ExampleSentenceIndex>();
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -145,6 +146,26 @@ namespace JapaneseAI.DAL.Context
                 }).IsUnique();
 
                 entity.Property(x => x.VietnameseText).IsRequired();
+            });
+
+            modelBuilder.Entity<ExampleSentenceIndex>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.BaseForm)
+                    .IsRequired();
+
+                entity.Property(e => e.RawToken)
+                    .IsRequired();
+
+                entity.HasIndex(e => e.BaseForm);
+
+                entity.HasIndex(e => e.ExampleSentenceId);
+
+                entity.HasOne(e => e.ExampleSentence)
+                    .WithMany(s => s.Indices)
+                    .HasForeignKey(e => e.ExampleSentenceId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }

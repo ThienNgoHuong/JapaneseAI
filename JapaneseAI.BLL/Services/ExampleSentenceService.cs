@@ -1,8 +1,6 @@
 ﻿using JapaneseAI.BLL.DTOs;
 using JapaneseAI.BLL.Interfaces;
 using JapaneseAI.DAL.Repositories.Interfaces;
-using System;
-using System.Collections.Generic;
 using System.Text;
 
 namespace JapaneseAI.BLL.Services
@@ -18,7 +16,7 @@ namespace JapaneseAI.BLL.Services
 
         public async Task<List<ExampleSentenceDto>> SearchAsync(string keyword, int limit = 5, CancellationToken cancellationToken = default)
         {
-            keyword = keyword.Trim();
+            keyword = keyword.Trim().Normalize(NormalizationForm.FormC);
 
             if (string.IsNullOrWhiteSpace(keyword))
                 return new List<ExampleSentenceDto>();

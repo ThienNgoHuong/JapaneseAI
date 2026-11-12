@@ -30,6 +30,9 @@ builder.Services.AddScoped<ITatoebaImportService, TatoebaImportService>();
 builder.Services.AddScoped<IExampleSentenceRepository, ExampleSentenceRepository>();
 builder.Services.AddScoped<IExampleSentenceService, ExampleSentenceService>();
 
+builder.Services.AddScoped<IExampleSentenceIndexImportRepository, ExampleSentenceIndexImportRepository>();
+builder.Services.AddScoped<IJapaneseIndexImportService, JapaneseIndexImportService>();
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -97,6 +100,17 @@ if (args.Length >= 2 &&
     return;
 }
 
+if (args.Length >= 2 && args[0] == "--import-jpn-indices")
+{
+    using var scope = app.Services.CreateScope();
+
+    var importer = scope.ServiceProvider
+        .GetRequiredService<IJapaneseIndexImportService>();
+
+    await importer.ImportAsync(args[1]);
+
+    return;
+}
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {

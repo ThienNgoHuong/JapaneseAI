@@ -12,5 +12,7 @@ namespace JapaneseAI.DAL.Entities
         public string JapaneseText { get; set; } = string.Empty;
 
         public ICollection<ExampleTranslation> Translations { get; set; } = new List<ExampleTranslation>();
+
+        public ICollection<ExampleSentenceIndex> Indices { get; set; } = new List<ExampleSentenceIndex>();
     }
 }

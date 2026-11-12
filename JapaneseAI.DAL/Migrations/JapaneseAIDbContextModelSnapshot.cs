@@ -44,6 +44,43 @@ namespace JapaneseAI.DAL.Migrations
                     b.ToTable("ExampleSentences");
                 });
 
+            modelBuilder.Entity("JapaneseAI.DAL.Entities.ExampleSentenceIndex", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BaseForm")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("ExampleSentenceId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("RawToken")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Reading")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SenseNumber")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SurfaceForm")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BaseForm");
+
+                    b.HasIndex("ExampleSentenceId");
+
+                    b.ToTable("ExampleSentenceIndices");
+                });
+
             modelBuilder.Entity("JapaneseAI.DAL.Entities.ExampleTranslation", b =>
                 {
                     b.Property<int>("Id")
@@ -314,6 +351,17 @@ namespace JapaneseAI.DAL.Migrations
                     b.ToTable("VocabularySenses");
                 });
 
+            modelBuilder.Entity("JapaneseAI.DAL.Entities.ExampleSentenceIndex", b =>
+                {
+                    b.HasOne("JapaneseAI.DAL.Entities.ExampleSentence", "ExampleSentence")
+                        .WithMany("Indices")
+                        .HasForeignKey("ExampleSentenceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ExampleSentence");
+                });
+
             modelBuilder.Entity("JapaneseAI.DAL.Entities.ExampleTranslation", b =>
                 {
                     b.HasOne("JapaneseAI.DAL.Entities.ExampleSentence", "ExampleSentence")
@@ -393,6 +441,8 @@ namespace JapaneseAI.DAL.Migrations
 
             modelBuilder.Entity("JapaneseAI.DAL.Entities.ExampleSentence", b =>
                 {
+                    b.Navigation("Indices");
+
                     b.Navigation("Translations");
                 });
 
