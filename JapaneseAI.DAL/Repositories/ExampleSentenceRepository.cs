@@ -27,6 +27,7 @@ public class ExampleSentenceRepository : IExampleSentenceRepository
             .ThenBy(s => s.TatoebaId)
             .Take(limit)
             .Include(s => s.Translations)
+            .Include(s => s.Indices.Where(i => i.BaseForm == keyword))
             .AsSplitQuery()
             .ToListAsync(cancellationToken);
 
@@ -51,6 +52,7 @@ public class ExampleSentenceRepository : IExampleSentenceRepository
             .ThenBy(s => s.TatoebaId)
             .Take(remaining)
             .Include(s => s.Translations)
+            .Include(s => s.Indices.Where(i => i.BaseForm == keyword))
             .AsSplitQuery()
             .ToListAsync(cancellationToken);
 

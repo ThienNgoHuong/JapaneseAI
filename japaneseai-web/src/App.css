@@ -595,3 +595,10 @@ header p {
     font-size: 17px;
   }
 }
+.example-sentence-highlight {
+  background: rgba(245, 158, 11, 0.2);
+  color: inherit;
+  border-radius: 4px;
+  padding: 2px 1px;
+  font-weight: 700;
+}

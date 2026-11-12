@@ -11,5 +11,6 @@ namespace JapaneseAI.BLL.DTOs
         public string JapaneseText { get; set; } = string.Empty;
 
         public List<string> VietnameseTranslations { get; set; } = new();
+        public string? MatchedText { get; set; }
     }
 }

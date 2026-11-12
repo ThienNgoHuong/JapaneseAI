@@ -25,15 +25,43 @@ namespace JapaneseAI.BLL.Services
 
             var sentences = await _repository.SearchAsync(keyword, limit, cancellationToken);
 
-            return sentences.Select(s => new ExampleSentenceDto
+            return sentences.Select(s =>
             {
-                TatoebaId = s.TatoebaId,
-                JapaneseText = s.JapaneseText,
-                VietnameseTranslations = s.Translations
-                    .OrderBy(t => t.TatoebaId)
-                    .Select(t => t.VietnameseText)
-                    .Distinct()
-                    .ToList()
+                var matchedText = s.Indices
+                    .Where(i => i.BaseForm == keyword)
+                    .Select(i => i.SurfaceForm ?? i.BaseForm)
+                    .Where(text =>
+                        !string.IsNullOrWhiteSpace(text) &&
+                        s.JapaneseText.Contains(
+                            text,
+                            StringComparison.Ordinal))
+                    .OrderByDescending(text => text.Length)
+                    .FirstOrDefault();
+
+                // Nếu không tìm thấy qua chỉ mục,
+                // thử tìm chính từ khóa trong câu.
+                if (matchedText == null &&
+                    s.JapaneseText.Contains(
+                        keyword,
+                        StringComparison.Ordinal))
+                {
+                    matchedText = keyword;
+                }
+
+                return new ExampleSentenceDto
+                {
+                    TatoebaId = s.TatoebaId,
+
+                    JapaneseText = s.JapaneseText,
+
+                    VietnameseTranslations = s.Translations
+                        .OrderBy(t => t.TatoebaId)
+                        .Select(t => t.VietnameseText)
+                        .Distinct()
+                        .ToList(),
+
+                    MatchedText = matchedText
+                };
             }).ToList();
         }
     }

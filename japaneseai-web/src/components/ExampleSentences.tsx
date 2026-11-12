@@ -8,6 +8,27 @@ interface ExampleSentencesProps {
     keyword: string
     limit?: number
 }
+function renderHighlightedText(
+    text: string,
+    matchedText: string | null
+) {
+    if (!matchedText) return text
+
+    const parts = text.split(matchedText)
+
+    if (parts.length === 1) return text
+
+    return parts.map((part, index) => (
+        <span key={index}>
+            {index > 0 && (
+                <mark className="example-sentence-highlight">
+                    {matchedText}
+                </mark>
+            )}
+            {part}
+        </span>
+    ))
+}
 
 export default function ExampleSentences({
     keyword,
@@ -92,7 +113,10 @@ export default function ExampleSentences({
                             key={sentence.tatoebaId}
                         >
                             <p className="example-sentence-japanese" lang="ja">
-                                {sentence.japaneseText}
+                                {renderHighlightedText(
+                                    sentence.japaneseText,
+                                    sentence.matchedText
+                                )}
                             </p>
 
                             {sentence.vietnameseTranslations.map(
