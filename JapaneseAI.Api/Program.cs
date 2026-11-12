@@ -24,6 +24,9 @@ builder.Services.AddScoped<IKanjiDicImportService, KanjiDicImportService>();
 builder.Services.AddScoped<IKanjiRepository, KanjiRepository>();
 builder.Services.AddScoped<IKanjiService, KanjiService>();
 
+builder.Services.AddScoped<IExampleSentenceImportRepository, ExampleSentenceImportRepository>();
+builder.Services.AddScoped<ITatoebaImportService, TatoebaImportService>();
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -74,6 +77,19 @@ if (args.Length >= 2 && args[0] == "--import-kanjidic")
     var importedCount = await importer.ImportAsync(filePath);
 
     Console.WriteLine($"KANJIDIC2 import completed. New Kanji: {importedCount}");
+
+    return;
+}
+
+if (args.Length >= 2 &&
+    args[0] == "--import-tatoeba")
+{
+    using var scope = app.Services.CreateScope();
+
+    var importer = scope.ServiceProvider
+        .GetRequiredService<ITatoebaImportService>();
+
+    await importer.ImportAsync(args[1]);
 
     return;
 }

@@ -21,6 +21,55 @@ namespace JapaneseAI.DAL.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("JapaneseAI.DAL.Entities.ExampleSentence", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("JapaneseText")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("TatoebaId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TatoebaId")
+                        .IsUnique();
+
+                    b.ToTable("ExampleSentences");
+                });
+
+            modelBuilder.Entity("JapaneseAI.DAL.Entities.ExampleTranslation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ExampleSentenceId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TatoebaId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("VietnameseText")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExampleSentenceId", "TatoebaId")
+                        .IsUnique();
+
+                    b.ToTable("ExampleTranslations");
+                });
+
             modelBuilder.Entity("JapaneseAI.DAL.Entities.Kanji", b =>
                 {
                     b.Property<int>("Id")
@@ -265,6 +314,17 @@ namespace JapaneseAI.DAL.Migrations
                     b.ToTable("VocabularySenses");
                 });
 
+            modelBuilder.Entity("JapaneseAI.DAL.Entities.ExampleTranslation", b =>
+                {
+                    b.HasOne("JapaneseAI.DAL.Entities.ExampleSentence", "ExampleSentence")
+                        .WithMany("Translations")
+                        .HasForeignKey("ExampleSentenceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ExampleSentence");
+                });
+
             modelBuilder.Entity("JapaneseAI.DAL.Entities.KanjiMeaning", b =>
                 {
                     b.HasOne("JapaneseAI.DAL.Entities.Kanji", "Kanji")
@@ -329,6 +389,11 @@ namespace JapaneseAI.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("Vocabulary");
+                });
+
+            modelBuilder.Entity("JapaneseAI.DAL.Entities.ExampleSentence", b =>
+                {
+                    b.Navigation("Translations");
                 });
 
             modelBuilder.Entity("JapaneseAI.DAL.Entities.Kanji", b =>

@@ -4,7 +4,13 @@ using System.Text;
 
 namespace JapaneseAI.DAL.Entities
 {
-    internal class ExampleSentence
+    public class ExampleSentence
     {
+        public int Id { get; set; }
+
+        public int TatoebaId { get; set; }
+        public string JapaneseText { get; set; } = string.Empty;
+
+        public ICollection<ExampleTranslation> Translations { get; set; } = new List<ExampleTranslation>();
     }
 }

@@ -22,6 +22,9 @@ namespace JapaneseAI.DAL.Context
         public DbSet<KanjiReading> KanjiReadings => Set<KanjiReading>();
         public DbSet<KanjiMeaning> KanjiMeanings => Set<KanjiMeaning>();
 
+        public DbSet<ExampleSentence> ExampleSentences => Set<ExampleSentence>();
+        public DbSet<ExampleTranslation> ExampleTranslations => Set<ExampleTranslation>();
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -115,6 +118,33 @@ namespace JapaneseAI.DAL.Context
                 entity.Property(m => m.Meaning).HasMaxLength(500).IsRequired();
 
                 entity.HasIndex(m => new { m.KanjiId, m.Language });
+            });
+
+            modelBuilder.Entity<ExampleSentence>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasIndex(x => x.TatoebaId).IsUnique();
+
+                entity.Property(x => x.JapaneseText).IsRequired();
+
+                entity.HasMany(x => x.Translations)
+                    .WithOne(t => t.ExampleSentence)
+                    .HasForeignKey(t => t.ExampleSentenceId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<ExampleTranslation>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasIndex(x => new
+                {
+                    x.ExampleSentenceId,
+                    x.TatoebaId
+                }).IsUnique();
+
+                entity.Property(x => x.VietnameseText).IsRequired();
             });
         }
     }
