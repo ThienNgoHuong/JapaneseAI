@@ -2,12 +2,15 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { getKanjiByLiteral, type Kanji } from '../api/kanjiApi'
+import KanjiStrokeOrder from '../components/KanjiStrokeOrder'
 
 export default function KanjiDetailPage() {
     const { literal } = useParams<{ literal: string }>()
     const location = useLocation()
 
-    const search = (location.state as { search?: string } | null)?.search ?? ''
+    const search =
+        (location.state as { search?: string } | null)?.search ?? ''
+
     const backUrl = search
         ? `/kanji?q=${encodeURIComponent(search)}`
         : '/kanji'
@@ -30,12 +33,12 @@ export default function KanjiDetailPage() {
         setKanji(null)
 
         getKanjiByLiteral(literal, controller.signal)
-            .then((data) => {
+            .then(data => {
                 if (!controller.signal.aborted) {
                     setKanji(data)
                 }
             })
-            .catch((err) => {
+            .catch(err => {
                 if (!controller.signal.aborted) {
                     setError(
                         err instanceof Error
@@ -54,48 +57,118 @@ export default function KanjiDetailPage() {
     }, [literal])
 
     return (
-        <main className="container">
-            <Link to={backUrl}>← Quay lại tìm kiếm Kanji</Link>
+        <main className="container kanji-detail-page">
+            <Link className="kanji-back-link" to={backUrl}>
+                ← Quay lại tìm kiếm Kanji
+            </Link>
 
             {loading && <p>Đang tải Kanji...</p>}
-
             {error && <p className="error">{error}</p>}
 
             {!loading && kanji && (
-                <article className="vocabulary-card kanji-detail">
-                    <h1 className="kanji-character">{kanji.literal}</h1>
+                <>
+                    <header className="kanji-hero">
+                        <div className="kanji-hero-character">
+                            {kanji.literal}
+                        </div>
 
-                    <p>
-                        <strong>Âm Hán Việt:</strong>{' '}
-                        {kanji.sinoVietnameseReadings.join(', ') || '—'}
-                    </p>
+                        <div className="kanji-hero-info">
+                            <span className="kanji-eyebrow">
+                                KANJI DICTIONARY
+                            </span>
 
-                    <p><strong>Số nét:</strong> {kanji.strokeCount || '—'}</p>
-                    <p><strong>Grade:</strong> {kanji.grade ?? '—'}</p>
-                    <p><strong>Frequency:</strong> {kanji.frequency ?? '—'}</p>
+                            <h1>
+                                {kanji.sinoVietnameseReadings.join(', ') ||
+                                    'Chưa có âm Hán Việt'}
+                            </h1>
 
-                    <h2>音読み — Âm On</h2>
-                    <p>{kanji.onReadings.join('、') || 'Chưa có dữ liệu'}</p>
+                            <p className="kanji-hero-meaning">
+                                {kanji.englishMeanings.join('; ') ||
+                                    'Chưa có nghĩa tiếng Anh'}
+                            </p>
 
-                    <h2>訓読み — Âm Kun</h2>
-                    <p>{kanji.kunReadings.join('、') || 'Chưa có dữ liệu'}</p>
+                            <div className="kanji-meta">
+                                <span>
+                                    <strong>{kanji.strokeCount || '—'}</strong>
+                                    Số nét
+                                </span>
+                                <span>
+                                    <strong>
+                                        {kanji.jlptLevel
+                                            ? `N${kanji.jlptLevel}`
+                                            : '—'}
+                                    </strong>
+                                    JLPT
+                                </span>
+                                <span>
+                                    <strong>{kanji.grade ?? '—'}</strong>
+                                    Grade
+                                </span>
+                                <span>
+                                    <strong>{kanji.frequency ?? '—'}</strong>
+                                    Frequency
+                                </span>
+                            </div>
+                        </div>
+                    </header>
 
-                    <h2>名乗り — Nanori</h2>
-                    <p>{kanji.nanoriReadings.join('、') || 'Chưa có dữ liệu'}</p>
+                    <div className="kanji-detail-grid">
+                        <section className="kanji-info-card">
+                            <KanjiStrokeOrder
+                                key={kanji.literal}
+                                literal={kanji.literal}
+                            />
+                        </section>
 
-                    <h2>Nghĩa tiếng Việt</h2>
-                    <p>
-                        {kanji.vietnameseMeanings.join('; ') ||
-                            'Chưa có dữ liệu tiếng Việt'}
-                    </p>
+                        <section className="kanji-info-card">
+                            <h2>Âm đọc tiếng Nhật</h2>
 
-                    <h2>English meanings</h2>
-                    <p>
-                        {kanji.englishMeanings.join('; ') ||
-                            'Chưa có dữ liệu'}
-                    </p>
+                            <div className="kanji-reading-group">
+                                <h3>音読み — Âm On</h3>
+                                <p>
+                                    {kanji.onReadings.join('、') ||
+                                        'Chưa có dữ liệu'}
+                                </p>
+                            </div>
 
-                </article>
+                            <div className="kanji-reading-group">
+                                <h3>訓読み — Âm Kun</h3>
+                                <p>
+                                    {kanji.kunReadings.join('、') ||
+                                        'Chưa có dữ liệu'}
+                                </p>
+                            </div>
+
+                            <div className="kanji-reading-group">
+                                <h3>名乗り — Nanori</h3>
+                                <p>
+                                    {kanji.nanoriReadings.join('、') ||
+                                        'Chưa có dữ liệu'}
+                                </p>
+                            </div>
+                        </section>
+                    </div>
+
+                    <section className="kanji-info-card kanji-meaning-card">
+                        <h2>Nghĩa của Kanji</h2>
+
+                        <div className="kanji-meaning-section">
+                            <h3>Tiếng Việt</h3>
+                            <p>
+                                {kanji.vietnameseMeanings.join('; ') ||
+                                    'Chưa có dữ liệu tiếng Việt'}
+                            </p>
+                        </div>
+
+                        <div className="kanji-meaning-section">
+                            <h3>English</h3>
+                            <p>
+                                {kanji.englishMeanings.join('; ') ||
+                                    'Chưa có dữ liệu'}
+                            </p>
+                        </div>
+                    </section>
+                </>
             )}
         </main>
     )
