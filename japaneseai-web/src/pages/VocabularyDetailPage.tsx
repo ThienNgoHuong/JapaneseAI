@@ -1,32 +1,21 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import {
     getVocabularyById,
     type Vocabulary,
 } from '../api/vocabularyApi'
 import ExampleSentences from '../components/ExampleSentences'
 
-type DictionaryLocationState = {
-    search?: string
-}
+import RelatedKanji from '../components/RelatedKanji'
 
 export default function VocabularyDetailPage() {
     const { id } = useParams()
-    const location = useLocation()
-
-    const state = location.state as DictionaryLocationState | null
-    const previousSearch = state?.search ?? ''
-
-    const backUrl = previousSearch
-        ? `/dictionary?q=${encodeURIComponent(previousSearch)}`
-        : '/dictionary'
-
     const [vocabulary, setVocabulary] = useState<Vocabulary | null>(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
 
     useEffect(() => {
-        let cancelled = false
+        const controller = new AbortController()
 
         async function loadVocabulary() {
             setLoading(true)
@@ -42,13 +31,13 @@ export default function VocabularyDetailPage() {
             }
 
             try {
-                const data = await getVocabularyById(vocabularyId)
+                const data = await getVocabularyById(vocabularyId, controller.signal)
 
-                if (!cancelled) {
+                if (!controller.signal.aborted) {
                     setVocabulary(data)
                 }
             } catch (err) {
-                if (!cancelled) {
+                if (!controller.signal.aborted) {
                     setError(
                         err instanceof Error
                             ? err.message
@@ -56,7 +45,7 @@ export default function VocabularyDetailPage() {
                     )
                 }
             } finally {
-                if (!cancelled) {
+                if (!controller.signal.aborted) {
                     setLoading(false)
                 }
             }
@@ -65,93 +54,97 @@ export default function VocabularyDetailPage() {
         void loadVocabulary()
 
         return () => {
-            cancelled = true
+            controller.abort()
         }
     }, [id])
 
     return (
-        <main className="container">
-            <Link to={backUrl} className="back-link">
-                ← Quay lại từ điển
-            </Link>
+        <main id="main-content" className="container" tabIndex={-1}>
 
             {loading && <p>Đang tải chi tiết từ vựng...</p>}
 
             {error && <p className="error">{error}</p>}
 
             {vocabulary && (
-                <article className="vocabulary-card detail-card">
-                    <h1>{vocabulary.word}</h1>
+                <div className="vocabulary-detail-layout">
+                    <article className="vocabulary-card detail-card">
+                        <h1>{vocabulary.word}</h1>
 
-                    <p className="reading">
-                        {vocabulary.readings.join('、') || vocabulary.word}
-                    </p>
+                        <p className="reading">
+                            {vocabulary.readings.join('、') || vocabulary.word}
+                        </p>
 
-                    {vocabulary.jlptLevel && (
-                        <span className="jlpt">
-                            JLPT N{vocabulary.jlptLevel}
-                        </span>
-                    )}
+                        {vocabulary.jlptLevel && (
+                            <span className="jlpt">
+                                JLPT N{vocabulary.jlptLevel}
+                            </span>
+                        )}
 
-                    {vocabulary.kanjiForms.length > 0 && (
+                        {vocabulary.kanjiForms.length > 0 && (
+                            <section className="detail-section">
+                                <h2>Cách viết Kanji</h2>
+                                <div className="tag-list">
+                                    {vocabulary.kanjiForms.map((form) => (
+                                        <span key={form} className="tag">
+                                            {form}
+                                        </span>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
+
                         <section className="detail-section">
-                            <h2>Cách viết Kanji</h2>
+                            <h2>Cách đọc</h2>
                             <div className="tag-list">
-                                {vocabulary.kanjiForms.map((form) => (
-                                    <span key={form} className="tag">
-                                        {form}
+                                {vocabulary.readings.map((reading) => (
+                                    <span key={reading} className="tag">
+                                        {reading}
                                     </span>
                                 ))}
                             </div>
                         </section>
-                    )}
 
-                    <section className="detail-section">
-                        <h2>Cách đọc</h2>
-                        <div className="tag-list">
-                            {vocabulary.readings.map((reading) => (
-                                <span key={reading} className="tag">
-                                    {reading}
-                                </span>
+                        <section className="detail-section">
+                            <h2>Nghĩa của từ</h2>
+
+                            {vocabulary.senses.map((sense, index) => (
+                                <div key={sense.order} className="detail-sense">
+                                    <h3>Nghĩa {index + 1}</h3>
+
+                                    {sense.vietnameseMeanings.length > 0 && (
+                                        <div>
+                                            <strong>Tiếng Việt</strong>
+                                            <ul>
+                                                {sense.vietnameseMeanings.map((meaning, i) => (
+                                                    <li key={i}>{meaning}</li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    )}
+
+                                    {sense.englishMeanings.length > 0 && (
+                                        <div>
+                                            <strong>English</strong>
+                                            <ul>
+                                                {sense.englishMeanings.map((meaning, i) => (
+                                                    <li key={i}>{meaning}</li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    )}
+                                </div>
                             ))}
-                        </div>
-                    </section>
+                            <ExampleSentences keyword={vocabulary.word} limit={5} />
+                        </section>
 
-                    <section className="detail-section">
-                        <h2>Nghĩa của từ</h2>
 
-                        {vocabulary.senses.map((sense, index) => (
-                            <div key={sense.order} className="detail-sense">
-                                <h3>Nghĩa {index + 1}</h3>
+                    </article>
 
-                                {sense.vietnameseMeanings.length > 0 && (
-                                    <div>
-                                        <strong>Tiếng Việt</strong>
-                                        <ul>
-                                            {sense.vietnameseMeanings.map((meaning, i) => (
-                                                <li key={i}>{meaning}</li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                )}
-
-                                {sense.englishMeanings.length > 0 && (
-                                    <div>
-                                        <strong>English</strong>
-                                        <ul>
-                                            {sense.englishMeanings.map((meaning, i) => (
-                                                <li key={i}>{meaning}</li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                )}
-                            </div>
-                        ))}
-                    </section>
-
-                    <ExampleSentences keyword={vocabulary.word} limit={5} />
-                </article>
-
+                    <RelatedKanji
+                        word={vocabulary.word}
+                        showStrokeOrder={true}
+                    />
+                </div>
             )}
         </main>
     )

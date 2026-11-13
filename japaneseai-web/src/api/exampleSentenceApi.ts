@@ -1,6 +1,7 @@
 export interface ExampleSentence {
     tatoebaId: number
     japaneseText: string
+    matchedText?: string | null
     vietnameseTranslations: string[]
     furigana: FuriganaPart[] | null
 }

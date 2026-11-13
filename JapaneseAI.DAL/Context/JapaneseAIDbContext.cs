@@ -25,6 +25,7 @@ namespace JapaneseAI.DAL.Context
         public DbSet<ExampleSentence> ExampleSentences => Set<ExampleSentence>();
         public DbSet<ExampleTranslation> ExampleTranslations => Set<ExampleTranslation>();
         public DbSet<ExampleSentenceIndex> ExampleSentenceIndices => Set<ExampleSentenceIndex>();
+        public DbSet<AITranslationRecord> AITranslationRecords { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -167,6 +168,90 @@ namespace JapaneseAI.DAL.Context
                     .HasForeignKey(e => e.ExampleSentenceId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
+
+
+            modelBuilder.Entity<AITranslationRecord>(entity =>
+            {
+                entity.ToTable("AITranslationRecords");
+
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Id)
+                    .ValueGeneratedOnAdd();
+
+                entity.Property(e => e.EntityType)
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(e => e.EntityId)
+                    .IsRequired();
+
+                entity.Property(e => e.TargetLanguage)
+                    .HasMaxLength(10)
+                    .IsRequired();
+
+                entity.Property(e => e.Provider)
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(e => e.Model)
+                    .HasMaxLength(100)
+                    .IsRequired();
+
+                entity.Property(e => e.Status)
+                    .HasMaxLength(30)
+                    .IsRequired();
+
+                entity.Property(e => e.ReviewStatus)
+                    .HasMaxLength(30)
+                    .IsRequired();
+
+
+                entity.Property(e => e.AIQualityStatus)
+                    .HasMaxLength(30)
+                    .HasDefaultValue("NotReviewed")
+                    .IsRequired();
+
+                entity.Property(e => e.AIReviewJson)
+                    .HasColumnType("text");
+
+                entity.Property(e => e.AIReviewedAt)
+                    .HasColumnType("timestamp with time zone");
+
+                entity.Property(e => e.AIReviewSourceHash)
+                    .HasMaxLength(64);
+
+
+                entity.Property(e => e.TranslationJson)
+                    .HasColumnType("text");
+
+                entity.Property(e => e.ErrorMessage)
+                    .HasColumnType("text");
+
+                entity.Property(e => e.AttemptCount)
+                    .HasDefaultValue(0);
+
+                entity.Property(e => e.CreatedAt)
+                    .HasColumnType("timestamp with time zone")
+                    .IsRequired();
+
+                entity.Property(e => e.UpdatedAt)
+                    .HasColumnType("timestamp with time zone")
+                    .IsRequired();
+
+                entity.Property(e => e.CompletedAt)
+                    .HasColumnType("timestamp with time zone");
+
+                // Mỗi đối tượng chỉ có một bản ghi theo dõi
+                // cho mỗi ngôn ngữ đích.
+                entity.HasIndex(e => new
+                {
+                    e.EntityType,
+                    e.EntityId,
+                    e.TargetLanguage
+                }).IsUnique();
+            });
+
         }
     }
 }

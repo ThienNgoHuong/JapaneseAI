@@ -1,14 +1,9 @@
 
 import { useEffect, useRef, useState } from 'react'
+import { getKanjiStrokes, type Stroke } from '../api/kanjiStrokeApi'
 
 interface Props {
     literal: string
-}
-
-type Stroke = {
-    id: string
-    d: string
-    transform?: string
 }
 
 const STROKE_DURATION = 900
@@ -37,52 +32,7 @@ export default function KanjiStrokeOrder({ literal }: Props) {
 
         async function loadSvg() {
             try {
-                const codePoint = literal.codePointAt(0)
-
-                if (codePoint === undefined) {
-                    throw new Error('Kanji không hợp lệ.')
-                }
-
-                const fileName =
-                    `${codePoint.toString(16).padStart(5, '0')}.svg`
-
-                const url =
-                    `https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@master/kanji/${fileName}`
-
-                const response = await fetch(url, {
-                    signal: controller.signal
-                })
-
-                if (!response.ok) {
-                    throw new Error('Không tìm thấy dữ liệu KanjiVG.')
-                }
-
-                const text = await response.text()
-
-                const doc = new DOMParser().parseFromString(
-                    text,
-                    'image/svg+xml'
-                )
-
-                if (doc.querySelector('parsererror')) {
-                    throw new Error('SVG KanjiVG không hợp lệ.')
-                }
-
-                const pathElements = Array.from(
-                    doc.querySelectorAll('path[id*="-s"]')
-                )
-
-                const parsedStrokes: Stroke[] = pathElements
-                    .filter(path => path.getAttribute('d'))
-                    .map(path => ({
-                        id: path.id,
-                        d: path.getAttribute('d')!,
-                        transform: path.getAttribute('transform') ?? undefined
-                    }))
-
-                if (parsedStrokes.length === 0) {
-                    throw new Error('Không tìm thấy nét viết trong KanjiVG.')
-                }
+                const parsedStrokes = await getKanjiStrokes(literal, controller.signal)
 
                 if (!controller.signal.aborted) {
                     setStrokes(parsedStrokes)

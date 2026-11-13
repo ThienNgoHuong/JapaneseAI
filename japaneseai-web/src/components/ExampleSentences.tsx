@@ -1,10 +1,12 @@
-
 import { useEffect, useState } from 'react'
-import {
-    searchExampleSentences,
-    type ExampleSentence,
-    type FuriganaPart,
+import type {
+    ExampleSentence,
+    FuriganaPart,
 } from '../api/exampleSentenceApi'
+
+import {
+    prefetchExampleSentences,
+} from '../api/exampleSentenceCache'
 
 interface ExampleSentencesProps {
     keyword: string
@@ -101,8 +103,9 @@ export default function ExampleSentences({
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
 
+
     useEffect(() => {
-        const controller = new AbortController()
+        let cancelled = false
 
         async function load() {
             setSentences([])
@@ -116,25 +119,24 @@ export default function ExampleSentences({
             setLoading(true)
 
             try {
-                const result = await searchExampleSentences(
+                const result = await prefetchExampleSentences(
                     keyword,
-                    limit,
-                    controller.signal
+                    limit
                 )
 
-                if (!controller.signal.aborted) {
+                if (!cancelled) {
                     setSentences(result)
                 }
             } catch (err) {
-                if (controller.signal.aborted) return
-
-                setError(
-                    err instanceof Error
-                        ? err.message
-                        : 'Không thể tải câu ví dụ.'
-                )
+                if (!cancelled) {
+                    setError(
+                        err instanceof Error
+                            ? err.message
+                            : 'Không thể tải câu ví dụ.'
+                    )
+                }
             } finally {
-                if (!controller.signal.aborted) {
+                if (!cancelled) {
                     setLoading(false)
                 }
             }
@@ -142,8 +144,11 @@ export default function ExampleSentences({
 
         void load()
 
-        return () => controller.abort()
+        return () => {
+            cancelled = true
+        }
     }, [keyword, limit])
+
 
     return (
         <section className="example-sentences">
@@ -187,11 +192,11 @@ export default function ExampleSentences({
                                 {sentence.furigana?.length
                                     ? renderFurigana(
                                         sentence.furigana,
-                                        sentence.matchedText
+                                        sentence.matchedText ?? null
                                     )
                                     : renderHighlightedText(
                                         sentence.japaneseText,
-                                        sentence.matchedText
+                                        sentence.matchedText ?? null
                                     )}
                             </p>
 
