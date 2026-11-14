@@ -6,6 +6,139 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using System.Text.Json;
 
+
+if (args.Contains("--verify-human-review-readonly", StringComparer.Ordinal))
+{
+    Console.WriteLine(
+        "========== R14 POSTGRESQL READ-ONLY VERIFICATION ==========");
+
+    // Fail closed if any known database-write switch is enabled.
+    var writeSwitches = new[]
+    {
+        "ENABLE_DB_WRITE",
+        "ENABLE_BATCH_SAVE",
+        "ENABLE_AI_REVIEW_WRITE"
+    };
+
+    var enabledSwitches = writeSwitches
+        .Where(name =>
+            Environment.GetEnvironmentVariable(name) == "YES")
+        .ToList();
+
+    if (enabledSwitches.Count > 0)
+    {
+        Console.WriteLine(
+            "BLOCKED: Database-write switches must be disabled.");
+
+        Environment.ExitCode = 1;
+        return;
+    }
+
+    var verifyConfiguration = new ConfigurationBuilder()
+        .AddJsonFile("appsettings.json", optional: true)
+        .AddEnvironmentVariables()
+        .Build();
+
+    var verifyConnectionString =
+        verifyConfiguration.GetConnectionString("DefaultConnection");
+
+    if (string.IsNullOrWhiteSpace(verifyConnectionString))
+    {
+        Console.WriteLine(
+            "FAIL: ConnectionStrings__DefaultConnection is missing.");
+
+        Environment.ExitCode = 1;
+        return;
+    }
+
+    // Force PostgreSQL to reject write operations for this session.
+    var connectionBuilder =
+        new Npgsql.NpgsqlConnectionStringBuilder(
+            verifyConnectionString)
+        {
+            Options = "-c default_transaction_read_only=on"
+        };
+
+    var verifyOptions =
+        new DbContextOptionsBuilder<JapaneseAIDbContext>()
+            .UseNpgsql(connectionBuilder.ConnectionString)
+            .Options;
+
+    try
+    {
+        await using var verifyDb =
+            new JapaneseAIDbContext(verifyOptions);
+
+        var passed = 0;
+        var expectedCount = connectionBuilder.Database == "japanese_ai_test_db"
+            ? 1
+            : 2;
+
+        var verificationIds = connectionBuilder.Database == "japanese_ai_test_db"
+            ? new[] { 1 }
+            : new[] { 1, 6 };
+
+        foreach (var kanjiId in verificationIds)
+        {
+            var result =
+                await KanjiHumanReviewPostgresVerificationRunner
+                    .VerifyAsync(verifyDb, kanjiId);
+
+            Console.WriteLine();
+            Console.WriteLine(
+                $"Kanji: {result.Kanji} (ID {result.KanjiId})");
+
+            Console.WriteLine($"Status: {result.Status}");
+            Console.WriteLine($"Accepted: {result.IsAccepted}");
+            Console.WriteLine(
+                $"DatabaseWritten: {result.DatabaseWritten}");
+
+            foreach (var error in result.Errors)
+            {
+                Console.WriteLine($"Reason: {error}");
+            }
+
+            var expectedRejection =
+                !result.IsAccepted &&
+                !result.DatabaseWritten &&
+                result.Status == "DryRunRejected" &&
+                result.Errors.Contains(
+                    "Audit has no persisted eligible AI review.");
+
+            Console.WriteLine(
+                $"Expected rejection: " +
+                $"{(expectedRejection ? "PASS" : "FAIL")}");
+
+            if (expectedRejection)
+                passed++;
+        }
+
+        Console.WriteLine();
+        Console.WriteLine(
+            $"R14.3 RESULT: " +
+            $"{(passed == expectedCount ? "PASS" : "FAIL")} " +
+            $"({passed}/{expectedCount})");
+
+        Console.WriteLine("Gemini calls: 0");
+        Console.WriteLine("Database writes requested: 0");
+        Console.WriteLine(
+            "PostgreSQL session: READ-ONLY");
+
+        Environment.ExitCode =
+            passed == expectedCount ? 0 : 1;
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(
+            $"R14.3 FAILED: {ex.GetType().Name}: {ex.Message}");
+
+        Environment.ExitCode = 1;
+    }
+
+    return;
+}
+
+
 var configuration = new ConfigurationBuilder()
     .AddJsonFile("appsettings.json", optional: true)
     .AddEnvironmentVariables()
