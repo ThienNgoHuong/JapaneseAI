@@ -1,4 +1,4 @@
-﻿
+
 using System.Net.Http.Json;
 using System.Text.Json;
 using JapaneseAI.TranslationWorker.Models;
@@ -21,6 +21,7 @@ public sealed class KanjiTranslationReviewer
         _model = model;
     }
 
+
     public async Task<KanjiReviewResult> ReviewAsync(
         int kanjiId,
         string kanji,
@@ -28,6 +29,107 @@ public sealed class KanjiTranslationReviewer
         List<string> vietnameseMeanings,
         CancellationToken cancellationToken = default)
     {
+        var trusted = await ReviewWithProvenanceAsync(
+            kanjiId,
+            kanji,
+            englishMeanings,
+            vietnameseMeanings,
+            cancellationToken);
+
+        return trusted.Review;
+    }
+
+    // The only supported application API for issuing an HTTP-pipeline
+    // receipt. A receipt is not proof of Google's cryptographic identity.
+    // Validates the receipt before returning a legacy review result.
+    // The returned KanjiReviewResult is NOT a portable proof of provenance.
+    public async Task<KanjiReviewResult> ReviewValidatedAsync(
+        int kanjiId,
+        string kanji,
+        string englishMeanings,
+        List<string> vietnameseMeanings,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(vietnameseMeanings);
+
+        var snapshot = vietnameseMeanings.ToList();
+
+        var receipt = await ReviewWithReceiptAsync(
+            kanjiId,
+            kanji,
+            englishMeanings,
+            snapshot,
+            cancellationToken);
+
+        var errors = KanjiGeminiReviewReceiptValidator.Validate(
+            receipt,
+            kanjiId,
+            kanji,
+            englishMeanings,
+            snapshot);
+
+        if (errors.Count > 0)
+        {
+            throw new InvalidOperationException(
+                "Gemini review receipt validation failed: " +
+                string.Join("; ", errors));
+        }
+
+        return receipt.TrustedReview.Review;
+    }
+    public async Task<KanjiGeminiReviewReceipt> ReviewWithReceiptAsync(
+        int kanjiId,
+        string kanji,
+        string englishMeanings,
+        List<string> vietnameseMeanings,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(vietnameseMeanings);
+
+        // Snapshot the source before any asynchronous HTTP operation.
+        var meaningsSnapshot = vietnameseMeanings.ToList();
+
+        var inputHash = KanjiGeminiReviewInputHashHelper.Compute(
+            kanjiId,
+            kanji,
+            englishMeanings,
+            meaningsSnapshot);
+
+        var trusted = await ReviewWithProvenanceAsync(
+            kanjiId,
+            kanji,
+            englishMeanings,
+            meaningsSnapshot,
+            cancellationToken);
+
+        var errors =
+            KanjiTrustedReviewIntegrityValidator.Validate(trusted);
+
+        if (errors.Count > 0 ||
+            trusted.Review.KanjiId != kanjiId)
+        {
+            throw new InvalidOperationException(
+                "Gemini pipeline review validation failed: " +
+                string.Join("; ", errors));
+        }
+
+        var reviewHash =
+            KanjiReviewResultHashHelper.Compute(trusted.Review);
+
+        return new KanjiGeminiReviewReceipt(
+            trusted,
+            kanjiId,
+            inputHash,
+            reviewHash);
+    }
+    public async Task<KanjiTrustedReviewResult> ReviewWithProvenanceAsync(
+        int kanjiId,
+        string kanji,
+        string englishMeanings,
+        List<string> vietnameseMeanings,
+        CancellationToken cancellationToken = default)
+    {
+
         var prompt = $$"""
             You are a Japanese-Vietnamese dictionary translation reviewer.
 
@@ -77,6 +179,8 @@ public sealed class KanjiTranslationReviewer
             - Ensure the JSON is syntactically valid before returning it.
             
             """;
+
+
 
 
         var requestBody = new
@@ -164,6 +268,61 @@ public sealed class KanjiTranslationReviewer
                 "Rejected review must contain suggested meanings.");
         }
 
-        return result;
+
+
+        var reviewResultHash =
+            KanjiReviewResultHashHelper.Compute(result);
+
+        var provenance = new KanjiAIReviewProvenance
+        {
+            SourceType = "GeminiApi",
+            Provider = "Google",
+            Model = _model,
+            ExecutionId = Guid.NewGuid().ToString("D"),
+            ExecutedAtUtc = DateTime.UtcNow,
+            IsSimulation = false,
+            ReviewResultHash = reviewResultHash
+        };
+
+
+        var provenanceErrors =
+            KanjiAIReviewProvenanceValidator.Validate(provenance);
+
+
+        if (!string.Equals(
+                provenance.ReviewResultHash,
+                KanjiReviewResultHashHelper.Compute(result),
+                StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                $"Gemini review result hash mismatch for Kanji {kanjiId}.");
+        }
+
+
+        if (provenanceErrors.Count > 0)
+        {
+            throw new InvalidOperationException(
+                "Invalid Gemini review provenance: " +
+                string.Join("; ", provenanceErrors));
+        }
+
+        var trusted = new KanjiTrustedReviewResult
+        {
+            Review = result,
+            Provenance = provenance
+        };
+
+        var integrityErrors =
+            KanjiTrustedReviewIntegrityValidator.Validate(trusted);
+
+        if (integrityErrors.Count > 0)
+        {
+            throw new InvalidOperationException(
+                "Gemini review integrity validation failed: " +
+                string.Join("; ", integrityErrors));
+        }
+
+        return trusted;
+
     }
 }

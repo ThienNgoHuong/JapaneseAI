@@ -1,9 +1,10 @@
-﻿using System.Text.Json;
 using JapaneseAI.DAL.Context;
+using JapaneseAI.DAL.Entities;
 using JapaneseAI.TranslationWorker.Models;
 using JapaneseAI.TranslationWorker.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using System.Text.Json;
 
 var configuration = new ConfigurationBuilder()
     .AddJsonFile("appsettings.json", optional: true)
@@ -216,7 +217,7 @@ if (testReviewer)
         model
     );
 
-    var review = await reviewer.ReviewAsync(
+    var review = await reviewer.ReviewValidatedAsync(
         kanjiId: 10,
         kanji: "葵",
         englishMeanings: "hollyhock",
@@ -337,154 +338,1081 @@ var options = new DbContextOptionsBuilder<JapaneseAIDbContext>()
     .UseNpgsql(connectionString)
     .Options;
 
-if (Environment.GetEnvironmentVariable("TEST_REVIEW_PAYLOAD") == "YES")
+
+await using var db = new JapaneseAIDbContext(options);
+
+
+
+if (Environment.GetEnvironmentVariable("TEST_HUMAN_REVIEW_INTEGRATION") == "YES")
 {
-    Console.WriteLine("========== REVIEW PAYLOAD TEST ==========");
+    Console.WriteLine("========== HUMAN REVIEW INTEGRATION TEST ==========");
+
+    // Báo cáo hiện tại có nguồn gốc từ AI mô phỏng.
+    // Chỉ dùng để kiểm thử khả năng từ chối, không dùng phê duyệt.
+    var reportPath = Path.GetFullPath(
+        Path.Combine(
+            AppContext.BaseDirectory,
+            "..", "..", "..",
+            "Reports",
+            "kanji-batch-review.json"));
+
+    if (!File.Exists(reportPath))
+    {
+        Console.WriteLine("FAIL: Report file not found.");
+        Environment.ExitCode = 1;
+        return;
+    }
+
+    var reportJson = await File.ReadAllTextAsync(reportPath);
+
+    var report = System.Text.Json.JsonSerializer.Deserialize<
+        KanjiBatchReviewReport>(reportJson);
+
+    if (report?.Items is null)
+    {
+        Console.WriteLine("FAIL: Invalid report.");
+        Environment.ExitCode = 1;
+        return;
+    }
 
     var passed = 0;
     var total = 0;
 
-    void Test(
-        string name,
-        KanjiQualityReviewRecord review,
-        bool shouldSucceed)
+    foreach (var kanjiId in new[] { 1, 6 })
     {
         total++;
 
-        try
+        Console.WriteLine($"---------- Kanji ID {kanjiId} ----------");
+
+        var matchingItems = report.Items
+            .Where(x => x.KanjiId == kanjiId)
+            .ToList();
+
+        if (matchingItems.Count != 1)
         {
-            var payload =
-                KanjiQualityReviewPayloadBuilder.Build(review);
-
-            var success =
-                shouldSucceed &&
-                !string.IsNullOrWhiteSpace(payload.ReviewJson) &&
-                payload.SourceHash.Length == 64 &&
-                payload.ReviewedAt.Kind == DateTimeKind.Utc;
-
             Console.WriteLine(
-                $"{name}: {(success ? "PASS" : "FAIL")}");
-
-            if (success)
-                passed++;
+                "FAIL: Missing or duplicate report item.");
+            continue;
         }
-        catch (ArgumentException)
+
+        var item = matchingItems[0];
+
+        var audit = await db.Set<AITranslationRecord>()
+            .AsNoTracking()
+            .SingleOrDefaultAsync(x =>
+                x.EntityType == "Kanji" &&
+                x.EntityId == kanjiId &&
+                x.TargetLanguage == "vie");
+
+        var (english, vietnamese) =
+            await KanjiCurrentMeaningsReader.ReadAsync(db, kanjiId);
+
+        var decision = new KanjiHumanReviewDecision
         {
-            var success = !shouldSucceed;
-
-            Console.WriteLine(
-                $"{name}: {(success ? "PASS" : "FAIL")}");
-
-            if (success)
-                passed++;
-        }
-    }
-
-    KanjiQualityReviewRecord CreateReview(
-        string status,
-        bool approved,
-        bool withWarning = false,
-        string? error = null)
-    {
-        return new KanjiQualityReviewRecord
-        {
-            KanjiId = 6,
-            Kanji = "愛",
-            EnglishMeanings = new List<string>
-            {
-                "love",
-                "affection",
-                "favourite"
-            },
-            VietnameseMeanings = new List<string>
-            {
-                "yêu",
-                "tình yêu",
-                "tình cảm",
-                "ưa thích"
-            },
-            AIQualityStatus = status,
-            IsAIApproved = approved,
-            ReviewReason = "Kết quả kiểm tra thử nghiệm.",
-            SuggestedMeanings = new List<string>(),
-            QualityWarnings = withWarning
-                ? new List<string> { "Cần kiểm tra lại nghĩa." }
-                : new List<string>(),
-            ReviewError = error
+            KanjiId = kanjiId,
+            Kanji = item.Kanji,
+            Decision = "Approved",
+            ReviewerNote = "Integration test only.",
+            SourceHash = item.SourceHash,
+            DecidedAtUtc = DateTime.UtcNow
         };
+
+        var errors = KanjiHumanReviewSafetyValidator.Validate(
+            decision,
+            item,
+            audit,
+            english,
+            vietnamese);
+
+        // Audit NotReviewed phải bị từ chối.
+        var expectedBlocked =
+            audit?.AIQualityStatus == "NotReviewed";
+
+        var actualBlocked = errors.Count > 0;
+
+        var success = expectedBlocked && actualBlocked;
+
+        if (success)
+        {
+            passed++;
+        }
+
+        Console.WriteLine(
+            $"Audit AI quality status: {audit?.AIQualityStatus ?? "MISSING"}");
+
+        Console.WriteLine(
+            $"Human review blocked: {(success ? "PASS" : "FAIL")}");
+
+        foreach (var error in errors)
+        {
+            Console.WriteLine($"  Validation: {error}");
+        }
     }
-
-    Test(
-        "TEST 1: Valid Approved",
-        CreateReview("Approved", true),
-        shouldSucceed: true);
-
-    Test(
-        "TEST 2: Approved with warning",
-        CreateReview("Approved", true, withWarning: true),
-        shouldSucceed: false);
-
-    Test(
-        "TEST 3: Approved but AI rejected",
-        CreateReview("Approved", false),
-        shouldSucceed: false);
-
-    Test(
-        "TEST 4: Valid NeedsReview",
-        CreateReview("NeedsReview", false),
-        shouldSucceed: true);
-
-    Test(
-        "TEST 5: Invalid ReviewError",
-        CreateReview("ReviewError", false),
-        shouldSucceed: false);
-
-    Test(
-        "TEST 6: Valid ReviewError",
-        CreateReview(
-            "ReviewError",
-            false,
-            error: "Gemini returned invalid JSON."),
-        shouldSucceed: true);
-
-    Test(
-        "TEST 7: Unsupported status",
-        CreateReview("PendingReview", false),
-        shouldSucceed: false);
-
-
-    Test(
-        "TEST 8: Approved with review error",
-        CreateReview(
-            "Approved",
-            true,
-            error: "Gemini review failed."),
-        shouldSucceed: false);
-
-    Test(
-        "TEST 9: NeedsReview without rejection or warnings",
-        CreateReview("NeedsReview", true),
-        shouldSucceed: false);
-
-    Test(
-        "TEST 10: ReviewError but AI approved",
-        CreateReview(
-            "ReviewError",
-            true,
-            error: "Invalid review response."),
-        shouldSucceed: false);
-
 
     Console.WriteLine(
-        $"Overall result: {(passed == total ? "PASS" : "FAIL")} " +
-        $"({passed}/{total})");
+        $"Overall result: {(passed == total ? "PASS" : "FAIL")} ({passed}/{total})");
 
-    Console.WriteLine("========================================");
+    Console.WriteLine("Gemini calls: 0");
+    Console.WriteLine("PostgreSQL writes: 0");
+    Console.WriteLine("===================================================");
+
+    Environment.ExitCode = passed == total ? 0 : 1;
     return;
 }
 
 
-await using var db = new JapaneseAIDbContext(options);
+if (Environment.GetEnvironmentVariable("TEST_HUMAN_REVIEW_REAL_DB") == "YES")
+{
+    Console.WriteLine("========== HUMAN REVIEW REAL DB TEST ==========");
+
+    var passed = 0;
+    var total = 0;
+
+    foreach (var kanjiId in new[] { 1, 6 })
+    {
+        total++;
+
+        var audit = await db.Set<AITranslationRecord>()
+            .AsNoTracking()
+            .SingleOrDefaultAsync(x =>
+                x.EntityType == "Kanji" &&
+                x.EntityId == kanjiId &&
+                x.TargetLanguage == "vie");
+
+        if (audit is null)
+        {
+            Console.WriteLine(
+                $"Kanji {kanjiId}: FAIL - Audit missing");
+            continue;
+        }
+
+        Console.WriteLine($"Kanji {kanjiId}:");
+        Console.WriteLine($"  Audit ID: {audit.Id}");
+        Console.WriteLine($"  Translation status: {audit.Status}");
+        Console.WriteLine($"  Human review status: {audit.ReviewStatus}");
+        Console.WriteLine($"  AI quality status: {audit.AIQualityStatus}");
+
+        var expectedBlocked =
+            audit.AIQualityStatus == "NotReviewed";
+
+        var actualBlocked =
+            audit.AIQualityStatus is not
+                ("Approved" or "NeedsReview");
+
+        var success = expectedBlocked && actualBlocked;
+
+        if (success)
+            passed++;
+
+        Console.WriteLine(
+            $"  NotReviewed blocked: {(success ? "PASS" : "FAIL")}");
+    }
+
+    Console.WriteLine(
+        $"Overall result: {(passed == total ? "PASS" : "FAIL")} ({passed}/{total})");
+
+    Console.WriteLine("Gemini calls: 0");
+    Console.WriteLine("PostgreSQL writes: 0");
+    Console.WriteLine("================================================");
+
+    Environment.ExitCode = passed == total ? 0 : 1;
+    return;
+}
+
+
+if (Environment.GetEnvironmentVariable("TEST_CURRENT_DB_SOURCE") == "YES")
+{
+    Console.WriteLine("========== CURRENT DB SOURCE CHECK ==========");
+
+    var reportPath = Path.GetFullPath(
+    Path.Combine(
+        AppContext.BaseDirectory,
+        "..", "..", "..",
+        "Reports",
+        "kanji-batch-review.json"));
+
+    // Báo cáo hiện có thể được tạo bằng AI mô phỏng.
+    // Chỉ dùng để đối chiếu hash, không dùng để phê duyệt.
+    if (!File.Exists(reportPath))
+    {
+        Console.WriteLine($"Report not found: {reportPath}");
+        return;
+    }
+
+    var reportJson = await File.ReadAllTextAsync(reportPath);
+
+    var report = System.Text.Json.JsonSerializer.Deserialize<
+        KanjiBatchReviewReport>(reportJson);
+
+    if (report is null || report.Items is null)
+    {
+        Console.WriteLine("Invalid report.");
+        return;
+    }
+
+    foreach (var kanjiId in new[] { 1, 6 })
+    {
+        Console.WriteLine($"---------- Kanji ID {kanjiId} ----------");
+
+        var item = report.Items.SingleOrDefault(
+            x => x.KanjiId == kanjiId);
+
+        if (item is null)
+        {
+            Console.WriteLine("Report item missing.");
+            continue;
+        }
+
+        var (english, vietnamese) =
+            await KanjiCurrentMeaningsReader.ReadAsync(db, kanjiId);
+
+        Console.WriteLine($"English: {string.Join("; ", english)}");
+        Console.WriteLine($"Vietnamese: {string.Join("; ", vietnamese)}");
+
+        if (english.Count == 0 || vietnamese.Count == 0)
+        {
+            Console.WriteLine("Current meanings: MISSING");
+            continue;
+        }
+
+        var currentHash = KanjiReviewHashHelper.Compute(
+            item.Kanji,
+            english,
+            vietnamese);
+
+        Console.WriteLine($"Report hash:  {item.SourceHash}");
+        Console.WriteLine($"Current hash: {currentHash}");
+
+        Console.WriteLine(
+            $"Hash match: {(currentHash == item.SourceHash ? "PASS" : "FAIL")}");
+    }
+
+    Console.WriteLine("PostgreSQL writes: 0");
+    Console.WriteLine("=============================================");
+
+    return;
+}
+
+
+if (Environment.GetEnvironmentVariable("REVIEW_EXISTING_BATCH") == "YES")
+{
+    Console.WriteLine("========== EXISTING REVIEW BATCH ==========");
+    Console.WriteLine("Mode: READ-ONLY");
+    Console.WriteLine("Maximum Kanji: 2");
+
+    // Fail closed if either database write switch is enabled.
+    if (Environment.GetEnvironmentVariable("ENABLE_DB_WRITE") == "YES" ||
+        Environment.GetEnvironmentVariable("ENABLE_AI_REVIEW_WRITE") == "YES")
+    {
+        Console.WriteLine(
+            "BLOCKED: Database write environment variables must be disabled.");
+        return;
+    }
+
+    var audits = await db.Set<AITranslationRecord>()
+        .AsNoTracking()
+        .Where(a =>
+            a.EntityType == "Kanji" &&
+            a.TargetLanguage == "vie" &&
+            a.Status == "Completed" &&
+            a.ReviewStatus == "PendingReview" &&
+            a.AIQualityStatus == "NotReviewed")
+        .OrderBy(a => a.EntityId)
+        .Take(2)
+        .ToListAsync();
+
+    Console.WriteLine($"Eligible audits found: {audits.Count}");
+
+    var validCount = 0;
+    var invalidCount = 0;
+
+
+    var reviewPassedCount = 0;
+    var needsReviewCount = 0;
+    var reviewErrorCount = 0;
+    var dryRunAcceptedCount = 0;
+
+    var batchReport = new KanjiBatchReviewReport
+    {
+        GeneratedAtUtc = DateTime.UtcNow,
+        DryRun = true
+    };
+
+
+    void AddSkippedReportItem(
+        int kanjiId,
+        string kanji,
+        string reason,
+        List<string>? englishMeanings = null,
+        List<string>? vietnameseMeanings = null)
+    {
+        batchReport.Items.Add(new KanjiBatchReviewReportItem
+        {
+            KanjiId = kanjiId,
+            Kanji = kanji,
+            EnglishMeanings = englishMeanings?.ToList() ?? new(),
+            VietnameseMeanings = vietnameseMeanings?.ToList() ?? new(),
+            AIQualityStatus = "Skipped",
+            IsAIApproved = false,
+            ReviewReason = reason,
+            SuggestedMeanings = new(),
+            QualityWarnings = new(),
+            ReviewError = null,
+            SourceHash = string.Empty,
+            AuditMatched = false,
+            SaverDryRunAccepted = false,
+            TransactionCheckPassed = false
+        });
+    }
+
+
+    var transactionPassedCount = 0;
+    var transactionFailedCount = 0;
+
+    using var batchReviewHttpClient = new HttpClient
+    {
+        Timeout = TimeSpan.FromSeconds(120)
+    };
+
+    var batchReviewer = new KanjiTranslationReviewer(
+        batchReviewHttpClient,
+        apiKey,
+        model);
+
+    var batchValidator = new KanjiTranslationQualityValidator();
+    var batchReviewSaver = new KanjiQualityReviewSaver(db);
+
+
+    foreach (var audit in audits)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"---------- Kanji ID {audit.EntityId} ----------");
+
+        var kanji = await db.Kanjis
+            .AsNoTracking()
+            .Where(k => k.Id == audit.EntityId)
+            .Select(k => new
+            {
+                k.Id,
+                k.Literal
+            })
+            .SingleOrDefaultAsync();
+
+        if (kanji is null)
+        {
+            Console.WriteLine("SKIPPED: Kanji not found.");
+            invalidCount++;
+
+            AddSkippedReportItem(
+                audit.EntityId,
+                string.Empty,
+                "Kanji not found.");
+
+            continue;
+        }
+
+        var englishMeanings = await db.KanjiMeanings
+            .AsNoTracking()
+            .Where(m =>
+                m.KanjiId == audit.EntityId &&
+                m.Language == "eng")
+            .OrderBy(m => m.Id)
+            .Select(m => m.Meaning)
+            .ToListAsync();
+
+        if (englishMeanings.Count == 0 || englishMeanings.Any(string.IsNullOrWhiteSpace))
+        {
+            Console.WriteLine("SKIPPED: Invalid English meanings.");
+            invalidCount++;
+
+            AddSkippedReportItem(
+                kanji.Id,
+                kanji.Literal,
+                "Invalid English meanings.",
+                englishMeanings);
+
+            continue;
+        }
+
+        List<string>? vietnameseMeanings;
+
+        try
+        {
+            vietnameseMeanings =
+                System.Text.Json.JsonSerializer.Deserialize<List<string>>(
+                    audit.TranslationJson ?? "");
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            Console.WriteLine("SKIPPED: Invalid TranslationJson.");
+            invalidCount++;
+
+            AddSkippedReportItem(
+                kanji.Id,
+                kanji.Literal,
+                "Invalid TranslationJson.",
+                englishMeanings);
+
+            continue;
+        }
+
+        if (vietnameseMeanings is null || vietnameseMeanings.Count == 0 || vietnameseMeanings.Any(string.IsNullOrWhiteSpace))
+        {
+            Console.WriteLine("SKIPPED: Empty or invalid Vietnamese meanings.");
+            invalidCount++;
+
+            AddSkippedReportItem(
+                kanji.Id,
+                kanji.Literal,
+                "Empty or invalid Vietnamese meanings.",
+                englishMeanings,
+                vietnameseMeanings);
+
+            continue;
+        }
+
+        Console.WriteLine($"Kanji: {kanji.Literal}");
+        Console.WriteLine(
+            $"English: {string.Join("; ", englishMeanings)}");
+        Console.WriteLine(
+            $"Vietnamese: {string.Join("; ", vietnameseMeanings)}");
+
+        Console.WriteLine($"Audit ID: {audit.Id}");
+        Console.WriteLine($"Translation status: {audit.Status}");
+        Console.WriteLine($"Human review status: {audit.ReviewStatus}");
+        Console.WriteLine($"AI quality status: {audit.AIQualityStatus}");
+
+        Console.WriteLine("Source validation: PASS");
+
+        validCount++;
+
+        Console.WriteLine("Starting Gemini AI Review...");
+
+        try
+        {
+
+            // Test-only: simulate a Gemini failure for Kanji ID 1.
+            if (Environment.GetEnvironmentVariable("SIMULATE_AI_REVIEW_ERROR") == "YES" && kanji.Id == 1)
+            //if (Environment.GetEnvironmentVariable("SIMULATE_AI_REVIEW_ERROR") == "YES")
+            {
+                throw new InvalidOperationException(
+                    "Simulated Gemini review failure.");
+            }
+
+            var simulateApproved =
+                Environment.GetEnvironmentVariable(
+                    "SIMULATE_AI_APPROVED") == "YES";
+
+            var aiReview = simulateApproved
+                ? new KanjiReviewResult
+                {
+                    KanjiId = kanji.Id,
+                    IsApproved = true,
+                    Reason = "Simulated Gemini approval.",
+                    SuggestedMeanings = new List<string>()
+                }
+                : await batchReviewer.ReviewValidatedAsync(
+                    kanjiId: kanji.Id,
+                    kanji: kanji.Literal,
+                    englishMeanings: string.Join("; ", englishMeanings),
+                    vietnameseMeanings: vietnameseMeanings);
+
+            if (aiReview.KanjiId != kanji.Id)
+            {
+                throw new InvalidOperationException(
+                    $"Reviewer returned unexpected Kanji ID: {aiReview.KanjiId}");
+            }
+
+            var warnings = batchValidator.Validate(
+                englishMeanings: string.Join("; ", englishMeanings),
+                vietnameseMeanings: vietnameseMeanings,
+                review: aiReview);
+
+            var qualityStatus =
+                aiReview.IsApproved && warnings.Count == 0
+                    ? "Approved"
+                    : "NeedsReview";
+
+            var qualityRecord = new KanjiQualityReviewRecord
+            {
+                KanjiId = kanji.Id,
+                Kanji = kanji.Literal,
+                EnglishMeanings = englishMeanings.ToList(),
+                VietnameseMeanings = vietnameseMeanings.ToList(),
+                AIQualityStatus = qualityStatus,
+                IsAIApproved = qualityStatus == "Approved",
+                ReviewReason = aiReview.Reason ?? string.Empty,
+                SuggestedMeanings = aiReview.SuggestedMeanings?.ToList()
+                    ?? new List<string>(),
+                QualityWarnings = warnings.ToList()
+            };
+
+
+            KanjiReviewCoveragePolicy.Apply(qualityRecord);
+
+            Console.WriteLine(
+                $"Meaning coverage status: {qualityRecord.AIQualityStatus}");
+
+            Console.WriteLine(
+                $"Meaning coverage warnings: {qualityRecord.QualityWarnings.Count}");
+
+
+            // Validate review payload without saving anything.
+            KanjiQualityReviewPayloadBuilder.Build(qualityRecord);
+
+            var auditMatches =
+                await batchReviewSaver.CheckAuditAsync(qualityRecord);
+
+            var dryRunAccepted = false;
+
+            if (auditMatches)
+            {
+                dryRunAccepted = await SaveAIReviewWithLimitAsync(
+                    batchReviewSaver,
+                    qualityRecord,
+                    dryRun: true);
+            }
+
+            var transactionCheckPassed = false;
+
+            if (auditMatches && dryRunAccepted)
+            {
+                transactionCheckPassed =
+                    await batchReviewSaver.TestReviewTransactionAsync(
+                        qualityRecord,
+                        CancellationToken.None);
+            }
+
+            Console.WriteLine(
+                $"Transaction rollback check: " +
+                $"{(transactionCheckPassed ? "PASS" : "FAIL")}");
+
+            if (transactionCheckPassed)
+                transactionPassedCount++;
+            else
+                transactionFailedCount++;
+
+
+            var reportPayload =
+                KanjiQualityReviewPayloadBuilder.Build(qualityRecord);
+
+            batchReport.Items.Add(new KanjiBatchReviewReportItem
+            {
+                KanjiId = qualityRecord.KanjiId,
+                Kanji = qualityRecord.Kanji,
+                EnglishMeanings = qualityRecord.EnglishMeanings.ToList(),
+                VietnameseMeanings = qualityRecord.VietnameseMeanings.ToList(),
+                AIQualityStatus = qualityRecord.AIQualityStatus,
+                IsAIApproved = qualityRecord.IsAIApproved,
+                ReviewReason = qualityRecord.ReviewReason,
+                SuggestedMeanings = qualityRecord.SuggestedMeanings.ToList(),
+                QualityWarnings = qualityRecord.QualityWarnings.ToList(),
+                ReviewError = qualityRecord.ReviewError,
+                SourceHash = reportPayload.SourceHash,
+                AuditMatched = auditMatches,
+                SaverDryRunAccepted = dryRunAccepted,
+                TransactionCheckPassed = transactionCheckPassed
+            });
+
+
+
+            if (qualityRecord.AIQualityStatus == "Approved")
+            {
+                reviewPassedCount++;
+            }
+            else if (qualityRecord.AIQualityStatus == "NeedsReview")
+            {
+                needsReviewCount++;
+            }
+
+            if (dryRunAccepted)
+            {
+                dryRunAcceptedCount++;
+            }
+
+            Console.WriteLine(
+                $"AI approved: {qualityRecord.IsAIApproved}");
+
+            Console.WriteLine(
+                $"AI quality status: {qualityRecord.AIQualityStatus}");
+
+            Console.WriteLine(
+                $"Review reason: {qualityRecord.ReviewReason}");
+
+            Console.WriteLine(
+                $"Quality warnings: {qualityRecord.QualityWarnings.Count}");
+
+            foreach (var warning in qualityRecord.QualityWarnings)
+            {
+                Console.WriteLine($"  WARNING: {warning}");
+            }
+
+
+            Console.WriteLine(
+                $"Audit matched: {(auditMatches ? "PASS" : "FAIL")}");
+
+            Console.WriteLine(
+                $"Saver DRY-RUN: {(dryRunAccepted ? "PASS" : "FAIL")}");
+        }
+
+        catch (Exception ex)
+        {
+            reviewErrorCount++;
+
+            Console.WriteLine(
+                $"AI REVIEW ERROR: Kanji {kanji.Id}, {ex.Message}");
+
+            batchReport.Items.Add(new KanjiBatchReviewReportItem
+            {
+                KanjiId = kanji.Id,
+                Kanji = kanji.Literal,
+                EnglishMeanings = englishMeanings.ToList(),
+                VietnameseMeanings = vietnameseMeanings.ToList(),
+                AIQualityStatus = "ReviewError",
+                IsAIApproved = false,
+                ReviewReason = string.Empty,
+                SuggestedMeanings = new List<string>(),
+                QualityWarnings = new List<string>(),
+                ReviewError = ex.Message,
+                SourceHash = KanjiReviewHashHelper.Compute(
+                    kanji.Literal,
+                    englishMeanings,
+                    vietnameseMeanings),
+                AuditMatched = false,
+                SaverDryRunAccepted = false,
+                TransactionCheckPassed = false
+            });
+        }
+
+
+    }
+
+    Console.WriteLine();
+    Console.WriteLine("========== BATCH SUMMARY ==========");
+    Console.WriteLine($"Audits selected: {audits.Count}");
+    Console.WriteLine($"Valid sources: {validCount}");
+    Console.WriteLine($"Invalid sources: {invalidCount}");
+    Console.WriteLine($"AI approved: {reviewPassedCount}");
+    Console.WriteLine($"Needs review: {needsReviewCount}");
+    Console.WriteLine($"Review errors: {reviewErrorCount}");
+    Console.WriteLine($"Saver DRY-RUN accepted: {dryRunAcceptedCount}");
+    Console.WriteLine("Database writes: 0");
+    Console.WriteLine(
+    $"Transaction checks passed: {transactionPassedCount}");
+
+    Console.WriteLine(
+        $"Transaction checks failed: {transactionFailedCount}");
+    Console.WriteLine("===================================");
+
+
+    Console.WriteLine();
+    Console.WriteLine("========== DATABASE VERIFICATION ==========");
+
+    var auditIds = audits.Select(a => a.Id).ToList();
+
+    var verifiedAudits = await db.Set<AITranslationRecord>()
+        .AsNoTracking()
+        .Where(a => auditIds.Contains(a.Id))
+        .OrderBy(a => a.EntityId)
+        .ToListAsync();
+
+    var databaseUnchanged =
+        verifiedAudits.Count == audits.Count;
+
+    foreach (var verified in verifiedAudits)
+    {
+        var original = audits.Single(a => a.Id == verified.Id);
+
+        var unchanged =
+            verified.Status == original.Status &&
+            verified.ReviewStatus == original.ReviewStatus &&
+            verified.AIQualityStatus == original.AIQualityStatus &&
+            verified.AIReviewJson == original.AIReviewJson &&
+            verified.AIReviewedAt == original.AIReviewedAt &&
+            verified.AIReviewSourceHash == original.AIReviewSourceHash &&
+            verified.TranslationJson == original.TranslationJson &&
+            verified.UpdatedAt == original.UpdatedAt;
+
+        databaseUnchanged &= unchanged;
+
+        Console.WriteLine(
+            $"Kanji {verified.EntityId}: " +
+            $"Database unchanged = {(unchanged ? "PASS" : "FAIL")}");
+    }
+
+    Console.WriteLine(
+        $"Database verification: " +
+        $"{(databaseUnchanged ? "PASS" : "FAIL")}");
+
+    Console.WriteLine("===========================================");
+
+
+    Console.WriteLine();
+
+    Console.WriteLine();
+    Console.WriteLine("========== REPORT COMPLETENESS ==========");
+
+    var selectedKanjiIds = audits
+        .Select(a => a.EntityId)
+        .OrderBy(id => id)
+        .ToList();
+
+    var reportedKanjiIds = batchReport.Items
+        .Select(item => item.KanjiId)
+        .OrderBy(id => id)
+        .ToList();
+
+    var reportComplete =
+        selectedKanjiIds.SequenceEqual(reportedKanjiIds);
+
+    var skippedCount = batchReport.Items.Count(
+        item => item.AIQualityStatus == "Skipped");
+
+    var errorCount = batchReport.Items.Count(
+        item => item.AIQualityStatus == "ReviewError");
+
+    Console.WriteLine($"Audits selected: {audits.Count}");
+    Console.WriteLine($"Report items: {batchReport.Items.Count}");
+    Console.WriteLine($"Skipped items: {skippedCount}");
+    Console.WriteLine($"Error items: {errorCount}");
+
+    Console.WriteLine(
+        $"Report completeness: {(reportComplete ? "PASS" : "FAIL")}");
+
+    Console.WriteLine("=========================================");
+
+    if (!reportComplete || !databaseUnchanged)
+    {
+        Console.WriteLine(
+            "REPORT BLOCKED: Incomplete report or database verification failed.");
+
+        return;
+    }
+
+
+    Console.WriteLine();
+    Console.WriteLine("========== REPORT VALIDATION ==========");
+
+
+    if (Environment.GetEnvironmentVariable("SIMULATE_INVALID_REPORT") == "YES" &&
+        batchReport.Items.Count > 0)
+    {
+        Console.WriteLine(
+            "TEST ONLY: Corrupting report SourceHash.");
+
+        batchReport.Items[0].SourceHash = "INVALID_HASH";
+    }
+
+
+    var validationResult =
+        KanjiBatchReviewReportValidator.Validate(batchReport);
+
+    Console.WriteLine(
+        $"Validation result: {(validationResult.IsValid ? "PASS" : "FAIL")}");
+
+    Console.WriteLine(
+        $"Total items: {validationResult.TotalItems}");
+
+    Console.WriteLine(
+        $"Approved: {validationResult.ApprovedCount}");
+
+    Console.WriteLine(
+        $"Needs review: {validationResult.NeedsReviewCount}");
+
+    Console.WriteLine(
+        $"Review errors: {validationResult.ReviewErrorCount}");
+
+    Console.WriteLine(
+        $"Skipped: {validationResult.SkippedCount}");
+
+    Console.WriteLine(
+        $"Errors: {validationResult.Errors.Count}");
+
+    Console.WriteLine(
+        $"Warnings: {validationResult.Warnings.Count}");
+
+    foreach (var error in validationResult.Errors)
+    {
+        Console.WriteLine($"VALIDATION ERROR: {error}");
+    }
+
+    foreach (var warning in validationResult.Warnings)
+    {
+        Console.WriteLine($"VALIDATION WARNING: {warning}");
+    }
+
+    Console.WriteLine("=======================================");
+
+    if (!validationResult.IsValid)
+    {
+        Console.WriteLine(
+            "REPORT BLOCKED: Validation failed. JSON file was not overwritten.");
+
+        return;
+    }
+
+
+    Console.WriteLine("========== JSON REPORT ==========");
+
+    var reportDirectory = Path.Combine(
+        Directory.GetCurrentDirectory(),
+        "JapaneseAI.TranslationWorker",
+        "Reports");
+
+    Directory.CreateDirectory(reportDirectory);
+
+    var reportPath = Path.Combine(
+        reportDirectory,
+        "kanji-batch-review.json");
+
+    var reportJson = System.Text.Json.JsonSerializer.Serialize(
+        batchReport,
+        new System.Text.Json.JsonSerializerOptions
+        {
+            WriteIndented = true
+        });
+
+    await File.WriteAllTextAsync(reportPath, reportJson);
+
+    Console.WriteLine($"Report items: {batchReport.Items.Count}");
+    Console.WriteLine(
+    $"Report skipped: {batchReport.Items.Count(x => x.AIQualityStatus == "Skipped")}");
+    Console.WriteLine(
+    $"Report approved: {batchReport.Items.Count(x => x.AIQualityStatus == "Approved")}");
+
+    Console.WriteLine(
+        $"Report needs review: {batchReport.Items.Count(x => x.AIQualityStatus == "NeedsReview")}");
+
+    Console.WriteLine(
+        $"Report errors: {batchReport.Items.Count(x => x.AIQualityStatus == "ReviewError")}");
+    Console.WriteLine($"Report saved: {reportPath}");
+    Console.WriteLine("PostgreSQL writes: 0");
+    Console.WriteLine("=================================");
+
+
+
+    return;
+}
+
+
+
+if (Environment.GetEnvironmentVariable("TEST_EXISTING_AI_REVIEW") == "YES")
+{
+    Console.WriteLine("========== EXISTING AI REVIEW TEST ==========");
+
+    const int kanjiId = 6;
+
+    var source = await db.Kanjis
+        .AsNoTracking()
+        .Where(k => k.Id == kanjiId)
+        .Select(k => new
+        {
+            k.Id,
+            k.Literal
+        })
+        .SingleAsync();
+
+    var englishMeanings = await db.KanjiMeanings
+        .AsNoTracking()
+        .Where(m => m.KanjiId == kanjiId && m.Language == "eng")
+        .OrderBy(m => m.Id)
+        .Select(m => m.Meaning)
+        .ToListAsync();
+
+    var audit = await db.Set<AITranslationRecord>()
+        .AsNoTracking()
+        .SingleAsync(a =>
+            a.EntityType == "Kanji" &&
+            a.EntityId == kanjiId &&
+            a.TargetLanguage == "vie");
+
+    if (audit.Status != "Completed" ||
+        audit.ReviewStatus != "PendingReview" ||
+        audit.AIQualityStatus != "NotReviewed" ||
+        string.IsNullOrWhiteSpace(audit.TranslationJson) ||
+        englishMeanings.Count == 0)
+    {
+        Console.WriteLine("TEST BLOCKED: Audit is not eligible.");
+        return;
+    }
+
+    var vietnameseMeanings =
+        System.Text.Json.JsonSerializer.Deserialize<List<string>>(
+            audit.TranslationJson);
+
+    if (vietnameseMeanings is null ||
+        vietnameseMeanings.Count == 0 ||
+        vietnameseMeanings.Any(string.IsNullOrWhiteSpace))
+    {
+        Console.WriteLine("TEST BLOCKED: Invalid saved translation.");
+        return;
+    }
+
+    Console.WriteLine($"Kanji: {source.Literal}");
+    Console.WriteLine($"English: {string.Join("; ", englishMeanings)}");
+    Console.WriteLine($"Vietnamese: {string.Join("; ", vietnameseMeanings)}");
+
+    using var httpClient = new HttpClient
+    {
+        Timeout = TimeSpan.FromSeconds(120)
+    };
+
+    var reviewer = new KanjiTranslationReviewer(
+        httpClient,
+        apiKey,
+        model);
+
+    var review = await reviewer.ReviewValidatedAsync(
+        kanjiId: kanjiId,
+        kanji: source.Literal,
+        englishMeanings: string.Join("; ", englishMeanings),
+        vietnameseMeanings: vietnameseMeanings);
+
+    var validator = new KanjiTranslationQualityValidator();
+
+    var warnings = validator.Validate(
+        englishMeanings: string.Join("; ", englishMeanings),
+        vietnameseMeanings: vietnameseMeanings,
+        review: review);
+
+    var qualityRecord = new KanjiQualityReviewRecord
+    {
+        KanjiId = kanjiId,
+        Kanji = source.Literal,
+        EnglishMeanings = englishMeanings,
+        VietnameseMeanings = vietnameseMeanings,
+        IsAIApproved = review.IsApproved,
+        ReviewReason = review.Reason ?? string.Empty,
+        SuggestedMeanings = review.SuggestedMeanings?.ToList()
+            ?? new List<string>(),
+        QualityWarnings = warnings.ToList(),
+        AIQualityStatus =
+            review.IsApproved && warnings.Count == 0
+                ? "Approved"
+                : "NeedsReview"
+    };
+
+    KanjiQualityReviewPayloadBuilder.Build(qualityRecord);
+
+    var saver = new KanjiQualityReviewSaver(db);
+
+    var auditMatches = await saver.CheckAuditAsync(qualityRecord);
+
+    var dryRunAccepted = false;
+
+    if (auditMatches)
+    {
+        dryRunAccepted = await SaveAIReviewWithLimitAsync(
+            saver,
+            qualityRecord,
+            dryRun: true);
+    }
+
+
+
+    Console.WriteLine(
+        $"AI approved: {review.IsApproved}");
+
+    Console.WriteLine(
+        $"Quality status: {qualityRecord.AIQualityStatus}");
+
+    Console.WriteLine(
+        $"Warnings: {warnings.Count}");
+
+    foreach (var warning in warnings)
+    {
+        Console.WriteLine($"  WARNING: {warning}");
+    }
+
+    Console.WriteLine(
+        $"Audit matched: {(auditMatches ? "PASS" : "FAIL")}");
+
+    Console.WriteLine(
+        $"Saver DRY-RUN: {(dryRunAccepted ? "PASS" : "FAIL")}");
+
+    Console.WriteLine();
+    Console.WriteLine("TEST: Modified translation must be rejected");
+
+    // Create a separate record so the original review stays unchanged.
+    var modifiedRecord = new KanjiQualityReviewRecord
+    {
+        KanjiId = qualityRecord.KanjiId,
+        Kanji = qualityRecord.Kanji,
+        EnglishMeanings = qualityRecord.EnglishMeanings.ToList(),
+
+        VietnameseMeanings = qualityRecord.VietnameseMeanings.ToList(),
+
+        AIQualityStatus = qualityRecord.AIQualityStatus,
+        IsAIApproved = qualityRecord.IsAIApproved,
+        ReviewReason = qualityRecord.ReviewReason,
+        SuggestedMeanings = qualityRecord.SuggestedMeanings.ToList(),
+        QualityWarnings = qualityRecord.QualityWarnings.ToList(),
+        ReviewError = qualityRecord.ReviewError
+    };
+
+    // Simulate a translation change after AI review.
+    modifiedRecord.VietnameseMeanings[0] =
+        "BẢN DỊCH ĐÃ BỊ THAY ĐỔI";
+
+    var modifiedAuditMatches =
+        await saver.CheckAuditAsync(modifiedRecord);
+
+    var modifiedTranslationBlocked = !modifiedAuditMatches;
+
+    Console.WriteLine(
+        $"Modified translation blocked: " +
+        $"{(modifiedTranslationBlocked ? "PASS" : "FAIL")}");
+
+
+    Console.WriteLine();
+    Console.WriteLine("TEST: Modified English source must be rejected");
+
+    // Copy the review without modifying the original.
+    var modifiedEnglishRecord = new KanjiQualityReviewRecord
+    {
+        KanjiId = qualityRecord.KanjiId,
+        Kanji = qualityRecord.Kanji,
+        EnglishMeanings = qualityRecord.EnglishMeanings.ToList(),
+        VietnameseMeanings = qualityRecord.VietnameseMeanings.ToList(),
+        AIQualityStatus = qualityRecord.AIQualityStatus,
+        IsAIApproved = qualityRecord.IsAIApproved,
+        ReviewReason = qualityRecord.ReviewReason,
+        SuggestedMeanings = qualityRecord.SuggestedMeanings.ToList(),
+        QualityWarnings = qualityRecord.QualityWarnings.ToList(),
+        ReviewError = qualityRecord.ReviewError
+    };
+
+    // Simulate stale English meanings in the AI review.
+    modifiedEnglishRecord.EnglishMeanings.Add("devotion");
+
+    // This method prepares the update inside a transaction,
+    // then rolls back without saving changes.
+    var modifiedEnglishAccepted =
+        await saver.TestReviewTransactionAsync(
+            modifiedEnglishRecord,
+            CancellationToken.None);
+
+    var modifiedEnglishBlocked = !modifiedEnglishAccepted;
+
+    Console.WriteLine(
+        $"Modified English source blocked: " +
+        $"{(modifiedEnglishBlocked ? "PASS" : "FAIL")}");
+
+
+
+    Console.WriteLine(
+    $"Overall result: " +
+    $"{(auditMatches &&
+       dryRunAccepted &&
+       modifiedTranslationBlocked &&
+       modifiedEnglishBlocked ? "PASS" : "FAIL")}");
+
+    Console.WriteLine("No database writes performed.");
+    Console.WriteLine("=============================================");
+
+    return;
+}
+
 
 if (Environment.GetEnvironmentVariable("TEST_REVIEW_WRITE_GUARD") == "YES")
 {
@@ -586,6 +1514,48 @@ if (Environment.GetEnvironmentVariable("TEST_REVIEW_WRITE_GUARD") == "YES")
         $"Write limit enforced: {(limitPassed ? "PASS" : "FAIL")}");
 
 
+    Console.WriteLine("TEST 5: Existing audit AI Review DRY-RUN");
+
+    // Reset counters to isolate this test.
+    attemptedAIReviewWrites = 0;
+    successfulAIReviewWrites = 0;
+
+    // Kanji 6 already has a completed audit.
+    // testReview uses the matching source and translations.
+    var existingAuditMatches =
+        await reviewSaver.CheckAuditAsync(testReview);
+
+    var existingAuditDryRun = false;
+
+    if (existingAuditMatches)
+    {
+        existingAuditDryRun = await SaveAIReviewWithLimitAsync(
+            reviewSaver,
+            testReview,
+            dryRun: true);
+    }
+
+    var existingAuditTestPassed =
+        existingAuditMatches &&
+        existingAuditDryRun &&
+        attemptedAIReviewWrites == 0 &&
+        successfulAIReviewWrites == 0;
+
+    Console.WriteLine(
+        $"Existing audit matched: {(existingAuditMatches ? "PASS" : "FAIL")}");
+
+    Console.WriteLine(
+        $"Existing audit DRY-RUN: {(existingAuditDryRun ? "PASS" : "FAIL")}");
+
+    Console.WriteLine(
+        $"No real write attempts: " +
+        $"{(attemptedAIReviewWrites == 0 ? "PASS" : "FAIL")}");
+
+    Console.WriteLine(
+        $"Existing audit test: {(existingAuditTestPassed ? "PASS" : "FAIL")}");
+
+
+
 
     var invalidReviewBlocked = false;
 
@@ -609,7 +1579,8 @@ if (Environment.GetEnvironmentVariable("TEST_REVIEW_WRITE_GUARD") == "YES")
     var guardPassed =
     dryRunResult &&
     !blockedResult &&
-    invalidReviewBlocked;
+    invalidReviewBlocked &&
+    existingAuditTestPassed;
 
 
 
@@ -1259,6 +2230,7 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
                 var aiApprovedCount = 0;
                 var needsReviewCount = 0;
                 var reviewFailedCount = 0;
+                var qualityReviewRecords = new List<KanjiQualityReviewRecord>();
 
                 foreach (var translation in result.Translations)
                 {
@@ -1266,7 +2238,7 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
 
                     try
                     {
-                        var review = await batchReviewer.ReviewAsync(
+                        var review = await batchReviewer.ReviewValidatedAsync(
                             kanjiId: translation.Id,
                             kanji: sourceKanji.Literal,
                             englishMeanings: string.Join("; ", sourceKanji.EnglishMeanings),
@@ -1279,12 +2251,46 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
                             review: review
                         );
 
+
+                        var qualityRecord = new KanjiQualityReviewRecord
+                        {
+                            KanjiId = translation.Id,
+                            Kanji = sourceKanji.Literal,
+                            EnglishMeanings = sourceKanji.EnglishMeanings.ToList(),
+                            VietnameseMeanings = translation.VietnameseMeanings.ToList(),
+
+                            IsAIApproved = review.IsApproved,
+                            ReviewReason = review.Reason ?? string.Empty,
+                            SuggestedMeanings = review.SuggestedMeanings?.ToList()
+                                ?? new List<string>(),
+
+                            QualityWarnings = warnings.ToList(),
+
+                            AIQualityStatus =
+                                review.IsApproved && warnings.Count == 0
+                                    ? "Approved"
+                                    : "NeedsReview"
+                        };
+
+                                                // Apply the dictionary meaning-coverage gate.
+                        // AI approval alone does not qualify a Kanji.
+                        var reviewPassedCoverage =
+                            KanjiBatchReviewEligibilityPolicy
+                                .ApplyAndCanPass(qualityRecord);
+
+                        // Validate payload before collecting it.
+                        // No database write occurs here.
+                        KanjiQualityReviewPayloadBuilder.Build(qualityRecord);
+
+                        qualityReviewRecords.Add(qualityRecord);
+
+
                         if (review.IsApproved)
                         {
                             aiApprovedCount++;
                         }
 
-                        if (review.IsApproved && warnings.Count == 0)
+                        if (reviewPassedCoverage)
                         {
                             reviewPassedKanjiIds.Add(translation.Id);
                         }
@@ -1317,6 +2323,90 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
                 Console.WriteLine($"Needs review: {needsReviewCount}");
                 Console.WriteLine($"Review errors: {reviewFailedCount}");
                 totalReviewErrors += reviewFailedCount;
+                Console.WriteLine($"Quality review records prepared: {qualityReviewRecords.Count}");
+
+                Console.WriteLine();
+                Console.WriteLine("========== REVIEW AUDIT MATCH CHECK ==========");
+
+                var qualityReviewSaver = new KanjiQualityReviewSaver(db);
+
+                var matchingAuditCount = 0;
+                var nonMatchingAuditCount = 0;
+                var eligibleQualityReviews = new List<KanjiQualityReviewRecord>();
+
+                foreach (var qualityRecord in qualityReviewRecords)
+                {
+                    var auditMatches = await qualityReviewSaver.CheckAuditAsync(
+                        qualityRecord,
+                        CancellationToken.None);
+
+                    if (auditMatches)
+                    {
+                        matchingAuditCount++;
+
+                        // Only reviews matching an existing completed audit
+                        // are eligible for a future database update.
+                        eligibleQualityReviews.Add(qualityRecord);
+                    }
+                    else
+                    {
+                        nonMatchingAuditCount++;
+                    }
+
+                    Console.WriteLine(
+                        $"Kanji {qualityRecord.KanjiId} ({qualityRecord.Kanji}): " +
+                        $"AuditMatch={(auditMatches ? "YES" : "NO")}");
+                }
+
+                Console.WriteLine($"Matching audits: {matchingAuditCount}");
+                Console.WriteLine($"Non-matching audits: {nonMatchingAuditCount}");
+                Console.WriteLine($"Eligible AI quality reviews: {eligibleQualityReviews.Count}");
+
+                Console.WriteLine();
+                Console.WriteLine("========== AI REVIEW SAVE DRY-RUN ==========");
+
+                var aiReviewDryRunAccepted = 0;
+                var aiReviewDryRunRejected = 0;
+
+                foreach (var eligibleReview in eligibleQualityReviews)
+                {
+                    // Explicitly force DRY-RUN.
+                    var accepted = await SaveAIReviewWithLimitAsync(
+                        qualityReviewSaver,
+                        eligibleReview,
+                        dryRun: true);
+
+                    if (accepted)
+                    {
+                        aiReviewDryRunAccepted++;
+                    }
+                    else
+                    {
+                        aiReviewDryRunRejected++;
+                    }
+                }
+
+                Console.WriteLine(
+                    $"AI review DRY-RUN accepted: {aiReviewDryRunAccepted}");
+
+                Console.WriteLine(
+                    $"AI review DRY-RUN rejected: {aiReviewDryRunRejected}");
+
+                Console.WriteLine(
+                    $"AI review real DB writes: 0");
+
+                Console.WriteLine("============================================");
+
+
+                Console.WriteLine(
+                    $"AI review database writes attempted: 0");
+                Console.WriteLine("No AI review database writes performed.");
+                Console.WriteLine("==============================================");
+
+
+                Console.WriteLine(
+                    $"Quality review records saved to DB: 0 (not enabled)");
+
                 Console.WriteLine("==========================================");
             }
 

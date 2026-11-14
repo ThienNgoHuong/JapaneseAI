@@ -1,0 +1,58 @@
+{
+  "GeneratedAtUtc": "2026-11-14T03:26:14.5085119Z",
+  "DryRun": true,
+  "Items": [
+    {
+      "KanjiId": 1,
+      "Kanji": "\u4E9C",
+      "EnglishMeanings": [
+        "Asia",
+        "rank next",
+        "come after",
+        "-ous"
+      ],
+      "VietnameseMeanings": [
+        "ch\u00E2u \u00C1",
+        "h\u1EA1ng nh\u00EC",
+        "\u0111\u1EE9ng sau"
+      ],
+      "AIQualityStatus": "NeedsReview",
+      "IsAIApproved": false,
+      "ReviewReason": "Simulated Gemini approval.",
+      "SuggestedMeanings": [],
+      "QualityWarnings": [
+        "English suffix \u0027-ous\u0027 has no explicit Vietnamese explanation."
+      ],
+      "ReviewError": null,
+      "SourceHash": "2826be0aebb267df854e1805b255a78a912d3df6c23d8e5cd3a91b4fba066669",
+      "AuditMatched": true,
+      "SaverDryRunAccepted": true,
+      "TransactionCheckPassed": true
+    },
+    {
+      "KanjiId": 6,
+      "Kanji": "\u611B",
+      "EnglishMeanings": [
+        "love",
+        "affection",
+        "favourite"
+      ],
+      "VietnameseMeanings": [
+        "y\u00EAu",
+        "t\u00ECnh y\u00EAu",
+        "t\u00ECnh c\u1EA3m",
+        "\u01B0a th\u00EDch"
+      ],
+      "AIQualityStatus": "Approved",
+      "IsAIApproved": true,
+      "ReviewReason": "Simulated Gemini approval.",
+      "SuggestedMeanings": [],
+      "QualityWarnings": [],
+      "ReviewError": null,
+      "SourceHash": "5d7da93a3405f63f4744cb27b37cf99dbc04729796cd18687dcd6ee7ccc1a14e",
+      "AuditMatched": true,
+      "SaverDryRunAccepted": true,
+      "TransactionCheckPassed": true
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-﻿
+
 using JapaneseAI.DAL;
 using JapaneseAI.DAL.Context;
 using JapaneseAI.DAL.Entities;
@@ -45,6 +45,16 @@ public sealed class KanjiQualityReviewSaver
 
             return true;
         }
+
+
+        // Temporary fail-closed safety gate.
+        // Real AI review writes remain disabled until
+        // trusted review provenance is implemented and verified.
+        Console.WriteLine(
+            $"REVIEW WRITE BLOCKED: Kanji {review.KanjiId}. " +
+            "Trusted AI review provenance is not implemented.");
+
+        return false;
 
 
         var audit = await _dbContext.Set<AITranslationRecord>()
@@ -149,17 +159,89 @@ public sealed class KanjiQualityReviewSaver
 
         if (audit.Status != "Completed")
         {
+            if (audit.AIQualityStatus != "NotReviewed")
+            {
+                Console.WriteLine(
+                    $"AUDIT CHECK: Kanji {review.KanjiId} - " +
+                    $"AI quality already processed ({audit.AIQualityStatus}).");
+
+                return false;
+            }
+
+            if (audit.ReviewStatus != "PendingReview")
+            {
+                Console.WriteLine(
+                    $"AUDIT CHECK: Kanji {review.KanjiId} - " +
+                    $"human review status is {audit.ReviewStatus}.");
+
+                return false;
+            }
+
             Console.WriteLine(
                 $"AUDIT CHECK: Kanji {review.KanjiId} - NOT COMPLETED");
             return false;
         }
 
+        // R11.1: Check all audit states, including Completed audits.
+        var eligibilityErrors =
+            KanjiAIReviewAuditEligibilityPolicy.Validate(
+                audit, review.KanjiId);
+
+        if (eligibilityErrors.Count > 0)
+        {
+            Console.WriteLine(
+                $"AUDIT CHECK: Kanji {review.KanjiId} - NOT ELIGIBLE");
+
+            foreach (var error in eligibilityErrors)
+                Console.WriteLine($"  {error}");
+
+            return false;
+        }
         if (!KanjiTranslationContentComparer.Matches(
                 audit.TranslationJson,
                 review.VietnameseMeanings))
         {
             Console.WriteLine(
                 $"AUDIT CHECK: Kanji {review.KanjiId} - CONTENT MISMATCH");
+            return false;
+        }
+
+                // R10.6: Re-read the current source from PostgreSQL.
+        // Read-only check; no entity tracking or database writes.
+        var currentKanji = await _dbContext.Kanjis
+            .AsNoTracking()
+            .Where(k => k.Id == review.KanjiId)
+            .Select(k => k.Literal)
+            .SingleOrDefaultAsync(cancellationToken);
+
+        var currentMeanings = await _dbContext.KanjiMeanings
+            .AsNoTracking()
+            .Where(m => m.KanjiId == review.KanjiId &&
+                        (m.Language == "eng" || m.Language == "vie"))
+            .OrderBy(m => m.Id)
+            .Select(m => new { m.Language, m.Meaning })
+            .ToListAsync(cancellationToken);
+
+        var freshnessErrors = KanjiReviewSourceFreshnessValidator.Validate(
+            review,
+            currentKanji,
+            currentMeanings
+                .Where(m => m.Language == "eng")
+                .Select(m => m.Meaning)
+                .ToList(),
+            currentMeanings
+                .Where(m => m.Language == "vie")
+                .Select(m => m.Meaning)
+                .ToList());
+
+        if (freshnessErrors.Count > 0)
+        {
+            Console.WriteLine(
+                $"AUDIT CHECK: Kanji {review.KanjiId} - SOURCE CHANGED");
+
+            foreach (var error in freshnessErrors)
+                Console.WriteLine($"  {error}");
+
             return false;
         }
 
@@ -282,6 +364,34 @@ public sealed class KanjiQualityReviewSaver
         }
 
 
+        // R11.2: Verify live Vietnamese meanings before update.
+        // This method runs within the caller's transaction.
+        var currentVietnamese = await _dbContext.KanjiMeanings
+            .AsNoTracking()
+            .Where(m => m.KanjiId == review.KanjiId &&
+                        m.Language == "vie")
+            .OrderBy(m => m.Id)
+            .Select(m => m.Meaning)
+            .ToListAsync(cancellationToken);
+
+        var freshnessErrors =
+            KanjiReviewSourceFreshnessValidator.Validate(
+                review,
+                sourceKanji.Literal,
+                sourceKanji.EnglishMeanings,
+                currentVietnamese);
+
+        if (freshnessErrors.Count > 0)
+        {
+            Console.WriteLine(
+                $"REVIEW UPDATE BLOCKED: Kanji {review.KanjiId} " +
+                "- current source has changed.");
+
+            foreach (var error in freshnessErrors)
+                Console.WriteLine($"  {error}");
+
+            return null;
+        }
         return audit;
     }
 
@@ -364,6 +474,19 @@ public sealed class KanjiQualityReviewSaver
     {
 
 
+        // Temporary fail-closed gate.
+        // No AI review may be committed until trusted
+        // provenance verification is implemented.
+        if (!IsTrustedProvenanceCommitEnabled())
+        {
+            Console.WriteLine(
+                $"REVIEW COMMIT BLOCKED: Kanji {review.KanjiId}. " +
+                "Trusted AI review provenance is not implemented.");
+
+            return false;
+        }
+
+
         if (!string.Equals(
                 Environment.GetEnvironmentVariable("ENABLE_AI_REVIEW_WRITE"),
                 "YES",
@@ -433,7 +556,14 @@ public sealed class KanjiQualityReviewSaver
     }
 
 
- 
+    private static bool IsTrustedProvenanceCommitEnabled()
+    {
+        // Intentionally fail closed.
+        // Do not replace with an environment variable.
+        return false;
+    }
+
+
 
 
 }
