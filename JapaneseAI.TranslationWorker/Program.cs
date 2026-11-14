@@ -6,6 +6,17 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using System.Text.Json;
 
+if (args.FirstOrDefault() == "--save-ai-review-test")
+{
+    using var stopping = new CancellationTokenSource();
+    Console.CancelKeyPress += (_, eventArgs) =>
+    {
+        eventArgs.Cancel = true;
+        stopping.Cancel();
+    };
+    Environment.ExitCode = await KanjiAIReviewTestCommand.RunAsync(args, stopping.Token);
+    return;
+}
 
 if (args.Contains("--verify-human-review-readonly", StringComparer.Ordinal))
 {
@@ -145,18 +156,41 @@ var configuration = new ConfigurationBuilder()
     .Build();
 
 var connectionString = configuration.GetConnectionString("DefaultConnection");
+int? previewKanjiId = null;
+if (args.Length > 0 && args[0] == "--preview-kanji")
+{
+    if (args.Length != 2 || !int.TryParse(args[1], out var id) || id <= 0 ||
+        string.IsNullOrWhiteSpace(connectionString))
+    {
+        Console.Error.WriteLine("Use --preview-kanji <positive-kanji-id> with DefaultConnection configured.");
+        Environment.ExitCode = 2;
+        return;
+    }
+
+    previewKanjiId = id;
+    connectionString = new Npgsql.NpgsqlConnectionStringBuilder(connectionString)
+    {
+        Options = "-c default_transaction_read_only=on"
+    }.ConnectionString;
+}
+
 var apiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY");
 if (string.IsNullOrWhiteSpace(apiKey))
 {
     Console.WriteLine("ERROR: GEMINI_API_KEY is missing.");
+    if (previewKanjiId.HasValue)
+        Environment.ExitCode = 2;
     return;
 }
 
 
+string? GetWorkerSetting(string name) =>
+    previewKanjiId.HasValue ? null : Environment.GetEnvironmentVariable(name);
+
 var maxAIReviewWrites = 1;
 
 var maxAIReviewWritesText =
-    Environment.GetEnvironmentVariable("MAX_AI_REVIEW_WRITES");
+    GetWorkerSetting("MAX_AI_REVIEW_WRITES");
 
 var attemptedAIReviewWrites = 0;
 var successfulAIReviewWrites = 0;
@@ -245,22 +279,22 @@ Console.WriteLine(
     $"Maximum AI review writes: {maxAIReviewWrites}");
 
 var model = Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
-var enableDbWrite = Environment.GetEnvironmentVariable("ENABLE_DB_WRITE") == "YES";
+var enableDbWrite = !previewKanjiId.HasValue && GetWorkerSetting("ENABLE_DB_WRITE") == "YES";
 var enableBatchSave =
-    Environment.GetEnvironmentVariable("ENABLE_BATCH_SAVE") == "YES";
+    GetWorkerSetting("ENABLE_BATCH_SAVE") == "YES";
 
 var maxDbWrites = 10;
 
 var maxDbWritesSetting =
-    Environment.GetEnvironmentVariable("MAX_DB_WRITES");
+    GetWorkerSetting("MAX_DB_WRITES");
 
 
 var testReviewer =
-    Environment.GetEnvironmentVariable("TEST_AI_REVIEWER") == "YES";
+    GetWorkerSetting("TEST_AI_REVIEWER") == "YES";
 
 
 var enableBatchReview =
-    Environment.GetEnvironmentVariable("ENABLE_BATCH_REVIEW") == "YES";
+    GetWorkerSetting("ENABLE_BATCH_REVIEW") == "YES";
 
 Console.WriteLine(
     $"Batch AI review: {(enableBatchReview ? "ENABLED" : "DISABLED")}");
@@ -275,7 +309,7 @@ if (enableBatchReview && enableDbWrite)
 
 
 
-if (Environment.GetEnvironmentVariable("TEST_AI_REVIEW_WRITE_LIMIT") == "YES")
+if (GetWorkerSetting("TEST_AI_REVIEW_WRITE_LIMIT") == "YES")
 {
     Console.WriteLine("========== AI REVIEW WRITE LIMIT TEST ==========");
 
@@ -418,7 +452,7 @@ var attemptedDbWrites = 0;
 
 
 var simulateWriteLimit =
-    Environment.GetEnvironmentVariable("SIMULATE_WRITE_LIMIT") == "YES";
+    GetWorkerSetting("SIMULATE_WRITE_LIMIT") == "YES";
 
 
 if (simulateWriteLimit && enableDbWrite)
@@ -444,11 +478,13 @@ Console.WriteLine(
 
 
 var maxBatches = 3;
-if (int.TryParse(Environment.GetEnvironmentVariable("GEMINI_MAX_BATCHES"), out var configuredMaxBatches))
+if (int.TryParse(GetWorkerSetting("GEMINI_MAX_BATCHES"), out var configuredMaxBatches))
     maxBatches = Math.Clamp(configuredMaxBatches, 1, 20);
+if (previewKanjiId.HasValue)
+    maxBatches = 1;
 
 var batchDelaySeconds = 5;
-if (int.TryParse(Environment.GetEnvironmentVariable("GEMINI_BATCH_DELAY_SECONDS"), out var configuredDelay))
+if (int.TryParse(GetWorkerSetting("GEMINI_BATCH_DELAY_SECONDS"), out var configuredDelay))
     batchDelaySeconds = Math.Clamp(configuredDelay, 1, 60);
 
 Console.WriteLine($"Maximum batches: {maxBatches}");
@@ -476,7 +512,7 @@ await using var db = new JapaneseAIDbContext(options);
 
 
 
-if (Environment.GetEnvironmentVariable("TEST_HUMAN_REVIEW_INTEGRATION") == "YES")
+if (GetWorkerSetting("TEST_HUMAN_REVIEW_INTEGRATION") == "YES")
 {
     Console.WriteLine("========== HUMAN REVIEW INTEGRATION TEST ==========");
 
@@ -594,7 +630,7 @@ if (Environment.GetEnvironmentVariable("TEST_HUMAN_REVIEW_INTEGRATION") == "YES"
 }
 
 
-if (Environment.GetEnvironmentVariable("TEST_HUMAN_REVIEW_REAL_DB") == "YES")
+if (GetWorkerSetting("TEST_HUMAN_REVIEW_REAL_DB") == "YES")
 {
     Console.WriteLine("========== HUMAN REVIEW REAL DB TEST ==========");
 
@@ -653,7 +689,7 @@ if (Environment.GetEnvironmentVariable("TEST_HUMAN_REVIEW_REAL_DB") == "YES")
 }
 
 
-if (Environment.GetEnvironmentVariable("TEST_CURRENT_DB_SOURCE") == "YES")
+if (GetWorkerSetting("TEST_CURRENT_DB_SOURCE") == "YES")
 {
     Console.WriteLine("========== CURRENT DB SOURCE CHECK ==========");
 
@@ -727,15 +763,15 @@ if (Environment.GetEnvironmentVariable("TEST_CURRENT_DB_SOURCE") == "YES")
 }
 
 
-if (Environment.GetEnvironmentVariable("REVIEW_EXISTING_BATCH") == "YES")
+if (GetWorkerSetting("REVIEW_EXISTING_BATCH") == "YES")
 {
     Console.WriteLine("========== EXISTING REVIEW BATCH ==========");
     Console.WriteLine("Mode: READ-ONLY");
     Console.WriteLine("Maximum Kanji: 2");
 
     // Fail closed if either database write switch is enabled.
-    if (Environment.GetEnvironmentVariable("ENABLE_DB_WRITE") == "YES" ||
-        Environment.GetEnvironmentVariable("ENABLE_AI_REVIEW_WRITE") == "YES")
+    if (GetWorkerSetting("ENABLE_DB_WRITE") == "YES" ||
+        GetWorkerSetting("ENABLE_AI_REVIEW_WRITE") == "YES")
     {
         Console.WriteLine(
             "BLOCKED: Database write environment variables must be disabled.");
@@ -925,30 +961,28 @@ if (Environment.GetEnvironmentVariable("REVIEW_EXISTING_BATCH") == "YES")
         {
 
             // Test-only: simulate a Gemini failure for Kanji ID 1.
-            if (Environment.GetEnvironmentVariable("SIMULATE_AI_REVIEW_ERROR") == "YES" && kanji.Id == 1)
-            //if (Environment.GetEnvironmentVariable("SIMULATE_AI_REVIEW_ERROR") == "YES")
+            if (GetWorkerSetting("SIMULATE_AI_REVIEW_ERROR") == "YES" && kanji.Id == 1)
+            //if (GetWorkerSetting("SIMULATE_AI_REVIEW_ERROR") == "YES")
             {
                 throw new InvalidOperationException(
                     "Simulated Gemini review failure.");
             }
 
             var simulateApproved =
-                Environment.GetEnvironmentVariable(
+                GetWorkerSetting(
                     "SIMULATE_AI_APPROVED") == "YES";
 
-            var aiReview = simulateApproved
-                ? new KanjiReviewResult
-                {
-                    KanjiId = kanji.Id,
-                    IsApproved = true,
-                    Reason = "Simulated Gemini approval.",
-                    SuggestedMeanings = new List<string>()
-                }
-                : await batchReviewer.ReviewValidatedAsync(
-                    kanjiId: kanji.Id,
-                    kanji: kanji.Literal,
-                    englishMeanings: string.Join("; ", englishMeanings),
-                    vietnameseMeanings: vietnameseMeanings);
+            var receipt = simulateApproved
+                ? null
+                : await batchReviewer.ReviewWithReceiptAsync(
+                    kanji.Id, kanji.Literal, englishMeanings, vietnameseMeanings);
+
+            var aiReview = receipt?.TrustedReview.Review ?? new KanjiReviewResult
+            {
+                KanjiId = kanji.Id,
+                IsApproved = true,
+                Reason = "Simulated Gemini approval."
+            };
 
             if (aiReview.KanjiId != kanji.Id)
             {
@@ -968,6 +1002,7 @@ if (Environment.GetEnvironmentVariable("REVIEW_EXISTING_BATCH") == "YES")
 
             var qualityRecord = new KanjiQualityReviewRecord
             {
+                Receipt = receipt,
                 KanjiId = kanji.Id,
                 Kanji = kanji.Literal,
                 EnglishMeanings = englishMeanings.ToList(),
@@ -1227,7 +1262,7 @@ if (Environment.GetEnvironmentVariable("REVIEW_EXISTING_BATCH") == "YES")
     Console.WriteLine("========== REPORT VALIDATION ==========");
 
 
-    if (Environment.GetEnvironmentVariable("SIMULATE_INVALID_REPORT") == "YES" &&
+    if (GetWorkerSetting("SIMULATE_INVALID_REPORT") == "YES" &&
         batchReport.Items.Count > 0)
     {
         Console.WriteLine(
@@ -1329,7 +1364,7 @@ if (Environment.GetEnvironmentVariable("REVIEW_EXISTING_BATCH") == "YES")
 
 
 
-if (Environment.GetEnvironmentVariable("TEST_EXISTING_AI_REVIEW") == "YES")
+if (GetWorkerSetting("TEST_EXISTING_AI_REVIEW") == "YES")
 {
     Console.WriteLine("========== EXISTING AI REVIEW TEST ==========");
 
@@ -1547,7 +1582,7 @@ if (Environment.GetEnvironmentVariable("TEST_EXISTING_AI_REVIEW") == "YES")
 }
 
 
-if (Environment.GetEnvironmentVariable("TEST_REVIEW_WRITE_GUARD") == "YES")
+if (GetWorkerSetting("TEST_REVIEW_WRITE_GUARD") == "YES")
 {
     Console.WriteLine("========== REVIEW WRITE GUARD TEST ==========");
 
@@ -1757,7 +1792,7 @@ if (Environment.GetEnvironmentVariable("TEST_REVIEW_WRITE_GUARD") == "YES")
 
 
 var testReviewTransaction =
-    Environment.GetEnvironmentVariable("TEST_REVIEW_TRANSACTION") == "YES";
+    GetWorkerSetting("TEST_REVIEW_TRANSACTION") == "YES";
 
 if (testReviewTransaction)
 {
@@ -2012,7 +2047,7 @@ if (testReviewTransaction)
 
 
 var testReviewAudit =
-    Environment.GetEnvironmentVariable("TEST_REVIEW_AUDIT") == "YES";
+    GetWorkerSetting("TEST_REVIEW_AUDIT") == "YES";
 
 if (testReviewAudit)
 {
@@ -2110,30 +2145,46 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
         var kanjis = await db.Kanjis
             .AsNoTracking()
             .Where(k =>
-                k.Meanings.Any(m => m.Language == "eng") &&
-                !k.Meanings.Any(m => m.Language == "vie") &&
+                (!previewKanjiId.HasValue || k.Id == previewKanjiId.Value) &&
+                ((k.Meanings.Any(m => m.Language == "eng" && m.Meaning.Trim() != "") &&
+                  !k.Meanings.Any(m => m.Language == "vie") && !db.AITranslationRecords.Any(a =>
+                    a.EntityType == "Kanji" && a.EntityId == k.Id && a.TargetLanguage == "vie")) ||
+                 k.JlptLevel == null || k.JlptLevel == 0 ||
+                 !k.Readings.Any(r => r.Type == "On" && r.Reading.Trim() != "") ||
+                 !k.Readings.Any(r => r.Type == "Kun" && r.Reading.Trim() != "") ||
+                 !k.Readings.Any(r => r.Type == "Nanori" && r.Reading.Trim() != "") ||
+                 !k.Readings.Any(r => r.Type == "SinoVietnamese" && r.Reading.Trim() != "")) &&
                 !processedKanjiIds.Contains(k.Id))
-            .OrderBy(k => k.Id)
+            .OrderByDescending(k => k.Meanings.Any(m => m.Language == "eng" && m.Meaning.Trim() != "") &&
+                !k.Meanings.Any(m => m.Language == "vie") && !db.AITranslationRecords.Any(a =>
+                    a.EntityType == "Kanji" && a.EntityId == k.Id && a.TargetLanguage == "vie"))
+            .ThenBy(k => k.Id)
             .Take(10)
             .Select(k => new
             {
                 k.Id,
                 k.Literal,
+                k.JlptLevel,
+                NeedsVietnamese = k.Meanings.Any(m => m.Language == "eng" && m.Meaning.Trim() != "") &&
+                    !k.Meanings.Any(m => m.Language == "vie") && !db.AITranslationRecords.Any(a =>
+                    a.EntityType == "Kanji" && a.EntityId == k.Id && a.TargetLanguage == "vie"),
                 EnglishMeanings = k.Meanings
-                    .Where(m => m.Language == "eng")
+                    .Where(m => m.Language == "eng" && m.Meaning.Trim() != "")
                     .OrderBy(m => m.Id)
                     .Select(m => m.Meaning)
                     .ToList(),
-                SinoVietnameseReadings = k.Readings
-                    .Where(r => r.Type == "SinoVietnamese")
-                    .Select(r => r.Reading)
+                ExistingReadings = k.Readings
+                    .Where(r => r.Reading.Trim() != "")
+                    .Select(r => new { r.Type, r.Reading })
                     .ToList()
             })
             .ToListAsync();
 
         if (kanjis.Count == 0)
         {
-            Console.WriteLine("No untranslated Kanji found. Nothing to process.");
+            if (previewKanjiId.HasValue)
+                Environment.ExitCode = 1;
+            Console.WriteLine("No eligible Kanji found. Nothing to process.");
             break;
         }
 
@@ -2148,8 +2199,8 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
         var prompt = """
         You are an expert Japanese-to-Vietnamese dictionary translator.
 
-        Translate the English meanings of the following Japanese Kanji
-        into natural, accurate Vietnamese dictionary meanings.
+        Fill missing data for the following Japanese Kanji.
+        Translate English meanings into natural, accurate Vietnamese dictionary meanings only when NeedsVietnamese is true.
 
         Rules:
         1. Preserve the original numeric ID exactly.
@@ -2160,13 +2211,25 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
         6. Do not invent meanings absent from the English source.
         7. Return exactly one object for every input Kanji.
         8. Do NOT return the Kanji character in the output.
-        9. Return only valid JSON in this format:
+        9. Return only valid JSON.
+        10. Supply readings only for types absent from ExistingReadings.
+            Use katakana for on readings, hiragana for kun and nanori, and Quốc ngữ for Sino-Vietnamese.
+            Return [] when a reading type already exists, is inapplicable, or you are uncertain. Do not invent name readings.
+        11. For a missing JLPT level (null or 0), estimate a modern level as an integer from 1 to 5.
+            Return null if a level already exists.
+        12. Return [] for vietnameseMeanings if NeedsVietnamese is false.
 
+        Output format:
         {
           "translations": [
             {
               "id": 1,
-              "vietnameseMeanings": ["nghĩa 1", "nghĩa 2"]
+              "vietnameseMeanings": ["nghĩa 1", "nghĩa 2"],
+              "onReadings": [],
+              "kunReadings": [],
+              "nanoriReadings": [],
+              "sinoVietnameseReadings": [],
+              "jlptLevel": 3
             }
           ]
         }
@@ -2260,14 +2323,18 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
             break;
         }
 
-        var expected = kanjis.ToDictionary(k => k.Id, k => k.Literal);
+        var expected = kanjis.ToDictionary(k => k.Id);
         var valid = result.Translations.All(t =>
-            expected.ContainsKey(t.Id) &&
-            t.VietnameseMeanings is { Count: > 0 } &&
+            t is not null && expected.TryGetValue(t.Id, out var target) &&
+            t.VietnameseMeanings is not null &&
+            (!target.NeedsVietnamese || t.VietnameseMeanings.Count > 0) &&
             t.VietnameseMeanings.All(m =>
-                !string.IsNullOrWhiteSpace(m) && m.Length <= 500));
+                !string.IsNullOrWhiteSpace(m) && m.Trim().Length <= 500) &&
+            t.ReadingGroups().All(group => group.Values is not null &&
+                group.Values.All(value => !string.IsNullOrWhiteSpace(value) && value.Trim().Length <= 100)) &&
+            t.JlptLevel is null or (>= 1 and <= 5));
 
-        var uniqueIds = result.Translations.Select(t => t.Id).Distinct().Count() == kanjis.Count;
+        var uniqueIds = result.Translations.Select(t => t?.Id).Distinct().Count() == kanjis.Count;
 
         if (!valid || !uniqueIds)
         {
@@ -2279,6 +2346,9 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
 
             foreach (var item in result.Translations)
             {
+                if (item is null)
+                    continue;
+
                 var idExists = expected.TryGetValue(item.Id, out var expectedKanji);
                 var meaningsValid = item.VietnameseMeanings is { Count: > 0 } &&
                     item.VietnameseMeanings.All(m =>
@@ -2287,7 +2357,7 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
                 Console.WriteLine("------------------------------");
                 Console.WriteLine($"ID: {item.Id}");
                 Console.WriteLine($"ID exists: {idExists}");
-                Console.WriteLine($"Original Kanji: {(idExists ? expectedKanji : "UNKNOWN")}");
+                Console.WriteLine($"Original Kanji: {(idExists ? expectedKanji!.Literal : "UNKNOWN")}");
                 Console.WriteLine($"Meanings valid: {meaningsValid}");
                 Console.WriteLine($"Vietnamese: {string.Join("; ", item.VietnameseMeanings ?? [])}");
             }
@@ -2307,8 +2377,11 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
             Console.WriteLine($"ID: {item.Id}");
             Console.WriteLine($"Kanji: {source.Literal}");
             Console.WriteLine($"English: {string.Join("; ", source.EnglishMeanings)}");
-            Console.WriteLine($"Sino-Vietnamese: {string.Join(", ", source.SinoVietnameseReadings)}");
+            Console.WriteLine($"Existing readings: {string.Join(", ", source.ExistingReadings.Select(r => r.Reading))}");
             Console.WriteLine($"Vietnamese: {string.Join("; ", item.VietnameseMeanings)}");
+            foreach (var group in item.ReadingGroups())
+                Console.WriteLine($"{group.Type}: {string.Join("; ", group.Values)}");
+            Console.WriteLine($"Estimated JLPT: {(item.JlptLevel is int level ? $"N{level}" : "-")}");
         }
 
         Console.WriteLine("------------------------------");
@@ -2365,18 +2438,16 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
                 var reviewFailedCount = 0;
                 var qualityReviewRecords = new List<KanjiQualityReviewRecord>();
 
-                foreach (var translation in result.Translations)
+                foreach (var translation in result.Translations.Where(t => expected[t.Id].NeedsVietnamese))
                 {
                     var sourceKanji = kanjis.First(k => k.Id == translation.Id);
 
                     try
                     {
-                        var review = await batchReviewer.ReviewValidatedAsync(
-                            kanjiId: translation.Id,
-                            kanji: sourceKanji.Literal,
-                            englishMeanings: string.Join("; ", sourceKanji.EnglishMeanings),
-                            vietnameseMeanings: translation.VietnameseMeanings
-                        );
+                        var receipt = await batchReviewer.ReviewWithReceiptAsync(
+                            translation.Id, sourceKanji.Literal, sourceKanji.EnglishMeanings,
+                            translation.VietnameseMeanings);
+                        var review = receipt.TrustedReview.Review;
 
                         var warnings = qualityValidator.Validate(
                             englishMeanings: string.Join("; ", sourceKanji.EnglishMeanings),
@@ -2387,6 +2458,7 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
 
                         var qualityRecord = new KanjiQualityReviewRecord
                         {
+                            Receipt = receipt,
                             KanjiId = translation.Id,
                             Kanji = sourceKanji.Literal,
                             EnglishMeanings = sourceKanji.EnglishMeanings.ToList(),
@@ -2549,7 +2621,7 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
 
             foreach (var translation in translationsToSave)
             {
-                if (enableBatchReview && !reviewPassedKanjiIds.Contains(translation.Id))
+                if (enableBatchReview && expected[translation.Id].NeedsVietnamese && !reviewPassedKanjiIds.Contains(translation.Id))
                 {
                     Console.WriteLine(
                         $"QUALITY SKIPPED: Kanji {translation.Id} did not pass review.");
@@ -2570,14 +2642,12 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
                     attemptedDbWrites++;
                 }
 
+                translation.KanjiId = translation.Id;
+                translation.Model = model;
+                if (!expected[translation.Id].NeedsVietnamese)
+                    translation.VietnameseMeanings = [];
                 var saveResult = await saver.SaveAsync(
-                    new KanjiTranslationResult
-                    {
-                        KanjiId = translation.Id,
-                        VietnameseMeanings = translation.VietnameseMeanings,
-                        Provider = "Google",
-                        Model = model
-                    },
+                    translation,
                     dryRun: !enableDbWrite || enableBatchReview
                 );
 
@@ -2638,6 +2708,8 @@ Console.WriteLine($"Database write: {(enableDbWrite ? "ENABLED" : "DISABLED")}")
 Console.WriteLine($"Successful DB writes: {successfulDbWrites}");
 Console.WriteLine($"Maximum DB writes: {maxDbWrites}");
 Console.WriteLine($"Attempted DB writes: {attemptedDbWrites}");
+if (previewKanjiId.HasValue && (failedBatches > 0 || saverSuccessCount != 1))
+    Environment.ExitCode = 1;
 Console.WriteLine("====================================");
 
 public sealed class TranslationBatch
@@ -2645,8 +2717,7 @@ public sealed class TranslationBatch
     public List<KanjiTranslation> Translations { get; set; } = [];
 }
 
-public sealed class KanjiTranslation
+public sealed class KanjiTranslation : KanjiTranslationResult
 {
     public int Id { get; set; }
-    public List<string> VietnameseMeanings { get; set; } = [];
 }

@@ -12,6 +12,15 @@ public static class KanjiHumanReviewDatabaseWorkflow
         KanjiHumanReviewDecision? decision,
         KanjiBatchReviewReportItem? reportItem,
         CancellationToken cancellationToken = default)
+        => await EvaluateAsync(db, decision, reportItem, usePersistedEvidence: false, cancellationToken);
+
+    public static Task<KanjiHumanReviewWorkflowResult> EvaluatePersistedAsync(
+        JapaneseAIDbContext db, KanjiHumanReviewDecision? decision, CancellationToken cancellationToken = default)
+        => EvaluateAsync(db, decision, null, usePersistedEvidence: true, cancellationToken);
+
+    private static async Task<KanjiHumanReviewWorkflowResult> EvaluateAsync(
+        JapaneseAIDbContext db, KanjiHumanReviewDecision? decision,
+        KanjiBatchReviewReportItem? reportItem, bool usePersistedEvidence, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(db);
 
@@ -22,13 +31,12 @@ public static class KanjiHumanReviewDatabaseWorkflow
         if (decisionErrors.Count > 0)
             return Reject(decision, decisionErrors);
 
-        var reportErrors =
-            KanjiHumanReviewSourceValidator.Validate(
-                decision,
-                reportItem);
-
-        if (reportErrors.Count > 0)
-            return Reject(decision, reportErrors);
+        if (!usePersistedEvidence)
+        {
+            var reportErrors = KanjiHumanReviewSourceValidator.Validate(decision, reportItem);
+            if (reportErrors.Count > 0)
+                return Reject(decision, reportErrors);
+        }
 
         // Read the current Kanji identity.
         var currentKanji = await db.Kanjis
@@ -68,6 +76,14 @@ public static class KanjiHumanReviewDatabaseWorkflow
             return Reject(
                 decision,
                 "Audit record is missing.");
+        }
+
+        if (usePersistedEvidence)
+        {
+            reportItem = KanjiPersistedReviewReportReader.Read(audit);
+            var evidenceErrors = KanjiAIReviewEvidenceValidator.Validate(audit, reportItem);
+            if (evidenceErrors.Count > 0)
+                return Reject(decision, evidenceErrors);
         }
 
         // Read the current English and Vietnamese meanings.

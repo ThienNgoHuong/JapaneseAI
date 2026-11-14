@@ -66,9 +66,9 @@ public static class KanjiHumanReviewPreviewBuilder
                     "AI review status is not eligible for human review.");
             }
 
-            if (!item.AuditMatched ||
+            if (!item.FromPersistedEvidence && (!item.AuditMatched ||
                 !item.SaverDryRunAccepted ||
-                !item.TransactionCheckPassed)
+                !item.TransactionCheckPassed))
             {
                 warnings.Add("AI review safety checks are incomplete.");
             }
@@ -106,12 +106,13 @@ public static class KanjiHumanReviewPreviewBuilder
                 warnings.Add("AI review reported an error.");
             }
 
+            var hasBlockingErrors = warnings.Count > 0;
             if (item.QualityWarnings is not null)
             {
                 warnings.AddRange(item.QualityWarnings);
             }
 
-            var canProceed = warnings.Count == 0;
+            var canProceed = !hasBlockingErrors && (item.FromPersistedEvidence || warnings.Count == 0);
 
             results.Add(new KanjiHumanReviewPreviewItem
             {

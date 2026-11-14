@@ -77,12 +77,35 @@ public sealed class KanjiTranslationReviewer
 
         return receipt.TrustedReview.Review;
     }
-    public async Task<KanjiGeminiReviewReceipt> ReviewWithReceiptAsync(
+    public Task<KanjiGeminiReviewReceipt> ReviewWithReceiptAsync(
         int kanjiId,
         string kanji,
         string englishMeanings,
         List<string> vietnameseMeanings,
         CancellationToken cancellationToken = default)
+        => IssueReceiptAsync(kanjiId, kanji, englishMeanings, vietnameseMeanings, null, cancellationToken);
+
+    public Task<KanjiGeminiReviewReceipt> ReviewWithReceiptAsync(
+        int kanjiId,
+        string kanji,
+        IReadOnlyList<string> englishMeanings,
+        List<string> vietnameseMeanings,
+        CancellationToken cancellationToken = default)
+    {
+        var english = englishMeanings.ToArray();
+        var vietnamese = vietnameseMeanings.ToList();
+        var sourceHash = KanjiReviewHashHelper.Compute(kanji, english, vietnamese);
+        return IssueReceiptAsync(
+            kanjiId, kanji, string.Join("; ", english), vietnamese, sourceHash, cancellationToken);
+    }
+
+    private async Task<KanjiGeminiReviewReceipt> IssueReceiptAsync(
+        int kanjiId,
+        string kanji,
+        string englishMeanings,
+        List<string> vietnameseMeanings,
+        string? sourceHash,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(vietnameseMeanings);
 
@@ -120,7 +143,8 @@ public sealed class KanjiTranslationReviewer
             trusted,
             kanjiId,
             inputHash,
-            reviewHash);
+            reviewHash,
+            sourceHash);
     }
     public async Task<KanjiTrustedReviewResult> ReviewWithProvenanceAsync(
         int kanjiId,

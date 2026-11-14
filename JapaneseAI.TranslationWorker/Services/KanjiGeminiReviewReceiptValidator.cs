@@ -49,6 +49,30 @@ public static class KanjiGeminiReviewInputHashHelper
 
 public static class KanjiGeminiReviewReceiptValidator
 {
+    public static bool MatchesRecord(
+        KanjiGeminiReviewReceipt? receipt,
+        KanjiQualityReviewRecord record)
+    {
+        if (receipt?.SourceHash is null ||
+            record.EnglishMeanings is null ||
+            record.VietnameseMeanings is null ||
+            record.SuggestedMeanings is null ||
+            Validate(receipt, record.KanjiId, record.Kanji,
+                string.Join("; ", record.EnglishMeanings), record.VietnameseMeanings).Count > 0)
+        {
+            return false;
+        }
+
+        var review = receipt.TrustedReview.Review;
+        return receipt.SourceHash == KanjiReviewHashHelper.Compute(
+                   record.Kanji, record.EnglishMeanings, record.VietnameseMeanings)
+            && record.AIQualityStatus is "Approved" or "NeedsReview"
+            && string.IsNullOrWhiteSpace(record.ReviewError)
+            && record.ReviewReason == review.Reason
+            && record.SuggestedMeanings.SequenceEqual(review.SuggestedMeanings ?? [])
+            && (!record.IsAIApproved || review.IsApproved);
+    }
+
     public static List<string> Validate(
         KanjiGeminiReviewReceipt? receipt,
         int expectedKanjiId,
@@ -108,6 +132,11 @@ public static class KanjiGeminiReviewReceiptValidator
         if (trusted.Review.KanjiId != expectedKanjiId)
         {
             errors.Add("Review KanjiId mismatch.");
+        }
+
+        if (!receipt.MatchesIssuedProvenance(trusted.Provenance))
+        {
+            errors.Add("Receipt provenance changed after issuance.");
         }
 
         try

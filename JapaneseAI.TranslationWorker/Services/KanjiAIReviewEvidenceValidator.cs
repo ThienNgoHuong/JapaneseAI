@@ -47,6 +47,7 @@ public static class KanjiAIReviewEvidenceValidator
 
             if (!root.TryGetProperty(
                     "KanjiId", out var kanjiId) ||
+                kanjiId.ValueKind != JsonValueKind.Number ||
                 !kanjiId.TryGetInt32(out var id) ||
                 id != reportItem.KanjiId)
             {

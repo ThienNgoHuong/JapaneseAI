@@ -22,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\JapaneseAI.BLL\JapaneseAI.BLL.csproj" />
     <ProjectReference Include="..\JapaneseAI.DAL\JapaneseAI.DAL.csproj" />
+    <ProjectReference Include="..\JapaneseAI.TranslationWorker\JapaneseAI.TranslationWorker.csproj" />
   </ItemGroup>
 
 </Project>

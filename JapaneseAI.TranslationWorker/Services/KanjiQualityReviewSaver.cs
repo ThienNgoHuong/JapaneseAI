@@ -17,110 +17,37 @@ public sealed class KanjiQualityReviewSaver
         _dbContext = dbContext;
     }
 
-    public async Task<bool> SaveAsync(KanjiQualityReviewRecord review, bool dryRun = true, CancellationToken cancellationToken = default)
+    public Task<bool> SaveAsync(
+        KanjiQualityReviewRecord review,
+        bool dryRun = true,
+        CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(review);
+        var payload = KanjiQualityReviewPayloadBuilder.Build(review);
+        cancellationToken.ThrowIfCancellationRequested();
 
-        // Validate review status and payload consistency before any save path.
-        var validatedPayload =
-            KanjiQualityReviewPayloadBuilder.Build(review);
+        if (!HasValidReceipt(review))
+            return Task.FromResult(false);
 
-        if (review.KanjiId <= 0)
+        if (!dryRun)
         {
-            throw new ArgumentException(
-                "KanjiId must be greater than zero.",
-                nameof(review));
+            Console.WriteLine(
+                $"REVIEW WRITE BLOCKED: Kanji {review.KanjiId}. AI review persistence is disabled.");
+            return Task.FromResult(false);
         }
 
-        var sourceHash = KanjiReviewHashHelper.Compute(
-            review.Kanji,
-            review.EnglishMeanings,
-            review.VietnameseMeanings);
+        Console.WriteLine(
+            $"REVIEW DRY-RUN: Kanji {review.KanjiId}, Status={payload.Status}, Hash={payload.SourceHash}");
+        return Task.FromResult(true);
+    }
 
-        if (dryRun)
-        {
-            Console.WriteLine($"REVIEW DRY-RUN: Kanji {review.KanjiId}, " +
-                                $"Status={validatedPayload.Status}, " +
-                                $"Hash={validatedPayload.SourceHash}");
-
+    private static bool HasValidReceipt(KanjiQualityReviewRecord review)
+    {
+        // Legacy and simulated reviews can still use the rollback-only paths.
+        if (review.Receipt is null || KanjiGeminiReviewReceiptValidator.MatchesRecord(review.Receipt, review))
             return true;
-        }
 
-
-        // Temporary fail-closed safety gate.
-        // Real AI review writes remain disabled until
-        // trusted review provenance is implemented and verified.
-        Console.WriteLine(
-            $"REVIEW WRITE BLOCKED: Kanji {review.KanjiId}. " +
-            "Trusted AI review provenance is not implemented.");
-
+        Console.WriteLine($"REVIEW BLOCKED: Kanji {review.KanjiId}. Invalid Gemini receipt.");
         return false;
-
-
-        var audit = await _dbContext.Set<AITranslationRecord>()
-            .AsNoTracking()
-            .SingleOrDefaultAsync(
-                x => x.EntityType == "Kanji"
-                    && x.EntityId == review.KanjiId
-                    && x.TargetLanguage == "vie",
-                cancellationToken);
-
-        if (audit is null)
-        {
-            Console.WriteLine(
-                $"REVIEW SKIPPED: Kanji {review.KanjiId} has no audit record.");
-
-            return false;
-        }
-
-        if (audit.Status != "Completed")
-        {
-            Console.WriteLine(
-                $"REVIEW SKIPPED: Kanji {review.KanjiId} " +
-                $"has status {audit.Status}.");
-
-            return false;
-        }
-
-        if (!KanjiTranslationContentComparer.Matches(
-                audit.TranslationJson,
-                review.VietnameseMeanings))
-        {
-            Console.WriteLine(
-                $"REVIEW SKIPPED: Kanji {review.KanjiId} " +
-                "translation content does not match the database.");
-
-            return false;
-        }
-
-
-
-
-        Console.WriteLine(
-            $"REVIEW CHECK PASSED: Kanji {review.KanjiId}, " +
-            $"AuditId={audit.Id}, Hash={sourceHash}");
-
-        var enableAIReviewWrite =
-            string.Equals(
-                Environment.GetEnvironmentVariable("ENABLE_AI_REVIEW_WRITE"),
-                "YES",
-                StringComparison.Ordinal);
-
-        if (!enableAIReviewWrite)
-        {
-            Console.WriteLine(
-                $"REVIEW WRITE BLOCKED: Kanji {review.KanjiId}. " +
-                "ENABLE_AI_REVIEW_WRITE is not YES.");
-
-            return false;
-        }
-
-        return await CommitReviewUpdateAsync(
-            review,
-            cancellationToken);
-
-
-
     }
 
     public async Task<bool> CheckAuditAsync(KanjiQualityReviewRecord review, CancellationToken cancellationToken = default)
@@ -392,6 +319,9 @@ public sealed class KanjiQualityReviewSaver
 
             return null;
         }
+        if (!HasValidReceipt(review))
+            return null;
+
         return audit;
     }
 
@@ -463,107 +393,114 @@ public sealed class KanjiQualityReviewSaver
             return false;
         }
 
-        return await PrepareReviewUpdateAsync(
-            review,
-            cancellationToken);
+        return await RunReviewTransactionAsync(
+            review, PrepareReviewUpdateAsync, cancellationToken);
+    }
+
+    private static async Task<bool> RunReviewTransactionAsync(
+        KanjiQualityReviewRecord review,
+        Func<KanjiQualityReviewRecord, CancellationToken, Task<bool>> operation,
+        CancellationToken cancellationToken)
+    {
+        const int maxAttempts = 3;
+        for (var attempt = 1; ; attempt++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            try
+            {
+                return await operation(review, cancellationToken);
+            }
+            catch (Exception ex) when (GetRetryablePostgresError(ex) is not null)
+            {
+                var sqlState = GetRetryablePostgresError(ex)!.SqlState;
+                Console.WriteLine(
+                    $"REVIEW TRANSACTION CHECK: Kanji {review.KanjiId}, SQLSTATE={sqlState}, attempt {attempt}/{maxAttempts}.");
+
+                cancellationToken.ThrowIfCancellationRequested();
+                if (attempt == maxAttempts)
+                    return false;
+
+                await Task.Delay(TimeSpan.FromMilliseconds(50 * attempt), cancellationToken);
+            }
+        }
     }
 
 
 
-    private async Task<bool> CommitReviewUpdateAsync(KanjiQualityReviewRecord review, CancellationToken cancellationToken)
+    private static PostgresException? GetRetryablePostgresError(Exception exception)
     {
-
-
-        // Temporary fail-closed gate.
-        // No AI review may be committed until trusted
-        // provenance verification is implemented.
-        if (!IsTrustedProvenanceCommitEnabled())
+        for (Exception? cause = exception; cause is not null; cause = cause.InnerException)
         {
-            Console.WriteLine(
-                $"REVIEW COMMIT BLOCKED: Kanji {review.KanjiId}. " +
-                "Trusted AI review provenance is not implemented.");
-
-            return false;
+            if (cause is PostgresException postgres &&
+                postgres.SqlState is PostgresErrorCodes.SerializationFailure or PostgresErrorCodes.DeadlockDetected)
+                return postgres;
         }
 
+        return null;
+    }
 
-        if (!string.Equals(
-                Environment.GetEnvironmentVariable("ENABLE_AI_REVIEW_WRITE"),
-                "YES",
-                StringComparison.Ordinal))
-        {
-            Console.WriteLine(
-                $"REVIEW COMMIT BLOCKED: Kanji {review.KanjiId}. " +
-                "AI Review database writes are disabled.");
+    internal const string TestDatabase = "japanese_ai_test_db";
+    internal const string TestWriteSwitch = "ENABLE_AI_REVIEW_TEST_WRITE";
 
+    internal async Task<bool> SaveTestReviewAsync(
+        KanjiQualityReviewRecord review, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(review);
+        if (Environment.GetEnvironmentVariable(TestWriteSwitch) != "YES" ||
+            !KanjiGeminiReviewReceiptValidator.MatchesRecord(review.Receipt, review) ||
+            !_dbContext.Database.IsNpgsql())
             return false;
-        }
 
-        // Safety: This method is not called by SaveAsync yet.
-        var payload = KanjiQualityReviewPayloadBuilder.Build(review);
+        var connection = _dbContext.Database.GetDbConnection();
+        if (!string.Equals(connection.Database, TestDatabase, StringComparison.Ordinal))
+            return false;
 
+        // Use a dedicated context so SaveChanges cannot flush unrelated work.
+        if (_dbContext.ChangeTracker.Entries().Any() || _dbContext.Database.CurrentTransaction is not null)
+            return false;
+
+        await _dbContext.Database.OpenConnectionAsync(cancellationToken);
         try
         {
-            await using var transaction =
-                await _dbContext.Database.BeginTransactionAsync(
-                    System.Data.IsolationLevel.Serializable,
-                    cancellationToken);
-
-            var audit = await FindAuditForUpdateAsync(
-                review,
-                cancellationToken);
-
-            if (audit is null)
-            {
-                await transaction.RollbackAsync(cancellationToken);
+            await using var command = connection.CreateCommand();
+            command.CommandText = "SELECT current_database()";
+            var database = await command.ExecuteScalarAsync(cancellationToken);
+            if (database is not string name || !string.Equals(name, TestDatabase, StringComparison.Ordinal))
                 return false;
-            }
 
+            return await RunReviewTransactionAsync(review, CommitReviewUpdateAsync, cancellationToken);
+        }
+        finally
+        {
+            await _dbContext.Database.CloseConnectionAsync();
+        }
+    }
+
+    private async Task<bool> CommitReviewUpdateAsync(
+        KanjiQualityReviewRecord review, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync(
+                System.Data.IsolationLevel.Serializable, cancellationToken);
+            var audit = await FindAuditForUpdateAsync(review, cancellationToken);
+            if (audit is null || !KanjiGeminiReviewReceiptValidator.MatchesRecord(review.Receipt, review))
+                return false;
+
+            var payload = KanjiQualityReviewPayloadBuilder.Build(review);
             audit.AIQualityStatus = payload.Status;
             audit.AIReviewJson = payload.ReviewJson;
             audit.AIReviewedAt = payload.ReviewedAt;
             audit.AIReviewSourceHash = payload.SourceHash;
             audit.UpdatedAt = DateTime.UtcNow;
 
-            // Do not change human ReviewStatus.
             await _dbContext.SaveChangesAsync(cancellationToken);
-
             await transaction.CommitAsync(cancellationToken);
-
-            Console.WriteLine(
-                $"REVIEW SAVED: Kanji {review.KanjiId}, " +
-                $"Status={payload.Status}, Hash={payload.SourceHash}");
-
-
             return true;
-        }
-        catch (PostgresException ex)
-            when (ex.SqlState == PostgresErrorCodes.SerializationFailure ||
-                  ex.SqlState == PostgresErrorCodes.DeadlockDetected)
-        {
-            Console.WriteLine(
-                $"REVIEW TRANSACTION BLOCKED: Kanji {review.KanjiId}, " +
-                $"PostgreSQL SQLSTATE={ex.SqlState}. " +
-                "No automatic retry.");
-
-            return false;
         }
         finally
         {
             _dbContext.ChangeTracker.Clear();
         }
-
     }
-
-
-    private static bool IsTrustedProvenanceCommitEnabled()
-    {
-        // Intentionally fail closed.
-        // Do not replace with an environment variable.
-        return false;
-    }
-
-
-
-
 }

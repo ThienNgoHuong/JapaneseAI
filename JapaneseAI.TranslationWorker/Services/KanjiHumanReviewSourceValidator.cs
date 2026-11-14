@@ -41,9 +41,9 @@ public static class KanjiHumanReviewSourceValidator
                 "Report item is not eligible for human review.");
         }
 
-        if (!reportItem.AuditMatched ||
+        if (!reportItem.FromPersistedEvidence && (!reportItem.AuditMatched ||
             !reportItem.SaverDryRunAccepted ||
-            !reportItem.TransactionCheckPassed)
+            !reportItem.TransactionCheckPassed))
         {
             errors.Add(
                 "AI review safety checks are incomplete.");
@@ -61,7 +61,9 @@ public static class KanjiHumanReviewSourceValidator
         if (reportItem.EnglishMeanings is null ||
             reportItem.VietnameseMeanings is null ||
             reportItem.EnglishMeanings.Count == 0 ||
-            reportItem.VietnameseMeanings.Count == 0)
+            reportItem.VietnameseMeanings.Count == 0 ||
+            reportItem.EnglishMeanings.Any(string.IsNullOrWhiteSpace) ||
+            reportItem.VietnameseMeanings.Any(string.IsNullOrWhiteSpace))
         {
             errors.Add("Report source meanings are missing.");
             return errors;

@@ -127,6 +127,41 @@ public sealed class KanjiGeminiReviewReceiptTests
     }
 
     [Fact]
+    public async Task RecordMustMatchIssuedSourceAndReview()
+    {
+        using var client = new HttpClient(new FakeHandler(GeminiBody()));
+        var reviewer = new KanjiTranslationReviewer(client, "fake-key-only", "gemini-fake-test");
+        var record = new KanjiQualityReviewRecord
+        {
+            KanjiId = 6,
+            Kanji = Kanji,
+            EnglishMeanings = new() { "love", "affection", "favourite" },
+            VietnameseMeanings = Vietnamese(),
+            AIQualityStatus = "Approved",
+            IsAIApproved = true,
+            ReviewReason = "Các nghĩa tiếng Việt phù hợp."
+        };
+
+        var receipt = await reviewer.ReviewWithReceiptAsync(
+            record.KanjiId, record.Kanji, record.EnglishMeanings, record.VietnameseMeanings);
+
+        Assert.True(KanjiGeminiReviewReceiptValidator.MatchesRecord(receipt, record));
+
+        // Same Gemini prompt text, different dictionary meaning boundaries.
+        record.EnglishMeanings = new() { "love; affection", "favourite" };
+        Assert.False(KanjiGeminiReviewReceiptValidator.MatchesRecord(receipt, record));
+
+        record.EnglishMeanings = new() { "love", "affection", "favourite" };
+        var reason = record.ReviewReason;
+        record.ReviewReason = "Forged review";
+        Assert.False(KanjiGeminiReviewReceiptValidator.MatchesRecord(receipt, record));
+
+        record.ReviewReason = reason;
+        receipt.TrustedReview.Provenance.ExecutionId = Guid.NewGuid().ToString();
+        Assert.False(KanjiGeminiReviewReceiptValidator.MatchesRecord(receipt, record));
+    }
+
+    [Fact]
     public async Task DifferentEnglishInput_IsRejected()
     {
         var receipt = await IssueAsync();

@@ -1,4 +1,5 @@
-﻿
+﻿using System.Data;
+using System.Text;
 using System.Text.Json;
 using JapaneseAI.DAL.Context;
 using JapaneseAI.DAL.Entities;
@@ -7,173 +8,113 @@ using Microsoft.EntityFrameworkCore;
 
 namespace JapaneseAI.TranslationWorker.Services;
 
-public sealed class KanjiTranslationSaver
+public sealed class KanjiTranslationSaver(JapaneseAIDbContext db)
 {
-    private readonly JapaneseAIDbContext _db;
-
-    public KanjiTranslationSaver(JapaneseAIDbContext db)
+    public async Task<bool> SaveAsync(
+        KanjiTranslationResult result, bool dryRun = true, CancellationToken cancellationToken = default)
     {
-        _db = db;
-    }
-
-    public async Task<bool> SaveAsync(KanjiTranslationResult result, bool dryRun = true, CancellationToken cancellationToken = default)
-    {
-        // 1. Kiểm tra dữ liệu trước khi mở transaction.
+        ArgumentNullException.ThrowIfNull(result);
         if (result.KanjiId <= 0)
             throw new ArgumentException("Invalid Kanji ID.");
-
-        if (string.IsNullOrWhiteSpace(result.Provider) ||
-            string.IsNullOrWhiteSpace(result.Model))
+        if (string.IsNullOrWhiteSpace(result.Provider) || string.IsNullOrWhiteSpace(result.Model))
             throw new ArgumentException("Provider and Model are required.");
+        if (result.JlptLevel is < 1 or > 5)
+            throw new ArgumentException("JLPT level must be between 1 and 5.");
 
-        if (result.VietnameseMeanings is null ||
-            result.VietnameseMeanings.Count == 0)
-            throw new ArgumentException("Vietnamese meanings are required.");
-
-        if (result.VietnameseMeanings.Any(
-            m => string.IsNullOrWhiteSpace(m)))
-            throw new ArgumentException("Empty meaning is not allowed.");
-
-        var meanings = result.VietnameseMeanings
-            .Select(m => m.Trim())
-            .Distinct(StringComparer.OrdinalIgnoreCase)
+        var meanings = Normalize(result.VietnameseMeanings, 500);
+        var proposedReadings = result.ReadingGroups()
+            .SelectMany(group => Normalize(group.Values, 100).Select(reading => (group.Type, Reading: reading)))
             .ToList();
 
-        if (meanings.Any(m => m.Length > 500))
-            throw new ArgumentException(
-                "Kanji meaning exceeds 500 characters.");
-
-        // 2. Kiểm tra Kanji tồn tại.
-        var exists = await _db.Kanjis
-            .AsNoTracking()
-            .AnyAsync(
-                k => k.Id == result.KanjiId,
-                cancellationToken);
-
-        if (!exists)
-            throw new InvalidOperationException(
-                $"Kanji ID {result.KanjiId} does not exist.");
-
-        // 3. Kiểm tra đã có nghĩa tiếng Việt chưa.
-        var hasVietnamese = await _db.KanjiMeanings
-            .AsNoTracking()
-            .AnyAsync(
-                m => m.KanjiId == result.KanjiId &&
-                     m.Language == "vie",
-                cancellationToken);
-
-        if (hasVietnamese)
-        {
-            Console.WriteLine(
-                $"SKIPPED: Kanji {result.KanjiId} already has Vietnamese meanings.");
-            return false;
-        }
-
-        // 4. Kiểm tra bản ghi theo dõi đã tồn tại.
-        var hasRecord = await _db.AITranslationRecords
-            .AsNoTracking()
-            .AnyAsync(
-                r => r.EntityType == "Kanji" &&
-                     r.EntityId == result.KanjiId &&
-                     r.TargetLanguage == "vie",
-                cancellationToken);
-
-        if (hasRecord)
-        {
-            Console.WriteLine(
-                $"SKIPPED: Kanji {result.KanjiId} already has an AI translation record.");
-            return false;
-        }
-
-        // 5. DRY-RUN: Không thay đổi database.
         if (dryRun)
-        {
-            Console.WriteLine(
-                $"DRY-RUN: Kanji {result.KanjiId} would save {meanings.Count} meanings.");
+            return await ApplyAsync(dryRun: true);
 
-            foreach (var meaning in meanings)
-                Console.WriteLine($"  + {meaning}");
+        if (db.ChangeTracker.HasChanges())
+            throw new InvalidOperationException("Use a context with no pending changes for Kanji translation.");
 
-            return true;
-        }
-
-        // 6. Bắt đầu transaction.
-        await using var transaction =
-            await _db.Database.BeginTransactionAsync(
-                System.Data.IsolationLevel.Serializable,
-                cancellationToken);
-
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
         try
         {
-            // Kiểm tra lại bên trong transaction.
-            var alreadyTranslated = await _db.KanjiMeanings
-                .AnyAsync(
-                    m => m.KanjiId == result.KanjiId &&
-                         m.Language == "vie",
-                    cancellationToken);
-
-            var recordExists = await _db.AITranslationRecords
-                .AnyAsync(
-                    r => r.EntityType == "Kanji" &&
-                         r.EntityId == result.KanjiId &&
-                         r.TargetLanguage == "vie",
-                    cancellationToken);
-
-            if (alreadyTranslated || recordExists)
-            {
-                await transaction.RollbackAsync(cancellationToken);
-
-                Console.WriteLine(
-                    $"SKIPPED: Kanji {result.KanjiId} was already processed.");
-
+            if (!await ApplyAsync(dryRun: false))
                 return false;
+
+            await transaction.CommitAsync(cancellationToken);
+            return true;
+        }
+        finally
+        {
+            db.ChangeTracker.Clear();
+        }
+
+        async Task<bool> ApplyAsync(bool dryRun)
+        {
+            var kanji = await db.Kanjis.AsNoTracking().Where(k => k.Id == result.KanjiId)
+                .Select(k => new
+                {
+                    k.JlptLevel,
+                    ReadingTypes = k.Readings.Where(r => r.Reading.Trim() != "").Select(r => r.Type).ToList(),
+                    HasVietnamese = k.Meanings.Any(m => m.Language == "vie")
+                })
+                .SingleOrDefaultAsync(cancellationToken)
+                ?? throw new InvalidOperationException($"Kanji ID {result.KanjiId} does not exist.");
+
+            var addMeanings = meanings.Count > 0 && !kanji.HasVietnamese &&
+                !await db.AITranslationRecords.AnyAsync(a => a.EntityType == "Kanji" &&
+                    a.EntityId == result.KanjiId && a.TargetLanguage == "vie", cancellationToken);
+            var readings = proposedReadings.Where(r => !kanji.ReadingTypes.Contains(r.Type)).ToList();
+            var level = kanji.JlptLevel is null or 0 ? result.JlptLevel : null;
+
+            if (!addMeanings && readings.Count == 0 && level is null)
+                return false;
+
+            if (dryRun)
+            {
+                Console.WriteLine($"DRY-RUN: Kanji {result.KanjiId}");
+                if (addMeanings)
+                    Console.WriteLine($"  Vietnamese: {string.Join("; ", meanings)}");
+                foreach (var group in readings.GroupBy(r => r.Type))
+                    Console.WriteLine($"  {group.Key}: {string.Join("; ", group.Select(r => r.Reading))}");
+                if (level.HasValue)
+                    Console.WriteLine($"  Estimated JLPT: N{level}");
+                return true;
             }
 
-            // 7. Thêm các nghĩa tiếng Việt.
-            foreach (var meaning in meanings)
+            if (level.HasValue)
+                await db.Kanjis.Where(k => k.Id == result.KanjiId && (k.JlptLevel == null || k.JlptLevel == 0))
+                    .ExecuteUpdateAsync(update => update.SetProperty(k => k.JlptLevel, level), cancellationToken);
+
+            db.KanjiReadings.AddRange(readings.Select(r => new KanjiReading
             {
-                _db.KanjiMeanings.Add(new KanjiMeaning
+                KanjiId = result.KanjiId, Type = r.Type, Reading = r.Reading
+            }));
+
+            if (addMeanings)
+            {
+                db.KanjiMeanings.AddRange(meanings.Select(m => new KanjiMeaning
                 {
-                    KanjiId = result.KanjiId,
-                    Language = "vie",
-                    Meaning = meaning
+                    KanjiId = result.KanjiId, Language = "vie", Meaning = m
+                }));
+
+                var now = DateTime.UtcNow;
+                db.AITranslationRecords.Add(new AITranslationRecord
+                {
+                    EntityType = "Kanji", EntityId = result.KanjiId, TargetLanguage = "vie",
+                    Provider = result.Provider, Model = result.Model, Status = "Completed",
+                    ReviewStatus = "PendingReview", TranslationJson = JsonSerializer.Serialize(meanings),
+                    AttemptCount = 1, CreatedAt = now, UpdatedAt = now, CompletedAt = now
                 });
             }
 
-            // 8. Thêm bản ghi theo dõi AI.
-            var now = DateTime.UtcNow;
-
-            _db.AITranslationRecords.Add(new AITranslationRecord
-            {
-                EntityType = "Kanji",
-                EntityId = result.KanjiId,
-                TargetLanguage = "vie",
-                Provider = result.Provider,
-                Model = result.Model,
-                Status = "Completed",
-                ReviewStatus = "PendingReview",
-                TranslationJson = JsonSerializer.Serialize(meanings),
-                AttemptCount = 1,
-                CreatedAt = now,
-                UpdatedAt = now,
-                CompletedAt = now
-            });
-
-            // 9. Lưu cả hai bảng cùng transaction.
-            await _db.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-
-            Console.WriteLine(
-                $"SAVED: Kanji {result.KanjiId} ({meanings.Count} meanings).");
-
+            await db.SaveChangesAsync(cancellationToken);
             return true;
         }
-        catch
-        {
-            await transaction.RollbackAsync(
-                CancellationToken.None);
+    }
 
-            throw;
-        }
+    private static List<string> Normalize(List<string> values, int maxLength)
+    {
+        if (values is null || values.Any(value => string.IsNullOrWhiteSpace(value) || value.Trim().Length > maxLength))
+            throw new ArgumentException($"Kanji data must have non-blank entries up to {maxLength} characters.");
+        return values.Select(value => value.Trim().Normalize(NormalizationForm.FormC))
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 }

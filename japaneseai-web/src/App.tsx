@@ -3,6 +3,7 @@ import DictionaryPage from './pages/DIctionaryPage'
 import VocabularyDetailPage from './pages/VocabularyDetailPage'
 import KanjiPage from './pages/KanjiPage'
 import KanjiDetailPage from './pages/KanjiDetailPage'
+import KanjiReviewAdminPage from './pages/KanjiReviewAdminPage'
 import './App.css'
 import DictionaryLayout from './components/DictionaryLayout'
 
@@ -31,6 +32,7 @@ export default function App() {
             <Route path="/kanji/:literal" element={<KanjiDetailPage />} />
           </Route>
 
+          <Route path="/admin/kanji-reviews" element={<KanjiReviewAdminPage />} />
           <Route path="*" element={<Navigate to="/dictionary" replace />} />
         </Routes>
 

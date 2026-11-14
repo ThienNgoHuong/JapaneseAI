@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\JapaneseAI.DAL\JapaneseAI.DAL.csproj" />
+    <InternalsVisibleTo Include="JapaneseAI.TranslationWorker.Tests" />
   </ItemGroup>
 
   <ItemGroup>

@@ -12,6 +12,8 @@ public sealed class KanjiBatchReviewReport
 
 public sealed class KanjiBatchReviewReportItem
 {
+    internal bool FromPersistedEvidence { get; init; }
+
     public int KanjiId { get; set; }
 
     public string Kanji { get; set; } = string.Empty;

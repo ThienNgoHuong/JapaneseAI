@@ -3,6 +3,8 @@ namespace JapaneseAI.TranslationWorker.Models;
 
 public sealed class KanjiQualityReviewRecord
 {
+    internal KanjiGeminiReviewReceipt? Receipt { get; init; }
+
     public int KanjiId { get; set; }
 
     public string Kanji { get; set; } = string.Empty;
