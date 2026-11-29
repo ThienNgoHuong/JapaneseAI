@@ -33,6 +33,13 @@ builder.Services.AddScoped<IExampleSentenceService, ExampleSentenceService>();
 builder.Services.AddScoped<IExampleSentenceIndexImportRepository, ExampleSentenceIndexImportRepository>();
 builder.Services.AddScoped<IJapaneseIndexImportService, JapaneseIndexImportService>();
 
+builder.Services.AddDbContext<GrammarDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("GrammarConnection")
+        ?? builder.Configuration.GetConnectionString("DefaultConnection"),
+        npgsql => npgsql.MigrationsHistoryTable("__GrammarMigrationsHistory")));
+builder.Services.AddScoped<IGrammarRepository, GrammarRepository>();
+builder.Services.AddScoped<IGrammarService, GrammarService>();
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

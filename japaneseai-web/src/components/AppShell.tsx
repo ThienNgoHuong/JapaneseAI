@@ -30,7 +30,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const menuToggleRef = useRef<HTMLButtonElement>(null)
   const isSearch = pathname.startsWith('/dictionary') || pathname.startsWith('/kanji')
   const currentSection = sections.find(item => item.path === '/dictionary'
-    ? isSearch : pathname === item.path)?.label ?? (pathname.startsWith('/admin') ? 'Quản trị' : 'Search')
+    ? isSearch : (pathname === item.path || pathname.startsWith(item.path + '/')))?.label ?? (pathname.startsWith('/admin') ? 'Quản trị' : 'Search')
 
   useEffect(() => {
     if (!menuOpen) return
@@ -73,7 +73,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <nav className="sidebar-nav" aria-label="Điều hướng chính">
         <p className="sidebar-nav-label">Khám phá</p>
         {sections.map(item => {
-          const active = item.path === '/dictionary' ? isSearch : pathname === item.path
+          const active = item.path === '/dictionary' ? isSearch : (pathname === item.path || pathname.startsWith(item.path + '/'))
           return <Link key={item.path} to={item.path} className={`sidebar-link${active ? ' is-active' : ''}`}
             aria-current={active ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
             <Icon name={item.icon} /><span>{item.label}</span>

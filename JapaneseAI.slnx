@@ -2,6 +2,8 @@
   <Project Path="JapaneseAI.Api/JapaneseAI.Api.csproj" />
   <Project Path="JapaneseAI.BLL/JapaneseAI.BLL.csproj" />
   <Project Path="JapaneseAI.DAL/JapaneseAI.DAL.csproj" />
+  <Project Path="JapaneseAI.Grammar.Tests/JapaneseAI.Grammar.Tests.csproj" />
+  <Project Path="JapaneseAI.GrammarImporter/JapaneseAI.GrammarImporter.csproj" />
   <Project Path="JapaneseAI.TranslationWorker.Tests/JapaneseAI.TranslationWorker.Tests.csproj" />
   <Project Path="JapaneseAI.TranslationWorker/JapaneseAI.TranslationWorker.csproj" />
 </Solution>
