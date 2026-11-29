@@ -60,8 +60,17 @@ namespace JapaneseAI.Api.Controllers
             return Ok(result);
         }
 
+        [HttpGet("{id:int}/related")]
+        public async Task<IActionResult> Related(int id, [FromQuery] int limit = 11,
+            [FromQuery] int offset = 0, CancellationToken cancellationToken = default)
+        {
+            if (id <= 0 || limit < 1 || limit > 50 || offset < 0)
+                return BadRequest(new { message = "Invalid ID, limit (1-50) or offset." });
+            return Ok(await _service.GetRelatedAsync(id, limit, offset, cancellationToken));
+        }
+
         [HttpGet("search/v2")]
-        public async Task<IActionResult> SearchV2([FromQuery] string? q, [FromQuery] int limit = 20, CancellationToken cancellationToken = default)
+        public async Task<IActionResult> SearchV2([FromQuery] string? q, [FromQuery] int limit = 20, CancellationToken cancellationToken = default, int offset = 0)
         {
             if (string.IsNullOrWhiteSpace(q))
                 return BadRequest(new
@@ -86,7 +95,7 @@ namespace JapaneseAI.Api.Controllers
                 var results = await _service.SearchDetailedAsync(
                     q,
                     limit,
-                    cancellationToken);
+                    cancellationToken, Math.Max(0, offset));
 
                 return Ok(results);
             }

@@ -18,7 +18,7 @@ namespace JapaneseAI.BLL.Services
         }
 
 
-       public async Task<List<KanjiDto>> SearchAsync(string keyword, int limit = 20, CancellationToken cancellationToken = default)
+       public async Task<List<KanjiDto>> SearchAsync(string keyword, int limit = 20, CancellationToken cancellationToken = default, int offset = 0)
         {
             if (string.IsNullOrWhiteSpace(keyword))
                 return [];
@@ -26,7 +26,7 @@ namespace JapaneseAI.BLL.Services
             keyword = keyword.Normalize(NormalizationForm.FormC);
             limit = Math.Clamp(limit, 1, 100);
 
-            var kanjis = await _repository.SearchAsync(keyword, limit, cancellationToken);
+            var kanjis = await _repository.SearchAsync(keyword, limit, cancellationToken, Math.Max(0, offset));
 
             var order = keyword.EnumerateRunes()
                 .Select(r => r.ToString())

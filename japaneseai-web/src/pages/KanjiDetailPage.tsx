@@ -5,6 +5,7 @@ import { getKanjiByLiteral, type Kanji } from '../api/kanjiApi'
 import KanjiStrokeOrder from '../components/KanjiStrokeOrder'
 import ExampleSentences from '../components/ExampleSentences'
 import RelatedKanji from '../components/RelatedKanji'
+import RelatedSearchCard from '../components/RelatedSearchCard'
 
 export default function KanjiDetailPage() {
     const { literal } = useParams<{ literal: string }>()
@@ -180,6 +181,7 @@ export default function KanjiDetailPage() {
                         title="Kanji liên quan"
                         selectedLiteral={literal}
                     />
+                    {search.trim() && <RelatedSearchCard mode="kanji" query={search.trim()} />}
                 </div>
             </div>
         </main>

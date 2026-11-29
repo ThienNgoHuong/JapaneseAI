@@ -6,6 +6,21 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using System.Text.Json;
 
+if (args.FirstOrDefault() == "--vocabulary")
+{
+    Console.OutputEncoding = new System.Text.UTF8Encoding(false);
+    using var stopping = new CancellationTokenSource();
+    Console.CancelKeyPress += (_, e) => { e.Cancel = true; stopping.Cancel(); };
+    Environment.ExitCode = await VocabularyTranslationCommand.RunAsync(args, stopping.Token);
+    return;
+}
+
+if (args.FirstOrDefault() == "--preview-unihan")
+{
+    Environment.ExitCode = await KanjiUnihanPreviewCommand.RunAsync(args);
+    return;
+}
+
 if (args.FirstOrDefault() == "--save-ai-review-test")
 {
     using var stopping = new CancellationTokenSource();
@@ -476,6 +491,22 @@ Console.WriteLine($"Maximum DB writes: {maxDbWrites}");
 Console.WriteLine(
     $"Batch save: {(enableBatchSave ? "ENABLED" : "DISABLED")}");
 
+
+var meaningsOnly = GetWorkerSetting("KANJI_MEANINGS_ONLY") == "YES";
+var runUntilDone = GetWorkerSetting("KANJI_RUN_UNTIL_DONE") == "YES";
+var checkpointPath = runUntilDone && !meaningsOnly ? GetWorkerSetting("KANJI_CHECKPOINT_PATH") : null;
+if (runUntilDone && !meaningsOnly && string.IsNullOrWhiteSpace(checkpointPath))
+{
+    Console.Error.WriteLine("Set KANJI_CHECKPOINT_PATH for continuous enrichment.");
+    Environment.ExitCode = 2;
+    return;
+}
+if (runUntilDone && (!enableDbWrite || !enableBatchSave || enableBatchReview))
+{
+    Console.Error.WriteLine("Continuous translation requires write mode, batch saving, and batch review disabled.");
+    Environment.ExitCode = 2;
+    return;
+}
 
 var maxBatches = 3;
 if (int.TryParse(GetWorkerSetting("GEMINI_MAX_BATCHES"), out var configuredMaxBatches))
@@ -2110,9 +2141,12 @@ if (testReviewAudit)
 
 using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
 
-var processedKanjiIds = new HashSet<int>();
+var processedKanjiIds = checkpointPath is not null && File.Exists(checkpointPath)
+    ? File.ReadLines(checkpointPath).Select(line => int.Parse(line)).ToHashSet()
+    : new HashSet<int>();
 var completedBatches = 0;
 var failedBatches = 0;
+var validationRetries = 0;
 var translatedKanjiCount = 0;
 var saverSuccessCount = 0;
 var saverSkippedCount = 0;
@@ -2120,12 +2154,12 @@ var qualitySkippedCount = 0;
 var totalReviewErrors = 0;
 
 
-for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
+for (var batchNumber = 1; runUntilDone || batchNumber <= maxBatches; batchNumber++)
 {
     // Không gọi Gemini nếu đã đạt giới hạn ghi.
 
 
-    if ((enableDbWrite && attemptedDbWrites >= maxDbWrites) || (simulateWriteLimit && successfulDbWrites >= maxDbWrites))
+    if ((!runUntilDone && enableDbWrite && attemptedDbWrites >= maxDbWrites) || (simulateWriteLimit && successfulDbWrites >= maxDbWrites))
     {
         Console.WriteLine(
             $"DB write limit reached ({successfulDbWrites}/{maxDbWrites}).");
@@ -2136,7 +2170,7 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
         break;
     }
     Console.WriteLine();
-    Console.WriteLine($"========== BATCH {batchNumber}/{maxBatches} ==========");
+    Console.WriteLine($"========== BATCH {batchNumber}/{(runUntilDone ? "until done" : maxBatches.ToString())} ==========");
 
     try
     {
@@ -2154,7 +2188,10 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
                  !k.Readings.Any(r => r.Type == "Kun" && r.Reading.Trim() != "") ||
                  !k.Readings.Any(r => r.Type == "Nanori" && r.Reading.Trim() != "") ||
                  !k.Readings.Any(r => r.Type == "SinoVietnamese" && r.Reading.Trim() != "")) &&
-                !processedKanjiIds.Contains(k.Id))
+                (!meaningsOnly || (k.Meanings.Any(m => m.Language == "eng" && m.Meaning.Trim() != "") &&
+                    !k.Meanings.Any(m => m.Language == "vie") &&
+                    !db.AITranslationRecords.Any(a => a.EntityType == "Kanji" && a.EntityId == k.Id && a.TargetLanguage == "vie"))) &&
+                ((runUntilDone && meaningsOnly) || !processedKanjiIds.Contains(k.Id)))
             .OrderByDescending(k => k.Meanings.Any(m => m.Language == "eng" && m.Meaning.Trim() != "") &&
                 !k.Meanings.Any(m => m.Language == "vie") && !db.AITranslationRecords.Any(a =>
                     a.EntityType == "Kanji" && a.EntityId == k.Id && a.TargetLanguage == "vie"))
@@ -2312,19 +2349,15 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
         catch (JsonException)
         {
             Console.WriteLine("Gemini returned invalid translation JSON.");
-            failedBatches++;
-            break;
+            result = null;
         }
 
-        if (result?.Translations is null || result.Translations.Count != kanjis.Count)
-        {
-            Console.WriteLine("Translation count mismatch.");
-            failedBatches++;
-            break;
-        }
+        var translations = result?.Translations ?? [];
+        if (translations.Count != kanjis.Count)
+            Console.WriteLine($"Translation count mismatch: expected {kanjis.Count}, received {translations.Count}.");
 
         var expected = kanjis.ToDictionary(k => k.Id);
-        var valid = result.Translations.All(t =>
+        var valid = translations.Count == kanjis.Count && translations.All(t =>
             t is not null && expected.TryGetValue(t.Id, out var target) &&
             t.VietnameseMeanings is not null &&
             (!target.NeedsVietnamese || t.VietnameseMeanings.Count > 0) &&
@@ -2334,17 +2367,17 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
                 group.Values.All(value => !string.IsNullOrWhiteSpace(value) && value.Trim().Length <= 100)) &&
             t.JlptLevel is null or (>= 1 and <= 5));
 
-        var uniqueIds = result.Translations.Select(t => t?.Id).Distinct().Count() == kanjis.Count;
+        var uniqueIds = translations.Select(t => t?.Id).Distinct().Count() == kanjis.Count;
 
         if (!valid || !uniqueIds)
         {
             Console.WriteLine("Translation validation failed.");
             Console.WriteLine("\n=== VALIDATION DETAILS ===");
             Console.WriteLine($"Expected count: {kanjis.Count}");
-            Console.WriteLine($"Actual count: {result.Translations.Count}");
+            Console.WriteLine($"Actual count: {translations.Count}");
             Console.WriteLine($"Unique IDs: {uniqueIds}");
 
-            foreach (var item in result.Translations)
+            foreach (var item in translations)
             {
                 if (item is null)
                     continue;
@@ -2363,14 +2396,26 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
             }
 
             Console.WriteLine("==============================");
+            if (runUntilDone && validationRetries < 2)
+            {
+                validationRetries++;
+                foreach (var kanji in kanjis)
+                    processedKanjiIds.Remove(kanji.Id);
+                Console.WriteLine($"Retrying invalid Gemini response ({validationRetries}/2).");
+                await Task.Delay(TimeSpan.FromSeconds(batchDelaySeconds));
+                batchNumber--;
+                continue;
+            }
+
             failedBatches++;
             break;
         }
 
+        validationRetries = 0;
         completedBatches++;
-        translatedKanjiCount += result.Translations.Count;
+        translatedKanjiCount += translations.Count;
 
-        foreach (var item in result.Translations.OrderBy(t => t.Id))
+        foreach (var item in translations.OrderBy(t => t.Id))
         {
             var source = kanjis.Single(k => k.Id == item.Id);
             Console.WriteLine("------------------------------");
@@ -2386,7 +2431,7 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
 
         Console.WriteLine("------------------------------");
         var firstKanjiId = kanjis[0].Id;
-        var testTranslation = result.Translations.FirstOrDefault(t => t.Id == firstKanjiId);
+        var testTranslation = translations.FirstOrDefault(t => t.Id == firstKanjiId);
 
         if (testTranslation is null)
         {
@@ -2401,8 +2446,8 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
             // Mặc định chỉ xử lý 1 Kanji.
             // Khi bật ENABLE_BATCH_SAVE=YES, xử lý toàn bộ batch.
             var translationsToSave = enableBatchSave
-                ? result.Translations.OrderBy(t => t.Id).ToList()
-                : result.Translations
+                ? translations.OrderBy(t => t.Id).ToList()
+                : translations
                     .Where(t => t.Id == kanjis.First().Id)
                     .ToList();
 
@@ -2438,7 +2483,7 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
                 var reviewFailedCount = 0;
                 var qualityReviewRecords = new List<KanjiQualityReviewRecord>();
 
-                foreach (var translation in result.Translations.Where(t => expected[t.Id].NeedsVietnamese))
+                foreach (var translation in translations.Where(t => expected[t.Id].NeedsVietnamese))
                 {
                     var sourceKanji = kanjis.First(k => k.Id == translation.Id);
 
@@ -2630,7 +2675,7 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
                     continue;
                 }
                 // Chỉ giới hạn số lượt thử khi ghi thật.
-                if (enableDbWrite && attemptedDbWrites >= maxDbWrites)
+                if (!runUntilDone && enableDbWrite && attemptedDbWrites >= maxDbWrites)
                 {
                     Console.WriteLine(
                         $"DB write attempt limit reached: {attemptedDbWrites}/{maxDbWrites}.");
@@ -2643,6 +2688,15 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
                 }
 
                 translation.KanjiId = translation.Id;
+                if (meaningsOnly || (enableDbWrite && GetWorkerSetting("SKIP_AI_READINGS") == "YES"))
+                {
+                    translation.OnReadings.Clear();
+                    translation.KunReadings.Clear();
+                    translation.NanoriReadings.Clear();
+                    translation.SinoVietnameseReadings.Clear();
+                    if (meaningsOnly)
+                        translation.JlptLevel = null;
+                }
                 translation.Model = model;
                 if (!expected[translation.Id].NeedsVietnamese)
                     translation.VietnameseMeanings = [];
@@ -2663,7 +2717,12 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
                 else
                 {
                     saverSkippedCount++;
+                    if (runUntilDone && meaningsOnly)
+                        throw new InvalidOperationException($"Kanji {translation.Id} was not saved. Check the audit before resuming.");
                 }
+
+                if (checkpointPath is not null)
+                    File.AppendAllText(checkpointPath, $"{translation.Id}{Environment.NewLine}");
             }
 
 
@@ -2688,7 +2747,7 @@ for (var batchNumber = 1; batchNumber <= maxBatches; batchNumber++)
         break;
     }
 
-    if (batchNumber < maxBatches)
+    if (runUntilDone || batchNumber < maxBatches)
     {
         Console.WriteLine($"Waiting {batchDelaySeconds}s before next batch...");
         await Task.Delay(TimeSpan.FromSeconds(batchDelaySeconds));
@@ -2708,7 +2767,8 @@ Console.WriteLine($"Database write: {(enableDbWrite ? "ENABLED" : "DISABLED")}")
 Console.WriteLine($"Successful DB writes: {successfulDbWrites}");
 Console.WriteLine($"Maximum DB writes: {maxDbWrites}");
 Console.WriteLine($"Attempted DB writes: {attemptedDbWrites}");
-if (previewKanjiId.HasValue && (failedBatches > 0 || saverSuccessCount != 1))
+if ((runUntilDone && failedBatches > 0) ||
+    (previewKanjiId.HasValue && (failedBatches > 0 || saverSuccessCount != 1)))
     Environment.ExitCode = 1;
 Console.WriteLine("====================================");
 

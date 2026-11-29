@@ -7,7 +7,7 @@ namespace JapaneseAI.BLL.Interfaces
 {
     public interface IKanjiService
     {
-        Task<List<KanjiDto>> SearchAsync(string keyword, int limit = 20, CancellationToken cancellationToken = default);
+        Task<List<KanjiDto>> SearchAsync(string keyword, int limit = 20, CancellationToken cancellationToken = default, int offset = 0);
 
         Task<KanjiDto?> GetByLiteralAsync(string literal, CancellationToken cancellationToken = default);
     }

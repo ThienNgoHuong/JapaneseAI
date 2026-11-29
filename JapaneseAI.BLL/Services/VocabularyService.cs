@@ -1,4 +1,5 @@
 ﻿using JapaneseAI.BLL.DTOs.Vocabulary;
+using JapaneseAI.DAL.Entities;
 using JapaneseAI.BLL.Interfaces;
 using JapaneseAI.DAL.Repositories.Interfaces;
 using System;
@@ -54,7 +55,7 @@ namespace JapaneseAI.BLL.Services
             };
         }
 
-        public async Task<List<VocabularySearchResponse>> SearchDetailedAsync(string keyword, int limit = 20, CancellationToken cancellationToken = default)
+        public async Task<List<VocabularySearchResponse>> SearchDetailedAsync(string keyword, int limit = 20, CancellationToken cancellationToken = default, int offset = 0)
         {
             if (string.IsNullOrWhiteSpace(keyword))
             {
@@ -71,7 +72,7 @@ namespace JapaneseAI.BLL.Services
             if (limit < 1 || limit > 50)
                 throw new ArgumentOutOfRangeException(nameof(limit));
 
-            var vocabularies = await _repository.SearchDetailedAsync(keyword, limit, cancellationToken);
+            var vocabularies = await _repository.SearchDetailedAsync(keyword, limit, cancellationToken, Math.Max(0, offset));
 
             return vocabularies.Select(v => new VocabularySearchResponse
             {
@@ -115,6 +116,20 @@ namespace JapaneseAI.BLL.Services
             var v = await _repository.GetDetailedByIdAsync(id, cancellationToken);
             if (v == null)
                 return null;
+            return MapDetailed(v);
+        }
+
+        public async Task<List<VocabularySearchResponse>> GetRelatedAsync(int vocabularyId, int limit = 11,
+            int offset = 0, CancellationToken cancellationToken = default)
+        {
+            if (vocabularyId <= 0 || limit < 1 || limit > 50 || offset < 0)
+                throw new ArgumentOutOfRangeException(nameof(vocabularyId));
+            var rows = await _repository.GetRelatedAsync(vocabularyId, limit, offset, cancellationToken);
+            return rows.Select(MapDetailed).ToList();
+        }
+
+        private static VocabularySearchResponse MapDetailed(Vocabulary v)
+        {
             return new VocabularySearchResponse
             {
                 Id = v.Id,

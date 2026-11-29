@@ -540,3 +540,28 @@ japaneseai-web/dist/
 
 # Local logs
 *.log
+
+# JapaneseAI: local runtime output and downloaded/generated content
+# Keep dependency/configuration JSON (package.json, lockfiles, tsconfig, appsettings).
+*.dll
+*.exe
+*.deps.json
+*.runtimeconfig.json
+*.tsbuildinfo
+
+# Database dumps and manual source backups
+*.backup
+*.backup-*
+*.bak
+*.dump
+*.sql.gz
+
+# Worker reports, checkpoints and standalone build snapshots are local only.
+# Keep the handoff/development Markdown documents at the context root.
+/context/*
+!/context/*.md
+*.jsonl
+
+# Legacy synthetic report is required by human-review integration checks.
+/JapaneseAI.TranslationWorker/Reports/*
+!/JapaneseAI.TranslationWorker/Reports/kanji-batch-review.json

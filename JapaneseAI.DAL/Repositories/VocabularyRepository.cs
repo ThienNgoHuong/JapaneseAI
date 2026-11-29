@@ -44,7 +44,7 @@ namespace JapaneseAI.DAL.Repositories
         public async Task<List<Vocabulary>> SearchDetailedAsync(
             string keyword,
             int limit,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default, int offset = 0)
         {
             var escaped = keyword
                 .Replace("\\", "\\\\")
@@ -79,6 +79,7 @@ namespace JapaneseAI.DAL.Repositories
                 .ThenBy(v => v.Word)
                 .ThenBy(v => v.Id)
                 .Select(v => v.Id)
+                .Skip(Math.Max(0, offset))
                 .Take(limit)
                 .ToListAsync(cancellationToken);
 
@@ -108,6 +109,32 @@ namespace JapaneseAI.DAL.Repositories
                 .ToList();
         }
 
+
+        public async Task<List<Vocabulary>> GetRelatedAsync(int vocabularyId, int limit, int offset = 0,
+            CancellationToken cancellationToken = default)
+        {
+            var source = await _context.Vocabularies.AsNoTracking().Include(v => v.Readings)
+                .SingleOrDefaultAsync(v => v.Id == vocabularyId, cancellationToken);
+            if (source is null) return [];
+            var readings = source.Readings.OrderBy(r => r.SortOrder).Select(r => r.Reading)
+                .Prepend(source.Reading).Append(source.Word);
+            var (matches, score) = VocabularyReadingSimilarity.Build(readings);
+            var sourceLength = VocabularyReadingSimilarity.Normalize(source.Reading).Length;
+            var ids = await _context.Vocabularies.AsNoTracking()
+                .Where(v => v.Id != vocabularyId).Where(matches)
+                .OrderByDescending(score)
+                .ThenBy(v => Math.Abs(v.Reading.Length - sourceLength))
+                .ThenBy(v => v.Word).ThenBy(v => v.Id)
+                .Skip(Math.Max(0, offset)).Take(Math.Clamp(limit, 1, 50))
+                .Select(v => v.Id).ToListAsync(cancellationToken);
+            if (ids.Count == 0) return [];
+            var rows = await _context.Vocabularies.AsNoTracking().Where(v => ids.Contains(v.Id))
+                .Include(v => v.KanjiForms).Include(v => v.Readings)
+                .Include(v => v.Senses).ThenInclude(s => s.Glosses)
+                .AsSplitQuery().ToListAsync(cancellationToken);
+            var order = ids.Select((id, i) => (id, i)).ToDictionary(x => x.id, x => x.i);
+            return rows.OrderBy(v => order[v.Id]).ToList();
+        }
 
         public async Task<Vocabulary?> GetDetailedByIdAsync(int id, CancellationToken cancellationToken = default)
         {

@@ -17,7 +17,7 @@ namespace JapaneseAI.DAL.Repositories
             _context = context;
         }
 
-        public async Task<List<Kanji>> SearchAsync(string keyword, int limit, CancellationToken cancellationToken = default)
+        public async Task<List<Kanji>> SearchAsync(string keyword, int limit, CancellationToken cancellationToken = default, int offset = 0)
         {
             var characters = keyword.EnumerateRunes()
                 .Select(r => r.ToString())
@@ -30,7 +30,8 @@ namespace JapaneseAI.DAL.Repositories
                                                                     r.Type == "SinoVietnamese" &&
                                                                     EF.Functions.ILike(r.Reading, keyword)
                 ))
-                .OrderBy(k => k.Frequency ?? int.MaxValue)
+                .OrderBy(k => k.Frequency ?? int.MaxValue).ThenBy(k => k.Id)
+                .Skip(Math.Max(0, offset))
                 .Take(limit)
                 .Include(k => k.Readings)
                 .Include(k => k.Meanings)

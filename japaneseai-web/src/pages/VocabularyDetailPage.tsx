@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import {
     getVocabularyById,
     type Vocabulary,
@@ -7,9 +7,12 @@ import {
 import ExampleSentences from '../components/ExampleSentences'
 
 import RelatedKanji from '../components/RelatedKanji'
+import RelatedSearchCard from '../components/RelatedSearchCard'
 
 export default function VocabularyDetailPage() {
     const { id } = useParams()
+    const [searchParams] = useSearchParams()
+    const search = searchParams.get('q')?.trim() ?? ''
     const [vocabulary, setVocabulary] = useState<Vocabulary | null>(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
@@ -140,10 +143,13 @@ export default function VocabularyDetailPage() {
 
                     </article>
 
-                    <RelatedKanji
-                        word={vocabulary.word}
-                        showStrokeOrder={true}
-                    />
+                    <div className="vocabulary-detail-sidebar">
+                        <RelatedKanji
+                            word={vocabulary.word}
+                            showStrokeOrder={true}
+                        />
+                        <RelatedSearchCard mode="vocabulary" vocabularyId={vocabulary.id} sourceLabel={vocabulary.word} query={search || vocabulary.word} />
+                    </div>
                 </div>
             )}
         </main>

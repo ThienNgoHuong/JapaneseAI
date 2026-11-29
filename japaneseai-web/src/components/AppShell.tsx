@@ -1,0 +1,112 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+
+const sections = [
+  { label: 'Search', path: '/dictionary', icon: 'search' },
+  { label: 'Grammars', path: '/grammars', icon: 'grammar' },
+  { label: 'Readings', path: '/readings', icon: 'reading' },
+  { label: 'Quiz', path: '/quiz', icon: 'quiz' },
+] as const
+
+function Icon({ name }: { name: string }) {
+  const paths: Record<string, ReactNode> = {
+    search: <><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.2 4.2" /></>,
+    grammar: <><path d="M4 4.5h6a3 3 0 0 1 3 3V21a4.5 4.5 0 0 0-4-2H4zM13 7a3 3 0 0 1 3-2.5h4V19h-4a4 4 0 0 0-3 2" /><path d="M7 9h3M7 12h3M16 9h1M16 12h1" /></>,
+    reading: <><rect x="4" y="3" width="16" height="18" rx="2.5" /><path d="M8 8h8M8 12h8M8 16h5" /></>,
+    quiz: <><path d="M9 3h6v4H9zM9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3" /><path d="m8 14 3 3 5-6" /></>,
+    menu: <path d="M4 6h16M4 12h16M4 18h16" />,
+    close: <path d="m6 6 12 12M6 18 18 6" />,
+  }
+  return <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    {paths[name]}
+  </svg>
+}
+
+export default function AppShell({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const sidebarRef = useRef<HTMLElement>(null)
+  const menuToggleRef = useRef<HTMLButtonElement>(null)
+  const isSearch = pathname.startsWith('/dictionary') || pathname.startsWith('/kanji')
+  const currentSection = sections.find(item => item.path === '/dictionary'
+    ? isSearch : pathname === item.path)?.label ?? (pathname.startsWith('/admin') ? 'Quản trị' : 'Search')
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const toggle = menuToggleRef.current
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const focusable = () => Array.from(sidebarRef.current?.querySelectorAll<HTMLElement>('a[href], button') ?? [])
+    sidebarRef.current?.querySelector<HTMLButtonElement>('.sidebar-close')?.focus()
+    function keydown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMenuOpen(false)
+      if (event.key !== 'Tab') return
+      const elements = focusable()
+      const first = elements[0], last = elements[elements.length - 1]
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus() }
+      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus() }
+    }
+    function resize() { if (window.innerWidth > 1024) setMenuOpen(false) }
+    document.addEventListener('keydown', keydown)
+    window.addEventListener('resize', resize)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', keydown)
+      window.removeEventListener('resize', resize)
+      toggle?.focus()
+    }
+  }, [menuOpen])
+
+  return <div className="app-shell">
+    <a className="skip-link" href="#main-content">Đến nội dung chính</a>
+    {menuOpen && <button className="sidebar-backdrop" aria-label="Đóng nền menu" onClick={() => setMenuOpen(false)} tabIndex={-1} />}
+    <aside ref={sidebarRef} id="app-sidebar" className={`app-sidebar${menuOpen ? ' is-open' : ''}`}
+      role={menuOpen ? 'dialog' : undefined} aria-modal={menuOpen || undefined} aria-label="Menu điều hướng">
+      <div className="sidebar-brand-row">
+        <Link className="site-brand" to="/dictionary" aria-label="OhlaJapa — Trang chủ" onClick={() => setMenuOpen(false)}>
+          <span className="brand-mark" lang="ja" aria-hidden="true">あ</span>
+          <span>OhlaJapa<span className="brand-subtitle">Học tiếng Nhật mỗi ngày</span></span>
+        </Link>
+        <button className="sidebar-close" aria-label="Đóng menu" onClick={() => setMenuOpen(false)}><Icon name="close" /></button>
+      </div>
+      <nav className="sidebar-nav" aria-label="Điều hướng chính">
+        <p className="sidebar-nav-label">Khám phá</p>
+        {sections.map(item => {
+          const active = item.path === '/dictionary' ? isSearch : pathname === item.path
+          return <Link key={item.path} to={item.path} className={`sidebar-link${active ? ' is-active' : ''}`}
+            aria-current={active ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
+            <Icon name={item.icon} /><span>{item.label}</span>
+          </Link>
+        })}
+      </nav>
+      <div className="sidebar-bottom">
+        <div className="sidebar-user" aria-label="Người dùng mẫu">
+          <span className="user-avatar" role="img" aria-label="Ảnh đại diện Minh Anh">MA</span>
+          <span className="user-details"><strong>Minh Anh</strong><span>Học viên</span></span>
+        </div>
+        <p className="sidebar-note">Mỗi ngày, thêm một điều mới.</p>
+      </div>
+    </aside>
+    <div className="app-main" inert={menuOpen}>
+      <header className="site-header">
+        <div className="site-header-inner">
+          <div className="header-location">
+            <button ref={menuToggleRef} className="sidebar-toggle" aria-label="Mở menu" aria-controls="app-sidebar" aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(true)}><Icon name="menu" /></button>
+            <div><span className="header-eyebrow">Không gian học tập</span><span className="header-section">{currentSection}</span></div>
+          </div>
+          <div className="header-message"><span className="header-japanese" lang="ja">一歩ずつ</span><span>Mỗi ngày một bước tiến</span></div>
+        </div>
+      </header>
+      <div className="app-content">{children}</div>
+      <footer className="site-footer">
+        <div className="site-footer-inner">
+          <div className="footer-identity"><Link className="footer-brand" to="/dictionary">OhlaJapa<span className="footer-brand-dot">.</span></Link>
+            <span className="footer-description">Cùng bạn học tiếng Nhật mỗi ngày.</span></div>
+          <span className="footer-copyright">© {new Date().getFullYear()} OhlaJapa</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+}

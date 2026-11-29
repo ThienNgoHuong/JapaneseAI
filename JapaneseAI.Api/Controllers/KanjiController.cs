@@ -20,14 +20,14 @@ namespace JapaneseAI.Api.Controllers
 
         // GET: api/search
         [HttpGet("search")]
-        public async Task<ActionResult<List<KanjiDto>>> Search([FromQuery] string? q, [FromQuery] int limit = 20, CancellationToken cancellationToken = default)
+        public async Task<ActionResult<List<KanjiDto>>> Search([FromQuery] string? q, [FromQuery] int limit = 20, CancellationToken cancellationToken = default, int offset = 0)
         {
             if (string.IsNullOrWhiteSpace(q))
             {
                 return Ok(new List<KanjiDto>());
             }
 
-            var results = await _service.SearchAsync(q, limit, cancellationToken);
+            var results = await _service.SearchAsync(q, limit, cancellationToken, Math.Max(0, offset));
 
             return Ok(results);
         }

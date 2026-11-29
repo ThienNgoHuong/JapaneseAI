@@ -1,0 +1,12 @@
+.vocabulary-detail-sidebar, .kanji-page-sidebar { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.related-search-card { background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; min-width: 0; }
+.related-search-card h2 { margin: 0; font-size: 17px; color: #1e293b; }
+.related-search-query { color: #64748b; font-size: 13px; overflow-wrap: anywhere; }
+.related-search-card ul { list-style: none; margin: 0; padding: 0; }
+.related-search-card li + li { border-top: 1px solid #edf2f7; }
+.related-search-card a { display: grid; gap: 4px; padding: 12px 8px; border-radius: 7px; color: #334155; text-decoration: none; overflow-wrap: anywhere; }
+.related-search-card a:hover, .related-search-card a[aria-current="page"] { background: #eff6ff; }
+.related-search-card strong { color: #1d4ed8; font-size: 19px; }
+.related-search-card span { font-size: 13px; }
+.related-search-card small { color: #64748b; line-height: 1.5; }
+.related-search-card button { width: 100%; margin-top: 12px; padding: 9px; border: 1px solid #bfdbfe; border-radius: 8px; background: #eff6ff; color: #1d4ed8; cursor: pointer; font: inherit; }
