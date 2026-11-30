@@ -1,7 +1,7 @@
 :root {
   font-family: Arial, "Noto Sans JP", sans-serif;
-  background: #f8fafc;
-  color: #0f172a;
+  background: var(--surface);
+  color: var(--ink);
 }
 
 * {

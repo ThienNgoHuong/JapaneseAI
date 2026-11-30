@@ -12,6 +12,7 @@ import { ReadingListPage, ReadingDetailPage } from './pages/ReadingPages'
 import ScriptsPage from './pages/ScriptsPages'
 import './App.css'
 import './components/AppShell.css'
+import './JapaneseTheme.css'
 
 export default function App() {
   return <AppShell>

@@ -580,3 +580,6 @@ japaneseai-web/dist/
 
 !/JapaneseAI.DAL/Data/
 !/JapaneseAI.DAL/Data/kanji-vocabulary-priority.json
+
+# Local UI design checks, screenshots and temporary Chrome profiles
+/japaneseai-web/.taste-skill/

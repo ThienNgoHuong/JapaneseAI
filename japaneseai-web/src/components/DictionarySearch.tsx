@@ -1,7 +1,7 @@
 import LoadingSpinner from './LoadingSpinner'
 
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 
 export type SearchSuggestion = {
     id: string
@@ -283,7 +283,7 @@ export default function DictionarySearch({
                     )}
                 </div>
 
-                <button className="search-submit" type="submit">
+                <button className="search-submit btn btn--primary" type="submit">
                     Tra cứu
                 </button>
             </form>
@@ -331,15 +331,12 @@ export function SearchEmptyState({
         : ['日本語', '食べる', '学校']
 
     return (
-        <section className="search-empty">
+        <><section className="search-empty" data-enter>
             <span className="empty-symbol" lang="ja">
                 {isKanji ? '漢' : 'あ'}
             </span>
-            <h2>
-                {isKanji
-                    ? 'Cùng khám phá Kanji'
-                    : 'Hôm nay bạn muốn tra từ gì?'}
-            </h2>
+            <h1>{isKanji ? 'Từ điển Kanji' : 'Từ điển tiếng Nhật'}</h1>
+            <img className="study-neko-hero" src="/study-neko.svg" alt="" width="240" height="180" aria-hidden="true" />
             <p>Nhập từ vào ô tìm kiếm hoặc chọn một gợi ý bên dưới.</p>
 
             <div className="search-examples">
@@ -355,5 +352,10 @@ export function SearchEmptyState({
                 ))}
             </div>
         </section>
+        <nav className="study-start-links" aria-label="Các mục học tiếng Nhật">
+            <Link className="study-start-link card" to="/scripts/hiragana"><span className="study-start-glyph" lang="ja" aria-hidden="true">あ</span><span><strong>Bảng chữ cái</strong><small>Nghe âm và xem cách viết</small></span><span className="study-start-arrow" aria-hidden="true">↗</span></Link>
+            <Link className="study-start-link card" to="/grammars"><span className="study-start-glyph" lang="ja" aria-hidden="true">文</span><span><strong>Ngữ pháp JLPT</strong><small>Học từ cấp N5 đến N1</small></span><span className="study-start-arrow" aria-hidden="true">↗</span></Link>
+            <Link className="study-start-link card" to="/readings?source=aozora"><span className="study-start-glyph" lang="ja" aria-hidden="true">読</span><span><strong>Luyện đọc</strong><small>Đọc bài và tra từ tại chỗ</small></span><span className="study-start-arrow" aria-hidden="true">↗</span></Link>
+        </nav></>
     )
 }

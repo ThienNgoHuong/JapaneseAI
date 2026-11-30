@@ -127,6 +127,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
         })}
       </nav>
       <div className="sidebar-bottom">
+        <Link className="sidebar-study card" to="/scripts/hiragana" onClick={() => setMenuOpen(false)} aria-label="Mở bảng chữ cái">
+          <img src="/study-neko.svg" alt="" width="150" height="112" aria-hidden="true" />
+          <span>Bắt đầu từ bảng chữ <span aria-hidden="true">↗</span></span>
+          <small lang="ja">ひとつずつ、覚えよう。</small>
+        </Link>
         <div className="sidebar-user" aria-label="Người dùng mẫu">
           <span className="user-avatar" role="img" aria-label="Ảnh đại diện Minh Anh">MA</span>
           <span className="user-details"><strong>Minh Anh</strong><span>Học viên</span></span>
@@ -149,7 +154,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <footer className="site-footer">
         <div className="site-footer-inner">
           <div className="footer-identity"><Link className="footer-brand" to="/dictionary">OhlaJapa<span className="footer-brand-dot">.</span></Link>
-            <span className="footer-description">Cùng bạn học tiếng Nhật mỗi ngày.</span></div>
+            <span className="footer-description">Từ điển · Ngữ pháp · Luyện đọc</span></div>
           <span className="footer-copyright">© {new Date().getFullYear()} OhlaJapa</span>
         </div>
       </footer>

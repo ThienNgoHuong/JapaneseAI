@@ -1,0 +1,1 @@
+Unmodified motion.css and motion.js from the project-provided design-taste-frontend skill, tasteskill 2.5.1, at japaneseai-web/.agents/skills/design-taste-frontend/assets/motion/. These files are kept unchanged as required by the skill.

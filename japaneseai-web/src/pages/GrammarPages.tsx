@@ -60,7 +60,7 @@ export function GrammarListPage() {
     {data && <>
       <div className="grammar-results-heading"><h2>Ngữ pháp JLPT N{level}</h2><span>{data.totalCount} kết quả</span></div>
       {data.items.length === 0 ? <div className="grammar-feedback"><h3>Chưa có kết quả phù hợp</h3><p>Thử một mẫu ngữ pháp hoặc từ khóa khác.</p></div> :
-        <div className="grammar-grid">{data.items.map((point, index) => <Link key={point.id} className="grammar-card" to={`/grammars/${point.id}?${context}`}>
+        <div className="grammar-grid">{data.items.map((point, index) => <Link key={point.id} className="grammar-card card" to={`/grammars/${point.id}?${context}`}>
           <div className="grammar-card-meta"><span className="grammar-level-badge">N{point.jlptLevel}</span><span>{String((page - 1) * 20 + index + 1).padStart(2, '0')}</span></div>
           <h3 lang="ja">{point.title}</h3><p>{point.shortExplanation}</p>
           <div className="grammar-card-bottom"><span>{point.exampleCount} ví dụ</span><span aria-hidden="true">Khám phá bài học ↗</span></div>

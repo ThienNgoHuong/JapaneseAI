@@ -23,11 +23,12 @@ function Results({ level, query, sort, reading, onMetadata }: { level: number; q
   }, [level, query, sort, offset, retry, onMetadata])
   const pending = result.offset !== offset || result.retry !== retry
   return <section aria-busy={pending} aria-label={`Danh sách Kanji ${levelLabel(level)}`}>
-    <div className="kanji-study-heading"><h2>{level === 0 ? 'Chưa phân cấp' : `JLPT N${level}`}  <span>{!pending || result.items.length ? `${result.total} chữ` : ''}</span></h2><span>{result.items.length > 0 && `${result.items.length}/${result.total}`}</span></div>
+    <div className="kanji-study-heading"><div className="kanji-study-title"><h2>{level === 0 ? 'Chưa phân cấp' : `JLPT N${level}`}</h2><span>{!pending || result.items.length ? `${result.total} chữ` : ''}</span></div><span>{result.items.length > 0 && `${result.items.length}/${result.total}`}</span></div>
     {result.items.length > 0 && <div className="kanji-study-grid">{result.items.map(item => {
-      const subtitle = reading ? [...(item.kanji?.onReadings ?? []), ...(item.kanji?.kunReadings ?? [])].join('・') : item.kanji?.sinoVietnameseReadings.join(' · ')
+      const allReadings = reading ? [...(item.kanji?.onReadings ?? []), ...(item.kanji?.kunReadings ?? [])] : (item.kanji?.sinoVietnameseReadings ?? [])
+      const subtitle = allReadings[0]
       const content = <><span lang="ja" className="study-kanji-symbol">{item.literal}</span><span className="study-kanji-meaning">{subtitle || (item.available ? (reading ? 'Chưa có âm đọc' : 'Chưa có âm Hán Việt') : 'Chưa có trong từ điển')}</span></>
-      return item.available ? <Link key={item.literal} to={`/kanji/${encodeURIComponent(item.literal)}`} title={`${item.literal} · ${subtitle || ''}`} aria-label={`Học chữ ${item.literal}`} className="study-kanji-tile">{content}</Link> : <div key={item.literal} className="study-kanji-tile is-unavailable">{content}</div>
+      return item.available ? <Link key={item.literal} to={`/kanji/${encodeURIComponent(item.literal)}`} title={`${item.literal} · ${allReadings.join(' · ')}`} aria-label={`Học chữ ${item.literal}`} className="study-kanji-tile card">{content}</Link> : <div key={item.literal} className="study-kanji-tile is-unavailable">{content}</div>
     })}</div>}
     {pending && <LoadingSpinner className="scripts-loading" label="Đang tải Kanji…" />}
     {!pending && result.error && <div role="alert" className="scripts-feedback"><p>{result.error}</p><button onClick={() => setRetry(value => value + 1)}>Thử lại Kanji</button></div>}

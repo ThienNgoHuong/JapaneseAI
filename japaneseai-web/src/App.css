@@ -23,8 +23,8 @@
 }
 
 .site-header {
-  background: #fff;
-  border-bottom: 1px solid #e2e8f0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--soft);
 }
 
 .site-header-inner {
@@ -39,7 +39,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #2563eb;
+  color: var(--accent);
   text-decoration: none;
   font-size: 24px;
   font-weight: 700;
@@ -52,21 +52,21 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: #eff6ff;
+  background: var(--surface);
   font-size: 24px;
   font-weight: 500;
   letter-spacing: 0;
 }
 
 .site-tagline {
-  color: #64748b;
+  color: var(--muted);
   font-size: 14px;
 }
 
 .site-footer {
-  border-top: 1px solid #e2e8f0;
-  background: #fff;
-  color: #64748b;
+  border-top: 1px solid var(--soft);
+  background: var(--surface);
+  color: var(--muted);
   font-size: 13px;
 }
 
@@ -79,7 +79,7 @@
 }
 
 .footer-brand {
-  color: #2563eb;
+  color: var(--accent);
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
@@ -97,7 +97,7 @@
   z-index: 10;
   padding: 12px 16px;
   border-radius: 8px;
-  background: #2563eb;
+  background: var(--accent);
   color: #fff;
   transform: translateY(-150%);
 }
@@ -108,14 +108,14 @@
 
 .search-heading h1 {
   margin: 0 0 8px;
-  color: #2563eb;
+  color: var(--accent);
   font-size: 26px;
   line-height: 1.3;
 }
 
 .search-heading p {
   margin: 0;
-  color: #64748b;
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -131,20 +131,20 @@
   flex: 1;
   align-items: center;
   min-width: 0;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
 }
 
 .search-input-wrap:focus-within {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px #dbeafe;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--soft);
 }
 
 .search-icon {
   flex-shrink: 0;
   margin-left: 16px;
-  color: #64748b;
+  color: var(--muted);
 }
 
 .search-form input {
@@ -161,7 +161,7 @@
 }
 
 .search-form input::placeholder {
-  color: #64748b;
+  color: var(--muted);
 }
 
 .search-clear {
@@ -172,13 +172,13 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #64748b;
+  color: var(--muted);
   font-size: 24px;
   cursor: pointer;
 }
 
 .search-clear:hover {
-  background: #f1f5f9;
+  background: var(--surface);
 }
 
 .search-submit {
@@ -186,7 +186,7 @@
   padding: 12px 22px;
   border: none;
   border-radius: 10px;
-  background: #2563eb;
+  background: var(--accent);
   color: white;
   font-size: 15px;
   font-weight: 600;
@@ -194,7 +194,7 @@
 }
 
 .search-submit:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: var(--accent);
 }
 
 .search-submit:disabled {
@@ -206,7 +206,7 @@
   display: flex;
   gap: 8px;
   margin-top: 12px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--soft);
 }
 
 .search-tab {
@@ -218,7 +218,7 @@
   margin-bottom: -1px;
   padding: 14px 18px;
   border-bottom: 2px solid transparent;
-  color: #64748b;
+  color: var(--muted);
   text-decoration: none;
   font-size: 15px;
   font-weight: 600;
@@ -226,11 +226,11 @@
 
 .search-tab:hover,
 .search-tab.is-active {
-  color: #2563eb;
+  color: var(--accent);
 }
 
 .search-tab.is-active {
-  border-bottom-color: #2563eb;
+  border-bottom-color: var(--accent);
 }
 
 .search-tab-symbol {
@@ -241,9 +241,9 @@
 .search-empty {
   margin-top: 24px;
   padding: 40px 20px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--soft);
   border-radius: 14px;
-  background: #fff;
+  background: var(--surface);
   text-align: center;
 }
 
@@ -253,8 +253,8 @@
   width: 56px;
   height: 56px;
   border-radius: 14px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--surface);
+  color: var(--accent);
   font-size: 32px;
 }
 
@@ -265,7 +265,7 @@
 
 .search-empty p {
   margin: 0;
-  color: #64748b;
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.7;
 }
@@ -277,28 +277,28 @@
   justify-content: center;
   gap: 8px;
   margin-top: 20px;
-  color: #64748b;
+  color: var(--muted);
   font-size: 13px;
 }
 
 .search-examples button {
   min-height: 36px;
   padding: 6px 12px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--soft);
   border-radius: 8px;
-  background: #f8fafc;
-  color: #2563eb;
+  background: var(--surface);
+  color: var(--accent);
   font-size: 14px;
   cursor: pointer;
 }
 
 .search-examples button:hover {
-  border-color: #2563eb;
-  background: #eff6ff;
+  border-color: var(--accent);
+  background: var(--surface);
 }
 
 .search-feedback {
-  color: #64748b;
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -317,7 +317,7 @@
 .results-summary span {
   padding: 1px 8px;
   border-radius: 6px;
-  background: #e2e8f0;
+  background: var(--soft);
   font-size: 12px;
 }
 
@@ -327,9 +327,9 @@
 }
 
 .vocabulary-card {
-  background: white;
+  background: var(--surface);
   padding: 20px 24px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--soft);
   border-radius: 14px;
 }
 
@@ -358,11 +358,11 @@
 }
 
 .reading {
-  color: #64748b;
+  color: var(--muted);
 }
 
 .sense {
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--surface);
   padding-top: 10px;
   margin-top: 10px;
 }
@@ -370,8 +370,8 @@
 .jlpt {
   display: inline-block;
   padding: 4px 10px;
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: var(--soft);
+  color: var(--accent);
   border-radius: 8px;
 }
 
@@ -463,7 +463,7 @@
 }
 
 :where(a, button, select):focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 
@@ -483,14 +483,14 @@
 }
 
 .vocabulary-link:hover .vocabulary-card {
-  border-color: #2563eb;
+  border-color: var(--accent);
   transform: translateY(-2px);
 }
 
 .back-link {
   display: inline-block;
   margin-bottom: 24px;
-  color: #2563eb;
+  color: var(--accent);
   text-decoration: none;
   font-weight: 600;
 }
@@ -523,19 +523,19 @@
   display: inline-block;
   padding: 8px 14px;
   border-radius: 8px;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--surface);
+  color: var(--accent);
 }
 
 .detail-sense {
   padding: 18px 0;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--soft);
 }
 
 .detail-sense h3 {
   margin-top: 0;
   font-size: 16px;
-  color: #64748b;
+  color: var(--muted);
 }
 
 .detail-sense ul {
@@ -571,8 +571,8 @@
     height: auto;
     margin-top: 12px;
     padding: 12px;
-    background: white;
-    border: 1px solid #e5e7eb;
+    background: var(--surface);
+    border: 1px solid var(--soft);
     border-radius: 12px;
 }
 
@@ -583,8 +583,8 @@
     height: auto;
     margin-top: 12px;
     padding: 16px;
-    background: white;
-    border: 1px solid #e5e7eb;
+    background: var(--surface);
+    border: 1px solid var(--soft);
     border-radius: 12px;
 }
 
@@ -607,8 +607,8 @@
     height: auto;
     margin-top: 12px;
     padding: 16px;
-    background: white;
-    border: 1px solid #e5e7eb;
+    background: var(--surface);
+    border: 1px solid var(--soft);
     border-radius: 12px;
 }
 
@@ -623,7 +623,7 @@
 .kanji-stroke-controls button,
 .kanji-stroke-controls select {
     padding: 8px 12px;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--line);
     border-radius: 8px;
     cursor: pointer;
 }
@@ -647,8 +647,8 @@
     height: auto;
     box-sizing: border-box;
     padding: 16px;
-    background: white;
-    border: 1px solid #e5e7eb;
+    background: var(--surface);
+    border: 1px solid var(--soft);
     border-radius: 12px;
 }
 
@@ -663,16 +663,16 @@
     width: 36px;
     height: 36px;
     padding: 0;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--soft);
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.95);
-    color: #374151;
+    color: var(--ink);
     cursor: pointer;
     transition: background 0.2s, transform 0.2s;
 }
 
 .kanji-replay-button:hover {
-    background: #f3f4f6;
+    background: var(--soft);
     transform: rotate(-30deg);
 }
 
@@ -700,9 +700,9 @@
     align-items: center;
     gap: 32px;
     padding: 32px;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--soft);
     border-radius: 20px;
-    background: #ffffff;
+    background: var(--surface);
     margin-bottom: 24px;
     text-align: left;
 }
@@ -715,8 +715,8 @@
     width: 180px;
     height: 180px;
     border-radius: 16px;
-    background: #f3f4f6;
-    color: #111827;
+    background: var(--soft);
+    color: var(--ink);
     font-size: 112px;
     line-height: 1;
     font-family: "Noto Sans JP", sans-serif;
@@ -728,7 +728,7 @@
 }
 
 .kanji-eyebrow {
-    color: #6b7280;
+    color: var(--muted);
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 1.5px;
@@ -737,12 +737,12 @@
 .kanji-hero-info h1 {
     margin: 8px 0;
     font-size: 32px;
-    color: #111827;
+    color: var(--ink);
 }
 
 .kanji-hero-meaning {
     margin: 8px 0 24px;
-    color: #4b5563;
+    color: var(--ink);
     line-height: 1.6;
 }
 
@@ -759,13 +759,13 @@
     min-width: 80px;
     padding: 10px 14px;
     border-radius: 10px;
-    background: #f9fafb;
-    color: #6b7280;
+    background: var(--surface);
+    color: var(--muted);
     font-size: 12px;
 }
 
 .kanji-meta strong {
-    color: #111827;
+    color: var(--ink);
     font-size: 18px;
 }
 
@@ -779,8 +779,8 @@
 .kanji-info-card {
     min-width: 0;
     padding: 24px;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
+    background: var(--surface);
+    border: 1px solid var(--soft);
     border-radius: 16px;
 }
 
@@ -788,12 +788,12 @@
     margin-top: 0;
     margin-bottom: 20px;
     font-size: 20px;
-    color: #111827;
+    color: var(--ink);
 }
 
 .kanji-reading-group {
     padding: 16px 0;
-    border-bottom: 1px solid #f3f4f6;
+    border-bottom: 1px solid var(--soft);
 }
 
 .kanji-reading-group:last-child {
@@ -803,7 +803,7 @@
 .kanji-reading-group h3,
 .kanji-meaning-section h3 {
     margin: 0 0 8px;
-    color: #6b7280;
+    color: var(--muted);
     font-size: 14px;
     font-weight: 600;
 }
@@ -811,7 +811,7 @@
 .kanji-reading-group p,
 .kanji-meaning-section p {
     margin: 0;
-    color: #111827;
+    color: var(--ink);
     font-size: 18px;
     line-height: 1.7;
 }
@@ -893,8 +893,8 @@
 .example-sentences {
   margin-top: 24px;
   padding: 24px;
-  background: var(--card-background, #fff);
-  border: 1px solid #e5e7eb;
+  background: var(--card-background, var(--surface));
+  border: 1px solid var(--soft);
   border-radius: 16px;
 }
 
@@ -912,7 +912,7 @@
 }
 
 .example-sentences-header span {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 14px;
 }
 
@@ -923,7 +923,7 @@
 
 .example-sentence-item {
   padding: 18px 0;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--soft);
 }
 
 .example-sentence-item:first-child {
@@ -945,7 +945,7 @@
 
 .example-sentence-vietnamese {
   margin: 0 0 8px;
-  color: #4b5563;
+  color: var(--ink);
   font-size: 15px;
   line-height: 1.7;
 }
@@ -953,7 +953,7 @@
 .example-sentence-source {
   display: inline-block;
   margin-top: 6px;
-  color: #2563eb;
+  color: var(--accent);
   font-size: 12px;
   text-decoration: none;
 }
@@ -963,7 +963,7 @@
 }
 
 .example-sentences-status {
-  color: #6b7280;
+  color: var(--muted);
 }
 
 .example-sentences-error {
@@ -995,7 +995,7 @@
 
 .example-furigana-toggle {
     margin-left: auto;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--line);
     border-radius: 8px;
     padding: 6px 12px;
     background: transparent;
@@ -1023,7 +1023,7 @@
 .example-sentence-japanese rt {
     font-size: 0.55em;
     font-weight: 400;
-    color: #64748b;
+    color: var(--muted);
 }
 
 /* Đẩy vùng highlight xuống một chút,
@@ -1061,9 +1061,9 @@
     max-height: 360px;
     overflow-y: auto;
     padding: 8px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--soft);
     border-radius: 14px;
-    background: #fff;
+    background: var(--surface);
     box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12);
 }
 
@@ -1076,20 +1076,20 @@
     border: 0;
     border-radius: 8px;
     background: transparent;
-    color: #0f172a;
+    color: var(--ink);
     text-align: left;
     cursor: pointer;
 }
 
 .search-suggestion-item:hover,
 .search-suggestion-item.is-active {
-    background: #eff6ff;
+    background: var(--surface);
 }
 
 .search-suggestion-title {
     flex-shrink: 0;
     min-width: 80px;
-    color: #1d4ed8;
+    color: var(--accent);
     font-size: 20px;
     font-weight: 600;
 }
@@ -1103,14 +1103,14 @@
 }
 
 .search-suggestion-info small {
-    color: #64748b;
+    color: var(--muted);
     font-size: 12px;
     line-height: 1.5;
 }
 
 .search-suggestion-status {
     padding: 14px;
-    color: #64748b;
+    color: var(--muted);
     font-size: 14px;
 }
 
@@ -1130,9 +1130,9 @@
     position: relative;
     z-index: 20;
     padding: 16px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--soft);
     border-radius: 16px;
-    background: #fff;
+    background: var(--surface);
 }
 
 .dictionary-search .search-heading {
@@ -1155,7 +1155,7 @@
     min-width: 0;
     flex-shrink: 0;
     font-size: 18px;
-    color: #1d4ed8;
+    color: var(--accent);
 }
 
 .search-suggestion-info {
@@ -1163,7 +1163,7 @@
     display: block;
     min-width: 0;
     text-align: right;
-    color: #64748b;
+    color: var(--muted);
     font-size: 13px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1186,7 +1186,7 @@
     flex-shrink: 0;
     align-items: center;
     margin-top: 3px;
-    color: #94a3b8;
+    color: var(--muted);
 }
 
 .search-suggestion-content {
@@ -1207,19 +1207,19 @@
 .search-suggestion-title {
     min-width: 0;
     flex-shrink: 0;
-    color: #0f172a;
+    color: var(--ink);
     font-size: 16px;
     font-weight: 600;
 }
 
 .search-suggestion-reading {
-    color: #94a3b8;
+    color: var(--muted);
     font-size: 14px;
     font-weight: 400;
 }
 
 .search-suggestion-meaning {
-    color: #94a3b8;
+    color: var(--muted);
     font-size: 13px;
     line-height: 1.5;
 }
@@ -1269,7 +1269,7 @@
     margin-top: 32px;
     padding: 28px 0 0;
     border: none;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--soft);
     border-radius: 0;
     background: transparent;
     box-shadow: none;
@@ -1281,7 +1281,7 @@
 
 .example-sentence-item {
     padding: 20px 0;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid var(--surface);
 }
 
 .example-sentence-item:last-child {
@@ -1299,15 +1299,15 @@
 
 .related-kanji {
     padding: 20px;
-    background: #fff;
-    border: 1px solid #e2e8f0;
+    background: var(--surface);
+    border: 1px solid var(--soft);
     border-radius: 14px;
 }
 
 .related-kanji h2 {
     margin: 0 0 18px;
     font-size: 18px;
-    color: #0f172a;
+    color: var(--ink);
 }
 
 .related-kanji-list {
@@ -1319,7 +1319,7 @@
     display: flex;
     gap: 14px;
     padding: 14px 0;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid var(--surface);
     text-decoration: none;
     color: inherit;
 }
@@ -1334,8 +1334,8 @@
 }
 
 .related-kanji-item:hover .related-kanji-character {
-    background: #eff6ff;
-    color: #2563eb;
+    background: var(--surface);
+    color: var(--accent);
 }
 
 .related-kanji-character {
@@ -1346,10 +1346,10 @@
     width: 56px;
     height: 56px;
     border-radius: 10px;
-    background: #f8fafc;
+    background: var(--surface);
     font-size: 34px;
     font-weight: 600;
-    color: #0f172a;
+    color: var(--ink);
 }
 
 .related-kanji-info {
@@ -1358,19 +1358,19 @@
     gap: 5px;
     min-width: 0;
     font-size: 13px;
-    color: #64748b;
+    color: var(--muted);
     overflow-wrap: anywhere;
 }
 
 .related-kanji-info strong {
     font-size: 15px;
-    color: #0f172a;
+    color: var(--ink);
 }
 
 .related-kanji-status,
 .related-kanji-error {
     font-size: 14px;
-    color: #64748b;
+    color: var(--muted);
 }
 
 .related-kanji-error {
@@ -1428,7 +1428,7 @@
 
 .kanji-detail-loading {
     min-height: 440px;
-    color: #64748b;
+    color: var(--muted);
 }
 
 .kanji-detail-loading.is-overlay {
@@ -1454,7 +1454,7 @@
 
 .related-kanji-entry {
     padding: 14px 0;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid var(--surface);
 }
 
 .related-kanji-entry:first-child {
@@ -1482,21 +1482,21 @@
     padding: 6px 0;
     border: 0;
     background: transparent;
-    color: #2563eb;
+    color: var(--accent);
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
 }
 
 .related-kanji-expand:hover {
-    color: #1d4ed8;
+    color: var(--accent);
     text-decoration: underline;
 }
 
 .related-kanji-strokes {
     margin-top: 14px;
     padding: 12px;
-    background: #f8fafc;
+    background: var(--surface);
     border-radius: 10px;
 }
 
@@ -1526,8 +1526,8 @@
 /* Highlight Kanji đang xem */
 
 .related-kanji-entry--active {
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
+    background: var(--surface);
+    border: 1px solid var(--line);
     border-radius: 10px;
     padding: 14px;
 }
@@ -1541,12 +1541,12 @@
 }
 
 .related-kanji-entry--active .related-kanji-character {
-    background: #dbeafe;
-    color: #1d4ed8;
+    background: var(--soft);
+    color: var(--accent);
 }
 
 .related-kanji-selected {
-    color: #2563eb;
+    color: var(--accent);
     font-size: 12px;
     font-weight: 600;
 }

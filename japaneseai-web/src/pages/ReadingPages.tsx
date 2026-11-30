@@ -66,7 +66,7 @@ export function ReadingListPage() {
     {!loading && result.error && <div role="alert" className="reading-status"><p>{result.error}</p><button onClick={() => setRetry(r => r + 1)}>Thử lại</button></div>}
     {data && <><div className="reading-results-heading"><h2>Thư viện bài đọc</h2><span>{data.totalCount} bài · Tiếng Nhật nguyên bản</span></div>
       {!data.items.length && <p className="reading-status">Chưa có bài phù hợp. Hãy thử nguồn hoặc từ khóa khác.</p>}
-      <div className="reading-grid">{data.items.map(a => <Link key={a.id} className={`reading-card${a.coverMediaId ? ' has-image' : ''}`} to={`/readings/${a.id}?${url({ page })}`}>
+      <div className="reading-grid">{data.items.map(a => <Link key={a.id} className={`reading-card card${a.coverMediaId ? ' has-image' : ''}`} to={`/readings/${a.id}?${url({ page })}`}>
         {a.coverMediaId && <div className="reading-cover"><LocalImage key={a.coverMediaId} id={a.coverMediaId} thumbnail alt="" /></div>}
         <div className="reading-card-body">{a.coverMediaId && a.coverAuthor && <p className="reading-cover-credit" title={`${a.coverAuthor} · ${a.coverLicense}`}>{a.coverAuthor} · {a.coverLicense}</p>}<span className={`reading-source-label source-${a.source}`}>{a.sourceName}</span>
           <h3 lang="ja">{a.title}</h3><p className="reading-card-author">{a.author}</p><p className="reading-card-summary" lang="ja">{a.summary}</p>

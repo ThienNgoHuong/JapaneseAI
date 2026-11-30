@@ -1,0 +1,1 @@
+Fonts: Manrope (including Vietnamese) and DM Mono from Google Fonts, self-hosted WOFF2. Original SIL Open Font License notices are included. CSS sourced from https://fonts.googleapis.com/css2?family=Manrope:wght@400..700&family=DM+Mono:wght@400&display=swap

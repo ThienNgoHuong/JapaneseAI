@@ -92,7 +92,7 @@ export default function ScriptsPage() {
   }, [script, key])
   if (!tabs.includes(script)) return <Navigate to="/scripts/hiragana" replace />
   const loading = result.key !== key
-  return <main id="main-content" className="container scripts-page" tabIndex={-1}>
+  return <main id="main-content" className={`container scripts-page scripts-page--${script}`} tabIndex={-1}>
     <header className="scripts-intro"><span>JAPANESE SCRIPTS</span><h1>{label(script)}</h1><p>{script === 'kanji' ? 'Khám phá chữ Hán trong tiếng Nhật.' : 'Chạm vào một chữ để nghe, quan sát và ghi nhớ cách đọc.'}</p></header>
     <nav className="scripts-tabs" aria-label="Hệ chữ">{tabs.map(tab => <Link key={tab} to={`/scripts/${tab}`} aria-current={script === tab ? 'page' : undefined}>{label(tab)}</Link>)}</nav>
     {script === 'kanji' ? <KanjiStudy /> : <>
