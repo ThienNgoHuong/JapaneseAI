@@ -565,3 +565,18 @@ japaneseai-web/dist/
 # Legacy synthetic report is required by human-review integration checks.
 /JapaneseAI.TranslationWorker/Reports/*
 !/JapaneseAI.TranslationWorker/Reports/kanji-batch-review.json
+
+# Reading: downloaded images, thumbnails and source snapshots stay local
+/data/reading-media/
+/data/reading-sources/
+/data/readings/
+
+# Japanese Scripts: local original recordings, MP3 and audio source cache
+/data/script-audio/
+
+# Pinned factual Hanabira JLPT list is a build input
+!/JapaneseAI.BLL/Data/
+!/JapaneseAI.BLL/Data/hanabira-kanji.json
+
+!/JapaneseAI.DAL/Data/
+!/JapaneseAI.DAL/Data/kanji-vocabulary-priority.json

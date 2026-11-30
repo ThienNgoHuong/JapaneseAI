@@ -1,9 +1,11 @@
+import LoadingSpinner from '../components/LoadingSpinner'
 
 import { useEffect, useState } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import { getKanjiByLiteral, type Kanji } from '../api/kanjiApi'
 import KanjiStrokeOrder from '../components/KanjiStrokeOrder'
 import ExampleSentences from '../components/ExampleSentences'
+import KanjiVocabulary from '../components/KanjiVocabulary'
 import RelatedKanji from '../components/RelatedKanji'
 import RelatedSearchCard from '../components/RelatedSearchCard'
 
@@ -62,9 +64,7 @@ export default function KanjiDetailPage() {
             <div className="kanji-page-layout">
                 <div className="kanji-page-main" aria-busy={pending}>
                     {pending && (
-                        <div className={`kanji-info-card kanji-detail-loading${kanji ? ' is-overlay' : ''}`} role="status">
-                            Đang tải Kanji...
-                        </div>
+                        <div className={`kanji-info-card kanji-detail-loading${kanji ? ' is-overlay' : ''}`}><LoadingSpinner label="Đang tải Kanji..." /></div>
                     )}
                     {error && <p className="error" role="alert">{error}</p>}
                     {kanji && !error && (
@@ -170,6 +170,9 @@ export default function KanjiDetailPage() {
                                 </p>
                             </div>
 
+                        </section>
+                        <KanjiVocabulary literal={kanji.literal} />
+                        <section className="kanji-info-card kanji-meaning-card">
                             <ExampleSentences keyword={kanji.literal} limit={5} />
                         </section>
                     </div>

@@ -1,3 +1,4 @@
+import LoadingSpinner from '../components/LoadingSpinner'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { grammarDetail, grammarLevels, searchGrammars, type GrammarDetail, type GrammarLevel, type GrammarPage } from '../api/grammarApi'
@@ -54,7 +55,7 @@ export function GrammarListPage() {
       </Link>)}
     </nav>
     <SearchForm key={`${query}:${page}:${level}`} query={query} onSubmit={q => setParams(url(level, 1, q))} />
-    {loading && <div className="grammar-loading"><p role="status">Đang tải ngữ pháp…</p><div className="grammar-grid" aria-hidden="true">{[1, 2, 3, 4].map(i => <div key={i} className="grammar-skeleton" />)}</div></div>}
+    {loading && <LoadingSpinner className="grammar-loading-indicator" label="Đang tải ngữ pháp…" />}
     {!loading && result.error && <div className="grammar-feedback" role="alert"><p>{result.error}</p><button onClick={() => setRetry(r => r + 1)}>Thử lại</button></div>}
     {data && <>
       <div className="grammar-results-heading"><h2>Ngữ pháp JLPT N{level}</h2><span>{data.totalCount} kết quả</span></div>
@@ -93,7 +94,7 @@ export function GrammarDetailPage() {
   const back = `/grammars${location.search || `?level=${data?.jlptLevel ?? 5}`}`
   return <main id="main-content" className="container grammar-page grammar-detail" tabIndex={-1}>
     <Link className="grammar-back" to={back}>← Danh sách ngữ pháp</Link>
-    {loading && <p role="status">Đang tải bài ngữ pháp…</p>}
+    {loading && <LoadingSpinner className="grammar-loading-indicator" label="Đang tải bài ngữ pháp…" />}
     {!loading && result.error && <div className="grammar-feedback" role="alert"><p>{result.error}</p><button onClick={() => setRetry(r => r + 1)}>Thử lại</button></div>}
     {data && <article className="grammar-article">
       <header className="grammar-article-heading"><span className="grammar-level-badge">JLPT N{data.jlptLevel}</span>

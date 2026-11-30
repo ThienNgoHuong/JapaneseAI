@@ -1,3 +1,4 @@
+import LoadingSpinner from '../components/LoadingSpinner'
 import { useEffect, useState, type FormEvent } from 'react'
 import './KanjiReviewAdminPage.css'
 
@@ -151,7 +152,7 @@ export default function KanjiReviewAdminPage() {
         <p>Đối chiếu nghĩa tiếng Anh, bản dịch tiếng Việt và nhận xét AI trước khi quyết định.</p>
       </header>
       {access === 404 && <p>Trang thử nghiệm chỉ có khi chạy API ở chế độ Development trên máy local.</p>}
-      {!access && !notice && <p>Đang tải hàng chờ…</p>}
+      {!access && !notice && <p><LoadingSpinner label="Đang tải hàng chờ…" /></p>}
       {access !== 404 && <div className="review-admin-grid">
         <section className="review-admin-card review-admin-queue" aria-labelledby="review-queue-title">
           <h2 id="review-queue-title">Hàng chờ duyệt</h2>
@@ -227,7 +228,7 @@ export default function KanjiReviewAdminPage() {
             </button>
           </form>}
         </section> : <section className="review-admin-card review-admin-placeholder">
-          <p>{selected && !notice ? 'Đang tải hồ sơ…' : 'Chọn một Kanji trong hàng chờ để xem bản dịch.'}</p>
+          <p>{selected && !notice ? <LoadingSpinner label="Đang tải hồ sơ…" /> : 'Chọn một Kanji trong hàng chờ để xem bản dịch.'}</p>
           {notice && <p className="review-admin-notice" role="status">{notice}</p>}
         </section>}
       </div>}

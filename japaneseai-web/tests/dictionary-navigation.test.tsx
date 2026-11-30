@@ -45,7 +45,7 @@ function mount(url = '/dictionary/1?q=漢字', strict = false) {
     return router
 }
 
-function input() { return screen.getByRole('combobox') as HTMLInputElement }
+function input() { return screen.getByRole('combobox', { name: 'Nhập từ cần tra cứu' }) as HTMLInputElement }
 function edit(value: string) { fireEvent.input(input(), { target: { value } }) }
 function switchTab(mode: 'kanji' | 'vocabulary') {
     fireEvent.click(screen.getByRole('link', { name: mode === 'kanji' ? /漢 Kanji/ : /あ Từ vựng/ }))

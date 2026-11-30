@@ -1,3 +1,4 @@
+import LoadingSpinner from '../components/LoadingSpinner'
 import { useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import {
@@ -64,7 +65,7 @@ export default function VocabularyDetailPage() {
     return (
         <main id="main-content" className="container" tabIndex={-1}>
 
-            {loading && <p>Đang tải chi tiết từ vựng...</p>}
+            {loading && <p><LoadingSpinner label="Đang tải chi tiết từ vựng..." /></p>}
 
             {error && <p className="error">{error}</p>}
 

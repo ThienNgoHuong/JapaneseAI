@@ -1,3 +1,4 @@
+import LoadingSpinner from './LoadingSpinner'
 
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
@@ -217,9 +218,7 @@ export default function DictionarySearch({
                             aria-label="Gợi ý tìm kiếm"
                         >
                             {loading && (
-                                <div className="search-suggestion-status">
-                                    Đang tìm gợi ý...
-                                </div>
+                                <div className="search-suggestion-status"><LoadingSpinner label="Đang tìm gợi ý..." /></div>
                             )}
 
                             {!loading && suggestions.length === 0 && (

@@ -1,3 +1,4 @@
+import LoadingSpinner from './LoadingSpinner'
 import KanjiStrokeOrder from './KanjiStrokeOrder'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
@@ -104,9 +105,7 @@ export default function RelatedKanji({
             <h2>{title}</h2>
 
             {loading && (
-                <p className="related-kanji-status">
-                    Đang tải Kanji...
-                </p>
+                <p className="related-kanji-status"><LoadingSpinner label="Đang tải Kanji..." /></p>
             )}
 
             {error && (

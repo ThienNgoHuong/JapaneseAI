@@ -35,6 +35,7 @@ beforeEach(() => {
         else if (path === '/api/vocabularies/43414') data = vocabulary
         else if (path === '/api/kanji/search') data = Array.from(url.searchParams.get('q')!).map(kanji)
         else if (path.startsWith('/api/kanji/')) data = kanji(path.split('/').at(-1)!)
+        else if (path.startsWith('/api/kanji-study/') && path.endsWith('/vocabulary')) data = { items: [], hasMore: false, offset: 0 }
         else if (path === '/api/example-sentences/search') data = []
         else throw new Error(`Unexpected GET: ${url}`)
         return new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json' } })
@@ -101,7 +102,7 @@ describe('Actual GET counts under StrictMode (only fetch is mocked)', () => {
         expect(requestCount('/api/kanji/学')).toBe(1)
 
         // Let any deferred cleanup/aborts run before asserting the complete list.
-        await waitFor(() => expect(fetchMock.mock.calls.length).toBe(7))
+        await waitFor(() => expect(fetchMock.mock.calls.length).toBe(9))
         const counts = new Map<string, number>()
         for (const [url] of fetchMock.mock.calls) counts.set(String(url), (counts.get(String(url)) ?? 0) + 1)
         expect([...counts.values()].every(count => count === 1)).toBe(true)

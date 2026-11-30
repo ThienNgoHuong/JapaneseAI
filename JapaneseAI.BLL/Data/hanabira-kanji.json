@@ -1,0 +1,11063 @@
+{
+  "sourceUrl": "https://hanabira.org/kanji",
+  "upstreamBasisUrl": "https://www.tanos.co.uk/jlpt/kanji/",
+  "retrievedAt": "2026-11-30T18:33:11.064593+00:00",
+  "sourceSha256": "6060ad2e4b612aa315b9e937ce8b5ef368dbd5cb814905e9e2a9468001e5096c",
+  "items": [
+    {
+      "literal": "日",
+      "level": 5,
+      "order": 1
+    },
+    {
+      "literal": "一",
+      "level": 5,
+      "order": 2
+    },
+    {
+      "literal": "国",
+      "level": 5,
+      "order": 3
+    },
+    {
+      "literal": "人",
+      "level": 5,
+      "order": 4
+    },
+    {
+      "literal": "年",
+      "level": 5,
+      "order": 5
+    },
+    {
+      "literal": "大",
+      "level": 5,
+      "order": 6
+    },
+    {
+      "literal": "十",
+      "level": 5,
+      "order": 7
+    },
+    {
+      "literal": "二",
+      "level": 5,
+      "order": 8
+    },
+    {
+      "literal": "本",
+      "level": 5,
+      "order": 9
+    },
+    {
+      "literal": "中",
+      "level": 5,
+      "order": 10
+    },
+    {
+      "literal": "長",
+      "level": 5,
+      "order": 11
+    },
+    {
+      "literal": "出",
+      "level": 5,
+      "order": 12
+    },
+    {
+      "literal": "三",
+      "level": 5,
+      "order": 13
+    },
+    {
+      "literal": "時",
+      "level": 5,
+      "order": 14
+    },
+    {
+      "literal": "行",
+      "level": 5,
+      "order": 15
+    },
+    {
+      "literal": "見",
+      "level": 5,
+      "order": 16
+    },
+    {
+      "literal": "月",
+      "level": 5,
+      "order": 17
+    },
+    {
+      "literal": "後",
+      "level": 5,
+      "order": 18
+    },
+    {
+      "literal": "前",
+      "level": 5,
+      "order": 19
+    },
+    {
+      "literal": "生",
+      "level": 5,
+      "order": 20
+    },
+    {
+      "literal": "五",
+      "level": 5,
+      "order": 21
+    },
+    {
+      "literal": "間",
+      "level": 5,
+      "order": 22
+    },
+    {
+      "literal": "上",
+      "level": 5,
+      "order": 23
+    },
+    {
+      "literal": "東",
+      "level": 5,
+      "order": 24
+    },
+    {
+      "literal": "四",
+      "level": 5,
+      "order": 25
+    },
+    {
+      "literal": "今",
+      "level": 5,
+      "order": 26
+    },
+    {
+      "literal": "金",
+      "level": 5,
+      "order": 27
+    },
+    {
+      "literal": "九",
+      "level": 5,
+      "order": 28
+    },
+    {
+      "literal": "入",
+      "level": 5,
+      "order": 29
+    },
+    {
+      "literal": "学",
+      "level": 5,
+      "order": 30
+    },
+    {
+      "literal": "高",
+      "level": 5,
+      "order": 31
+    },
+    {
+      "literal": "円",
+      "level": 5,
+      "order": 32
+    },
+    {
+      "literal": "子",
+      "level": 5,
+      "order": 33
+    },
+    {
+      "literal": "外",
+      "level": 5,
+      "order": 34
+    },
+    {
+      "literal": "八",
+      "level": 5,
+      "order": 35
+    },
+    {
+      "literal": "六",
+      "level": 5,
+      "order": 36
+    },
+    {
+      "literal": "下",
+      "level": 5,
+      "order": 37
+    },
+    {
+      "literal": "来",
+      "level": 5,
+      "order": 38
+    },
+    {
+      "literal": "気",
+      "level": 5,
+      "order": 39
+    },
+    {
+      "literal": "小",
+      "level": 5,
+      "order": 40
+    },
+    {
+      "literal": "七",
+      "level": 5,
+      "order": 41
+    },
+    {
+      "literal": "山",
+      "level": 5,
+      "order": 42
+    },
+    {
+      "literal": "話",
+      "level": 5,
+      "order": 43
+    },
+    {
+      "literal": "女",
+      "level": 5,
+      "order": 44
+    },
+    {
+      "literal": "北",
+      "level": 5,
+      "order": 45
+    },
+    {
+      "literal": "午",
+      "level": 5,
+      "order": 46
+    },
+    {
+      "literal": "百",
+      "level": 5,
+      "order": 47
+    },
+    {
+      "literal": "書",
+      "level": 5,
+      "order": 48
+    },
+    {
+      "literal": "先",
+      "level": 5,
+      "order": 49
+    },
+    {
+      "literal": "名",
+      "level": 5,
+      "order": 50
+    },
+    {
+      "literal": "川",
+      "level": 5,
+      "order": 51
+    },
+    {
+      "literal": "千",
+      "level": 5,
+      "order": 52
+    },
+    {
+      "literal": "水",
+      "level": 5,
+      "order": 53
+    },
+    {
+      "literal": "半",
+      "level": 5,
+      "order": 54
+    },
+    {
+      "literal": "男",
+      "level": 5,
+      "order": 55
+    },
+    {
+      "literal": "西",
+      "level": 5,
+      "order": 56
+    },
+    {
+      "literal": "電",
+      "level": 5,
+      "order": 57
+    },
+    {
+      "literal": "校",
+      "level": 5,
+      "order": 58
+    },
+    {
+      "literal": "語",
+      "level": 5,
+      "order": 59
+    },
+    {
+      "literal": "土",
+      "level": 5,
+      "order": 60
+    },
+    {
+      "literal": "木",
+      "level": 5,
+      "order": 61
+    },
+    {
+      "literal": "聞",
+      "level": 5,
+      "order": 62
+    },
+    {
+      "literal": "食",
+      "level": 5,
+      "order": 63
+    },
+    {
+      "literal": "車",
+      "level": 5,
+      "order": 64
+    },
+    {
+      "literal": "何",
+      "level": 5,
+      "order": 65
+    },
+    {
+      "literal": "南",
+      "level": 5,
+      "order": 66
+    },
+    {
+      "literal": "万",
+      "level": 5,
+      "order": 67
+    },
+    {
+      "literal": "毎",
+      "level": 5,
+      "order": 68
+    },
+    {
+      "literal": "白",
+      "level": 5,
+      "order": 69
+    },
+    {
+      "literal": "天",
+      "level": 5,
+      "order": 70
+    },
+    {
+      "literal": "母",
+      "level": 5,
+      "order": 71
+    },
+    {
+      "literal": "火",
+      "level": 5,
+      "order": 72
+    },
+    {
+      "literal": "右",
+      "level": 5,
+      "order": 73
+    },
+    {
+      "literal": "読",
+      "level": 5,
+      "order": 74
+    },
+    {
+      "literal": "友",
+      "level": 5,
+      "order": 75
+    },
+    {
+      "literal": "左",
+      "level": 5,
+      "order": 76
+    },
+    {
+      "literal": "休",
+      "level": 5,
+      "order": 77
+    },
+    {
+      "literal": "父",
+      "level": 5,
+      "order": 78
+    },
+    {
+      "literal": "雨",
+      "level": 5,
+      "order": 79
+    },
+    {
+      "literal": "会",
+      "level": 4,
+      "order": 1
+    },
+    {
+      "literal": "同",
+      "level": 4,
+      "order": 2
+    },
+    {
+      "literal": "事",
+      "level": 4,
+      "order": 3
+    },
+    {
+      "literal": "自",
+      "level": 4,
+      "order": 4
+    },
+    {
+      "literal": "社",
+      "level": 4,
+      "order": 5
+    },
+    {
+      "literal": "発",
+      "level": 4,
+      "order": 6
+    },
+    {
+      "literal": "者",
+      "level": 4,
+      "order": 7
+    },
+    {
+      "literal": "地",
+      "level": 4,
+      "order": 8
+    },
+    {
+      "literal": "業",
+      "level": 4,
+      "order": 9
+    },
+    {
+      "literal": "方",
+      "level": 4,
+      "order": 10
+    },
+    {
+      "literal": "新",
+      "level": 4,
+      "order": 11
+    },
+    {
+      "literal": "場",
+      "level": 4,
+      "order": 12
+    },
+    {
+      "literal": "員",
+      "level": 4,
+      "order": 13
+    },
+    {
+      "literal": "立",
+      "level": 4,
+      "order": 14
+    },
+    {
+      "literal": "開",
+      "level": 4,
+      "order": 15
+    },
+    {
+      "literal": "手",
+      "level": 4,
+      "order": 16
+    },
+    {
+      "literal": "力",
+      "level": 4,
+      "order": 17
+    },
+    {
+      "literal": "問",
+      "level": 4,
+      "order": 18
+    },
+    {
+      "literal": "代",
+      "level": 4,
+      "order": 19
+    },
+    {
+      "literal": "明",
+      "level": 4,
+      "order": 20
+    },
+    {
+      "literal": "動",
+      "level": 4,
+      "order": 21
+    },
+    {
+      "literal": "京",
+      "level": 4,
+      "order": 22
+    },
+    {
+      "literal": "目",
+      "level": 4,
+      "order": 23
+    },
+    {
+      "literal": "通",
+      "level": 4,
+      "order": 24
+    },
+    {
+      "literal": "言",
+      "level": 4,
+      "order": 25
+    },
+    {
+      "literal": "理",
+      "level": 4,
+      "order": 26
+    },
+    {
+      "literal": "体",
+      "level": 4,
+      "order": 27
+    },
+    {
+      "literal": "田",
+      "level": 4,
+      "order": 28
+    },
+    {
+      "literal": "主",
+      "level": 4,
+      "order": 29
+    },
+    {
+      "literal": "題",
+      "level": 4,
+      "order": 30
+    },
+    {
+      "literal": "意",
+      "level": 4,
+      "order": 31
+    },
+    {
+      "literal": "不",
+      "level": 4,
+      "order": 32
+    },
+    {
+      "literal": "作",
+      "level": 4,
+      "order": 33
+    },
+    {
+      "literal": "用",
+      "level": 4,
+      "order": 34
+    },
+    {
+      "literal": "度",
+      "level": 4,
+      "order": 35
+    },
+    {
+      "literal": "強",
+      "level": 4,
+      "order": 36
+    },
+    {
+      "literal": "公",
+      "level": 4,
+      "order": 37
+    },
+    {
+      "literal": "持",
+      "level": 4,
+      "order": 38
+    },
+    {
+      "literal": "野",
+      "level": 4,
+      "order": 39
+    },
+    {
+      "literal": "以",
+      "level": 4,
+      "order": 40
+    },
+    {
+      "literal": "思",
+      "level": 4,
+      "order": 41
+    },
+    {
+      "literal": "家",
+      "level": 4,
+      "order": 42
+    },
+    {
+      "literal": "世",
+      "level": 4,
+      "order": 43
+    },
+    {
+      "literal": "多",
+      "level": 4,
+      "order": 44
+    },
+    {
+      "literal": "正",
+      "level": 4,
+      "order": 45
+    },
+    {
+      "literal": "安",
+      "level": 4,
+      "order": 46
+    },
+    {
+      "literal": "院",
+      "level": 4,
+      "order": 47
+    },
+    {
+      "literal": "心",
+      "level": 4,
+      "order": 48
+    },
+    {
+      "literal": "界",
+      "level": 4,
+      "order": 49
+    },
+    {
+      "literal": "教",
+      "level": 4,
+      "order": 50
+    },
+    {
+      "literal": "文",
+      "level": 4,
+      "order": 51
+    },
+    {
+      "literal": "元",
+      "level": 4,
+      "order": 52
+    },
+    {
+      "literal": "重",
+      "level": 4,
+      "order": 53
+    },
+    {
+      "literal": "近",
+      "level": 4,
+      "order": 54
+    },
+    {
+      "literal": "考",
+      "level": 4,
+      "order": 55
+    },
+    {
+      "literal": "画",
+      "level": 4,
+      "order": 56
+    },
+    {
+      "literal": "海",
+      "level": 4,
+      "order": 57
+    },
+    {
+      "literal": "売",
+      "level": 4,
+      "order": 58
+    },
+    {
+      "literal": "知",
+      "level": 4,
+      "order": 59
+    },
+    {
+      "literal": "道",
+      "level": 4,
+      "order": 60
+    },
+    {
+      "literal": "集",
+      "level": 4,
+      "order": 61
+    },
+    {
+      "literal": "別",
+      "level": 4,
+      "order": 62
+    },
+    {
+      "literal": "物",
+      "level": 4,
+      "order": 63
+    },
+    {
+      "literal": "使",
+      "level": 4,
+      "order": 64
+    },
+    {
+      "literal": "品",
+      "level": 4,
+      "order": 65
+    },
+    {
+      "literal": "計",
+      "level": 4,
+      "order": 66
+    },
+    {
+      "literal": "死",
+      "level": 4,
+      "order": 67
+    },
+    {
+      "literal": "特",
+      "level": 4,
+      "order": 68
+    },
+    {
+      "literal": "私",
+      "level": 4,
+      "order": 69
+    },
+    {
+      "literal": "始",
+      "level": 4,
+      "order": 70
+    },
+    {
+      "literal": "朝",
+      "level": 4,
+      "order": 71
+    },
+    {
+      "literal": "運",
+      "level": 4,
+      "order": 72
+    },
+    {
+      "literal": "終",
+      "level": 4,
+      "order": 73
+    },
+    {
+      "literal": "台",
+      "level": 4,
+      "order": 74
+    },
+    {
+      "literal": "広",
+      "level": 4,
+      "order": 75
+    },
+    {
+      "literal": "住",
+      "level": 4,
+      "order": 76
+    },
+    {
+      "literal": "真",
+      "level": 4,
+      "order": 77
+    },
+    {
+      "literal": "有",
+      "level": 4,
+      "order": 78
+    },
+    {
+      "literal": "口",
+      "level": 4,
+      "order": 79
+    },
+    {
+      "literal": "少",
+      "level": 4,
+      "order": 80
+    },
+    {
+      "literal": "町",
+      "level": 4,
+      "order": 81
+    },
+    {
+      "literal": "料",
+      "level": 4,
+      "order": 82
+    },
+    {
+      "literal": "工",
+      "level": 4,
+      "order": 83
+    },
+    {
+      "literal": "建",
+      "level": 4,
+      "order": 84
+    },
+    {
+      "literal": "空",
+      "level": 4,
+      "order": 85
+    },
+    {
+      "literal": "急",
+      "level": 4,
+      "order": 86
+    },
+    {
+      "literal": "止",
+      "level": 4,
+      "order": 87
+    },
+    {
+      "literal": "送",
+      "level": 4,
+      "order": 88
+    },
+    {
+      "literal": "切",
+      "level": 4,
+      "order": 89
+    },
+    {
+      "literal": "転",
+      "level": 4,
+      "order": 90
+    },
+    {
+      "literal": "研",
+      "level": 4,
+      "order": 91
+    },
+    {
+      "literal": "足",
+      "level": 4,
+      "order": 92
+    },
+    {
+      "literal": "究",
+      "level": 4,
+      "order": 93
+    },
+    {
+      "literal": "楽",
+      "level": 4,
+      "order": 94
+    },
+    {
+      "literal": "起",
+      "level": 4,
+      "order": 95
+    },
+    {
+      "literal": "着",
+      "level": 4,
+      "order": 96
+    },
+    {
+      "literal": "店",
+      "level": 4,
+      "order": 97
+    },
+    {
+      "literal": "病",
+      "level": 4,
+      "order": 98
+    },
+    {
+      "literal": "質",
+      "level": 4,
+      "order": 99
+    },
+    {
+      "literal": "待",
+      "level": 4,
+      "order": 100
+    },
+    {
+      "literal": "試",
+      "level": 4,
+      "order": 101
+    },
+    {
+      "literal": "族",
+      "level": 4,
+      "order": 102
+    },
+    {
+      "literal": "銀",
+      "level": 4,
+      "order": 103
+    },
+    {
+      "literal": "早",
+      "level": 4,
+      "order": 104
+    },
+    {
+      "literal": "映",
+      "level": 4,
+      "order": 105
+    },
+    {
+      "literal": "親",
+      "level": 4,
+      "order": 106
+    },
+    {
+      "literal": "験",
+      "level": 4,
+      "order": 107
+    },
+    {
+      "literal": "英",
+      "level": 4,
+      "order": 108
+    },
+    {
+      "literal": "医",
+      "level": 4,
+      "order": 109
+    },
+    {
+      "literal": "仕",
+      "level": 4,
+      "order": 110
+    },
+    {
+      "literal": "去",
+      "level": 4,
+      "order": 111
+    },
+    {
+      "literal": "味",
+      "level": 4,
+      "order": 112
+    },
+    {
+      "literal": "写",
+      "level": 4,
+      "order": 113
+    },
+    {
+      "literal": "字",
+      "level": 4,
+      "order": 114
+    },
+    {
+      "literal": "答",
+      "level": 4,
+      "order": 115
+    },
+    {
+      "literal": "夜",
+      "level": 4,
+      "order": 116
+    },
+    {
+      "literal": "音",
+      "level": 4,
+      "order": 117
+    },
+    {
+      "literal": "注",
+      "level": 4,
+      "order": 118
+    },
+    {
+      "literal": "帰",
+      "level": 4,
+      "order": 119
+    },
+    {
+      "literal": "古",
+      "level": 4,
+      "order": 120
+    },
+    {
+      "literal": "歌",
+      "level": 4,
+      "order": 121
+    },
+    {
+      "literal": "買",
+      "level": 4,
+      "order": 122
+    },
+    {
+      "literal": "悪",
+      "level": 4,
+      "order": 123
+    },
+    {
+      "literal": "図",
+      "level": 4,
+      "order": 124
+    },
+    {
+      "literal": "週",
+      "level": 4,
+      "order": 125
+    },
+    {
+      "literal": "室",
+      "level": 4,
+      "order": 126
+    },
+    {
+      "literal": "歩",
+      "level": 4,
+      "order": 127
+    },
+    {
+      "literal": "風",
+      "level": 4,
+      "order": 128
+    },
+    {
+      "literal": "紙",
+      "level": 4,
+      "order": 129
+    },
+    {
+      "literal": "黒",
+      "level": 4,
+      "order": 130
+    },
+    {
+      "literal": "花",
+      "level": 4,
+      "order": 131
+    },
+    {
+      "literal": "春",
+      "level": 4,
+      "order": 132
+    },
+    {
+      "literal": "赤",
+      "level": 4,
+      "order": 133
+    },
+    {
+      "literal": "青",
+      "level": 4,
+      "order": 134
+    },
+    {
+      "literal": "館",
+      "level": 4,
+      "order": 135
+    },
+    {
+      "literal": "屋",
+      "level": 4,
+      "order": 136
+    },
+    {
+      "literal": "色",
+      "level": 4,
+      "order": 137
+    },
+    {
+      "literal": "走",
+      "level": 4,
+      "order": 138
+    },
+    {
+      "literal": "秋",
+      "level": 4,
+      "order": 139
+    },
+    {
+      "literal": "夏",
+      "level": 4,
+      "order": 140
+    },
+    {
+      "literal": "習",
+      "level": 4,
+      "order": 141
+    },
+    {
+      "literal": "駅",
+      "level": 4,
+      "order": 142
+    },
+    {
+      "literal": "洋",
+      "level": 4,
+      "order": 143
+    },
+    {
+      "literal": "旅",
+      "level": 4,
+      "order": 144
+    },
+    {
+      "literal": "服",
+      "level": 4,
+      "order": 145
+    },
+    {
+      "literal": "夕",
+      "level": 4,
+      "order": 146
+    },
+    {
+      "literal": "借",
+      "level": 4,
+      "order": 147
+    },
+    {
+      "literal": "曜",
+      "level": 4,
+      "order": 148
+    },
+    {
+      "literal": "飲",
+      "level": 4,
+      "order": 149
+    },
+    {
+      "literal": "肉",
+      "level": 4,
+      "order": 150
+    },
+    {
+      "literal": "貸",
+      "level": 4,
+      "order": 151
+    },
+    {
+      "literal": "堂",
+      "level": 4,
+      "order": 152
+    },
+    {
+      "literal": "鳥",
+      "level": 4,
+      "order": 153
+    },
+    {
+      "literal": "飯",
+      "level": 4,
+      "order": 154
+    },
+    {
+      "literal": "勉",
+      "level": 4,
+      "order": 155
+    },
+    {
+      "literal": "冬",
+      "level": 4,
+      "order": 156
+    },
+    {
+      "literal": "昼",
+      "level": 4,
+      "order": 157
+    },
+    {
+      "literal": "茶",
+      "level": 4,
+      "order": 158
+    },
+    {
+      "literal": "弟",
+      "level": 4,
+      "order": 159
+    },
+    {
+      "literal": "牛",
+      "level": 4,
+      "order": 160
+    },
+    {
+      "literal": "魚",
+      "level": 4,
+      "order": 161
+    },
+    {
+      "literal": "兄",
+      "level": 4,
+      "order": 162
+    },
+    {
+      "literal": "犬",
+      "level": 4,
+      "order": 163
+    },
+    {
+      "literal": "妹",
+      "level": 4,
+      "order": 164
+    },
+    {
+      "literal": "姉",
+      "level": 4,
+      "order": 165
+    },
+    {
+      "literal": "漢",
+      "level": 4,
+      "order": 166
+    },
+    {
+      "literal": "政",
+      "level": 3,
+      "order": 1
+    },
+    {
+      "literal": "議",
+      "level": 3,
+      "order": 2
+    },
+    {
+      "literal": "民",
+      "level": 3,
+      "order": 3
+    },
+    {
+      "literal": "連",
+      "level": 3,
+      "order": 4
+    },
+    {
+      "literal": "対",
+      "level": 3,
+      "order": 5
+    },
+    {
+      "literal": "部",
+      "level": 3,
+      "order": 6
+    },
+    {
+      "literal": "合",
+      "level": 3,
+      "order": 7
+    },
+    {
+      "literal": "市",
+      "level": 3,
+      "order": 8
+    },
+    {
+      "literal": "内",
+      "level": 3,
+      "order": 9
+    },
+    {
+      "literal": "相",
+      "level": 3,
+      "order": 10
+    },
+    {
+      "literal": "定",
+      "level": 3,
+      "order": 11
+    },
+    {
+      "literal": "回",
+      "level": 3,
+      "order": 12
+    },
+    {
+      "literal": "選",
+      "level": 3,
+      "order": 13
+    },
+    {
+      "literal": "米",
+      "level": 3,
+      "order": 14
+    },
+    {
+      "literal": "実",
+      "level": 3,
+      "order": 15
+    },
+    {
+      "literal": "関",
+      "level": 3,
+      "order": 16
+    },
+    {
+      "literal": "決",
+      "level": 3,
+      "order": 17
+    },
+    {
+      "literal": "全",
+      "level": 3,
+      "order": 18
+    },
+    {
+      "literal": "表",
+      "level": 3,
+      "order": 19
+    },
+    {
+      "literal": "戦",
+      "level": 3,
+      "order": 20
+    },
+    {
+      "literal": "経",
+      "level": 3,
+      "order": 21
+    },
+    {
+      "literal": "最",
+      "level": 3,
+      "order": 22
+    },
+    {
+      "literal": "現",
+      "level": 3,
+      "order": 23
+    },
+    {
+      "literal": "調",
+      "level": 3,
+      "order": 24
+    },
+    {
+      "literal": "化",
+      "level": 3,
+      "order": 25
+    },
+    {
+      "literal": "当",
+      "level": 3,
+      "order": 26
+    },
+    {
+      "literal": "約",
+      "level": 3,
+      "order": 27
+    },
+    {
+      "literal": "首",
+      "level": 3,
+      "order": 28
+    },
+    {
+      "literal": "法",
+      "level": 3,
+      "order": 29
+    },
+    {
+      "literal": "性",
+      "level": 3,
+      "order": 30
+    },
+    {
+      "literal": "要",
+      "level": 3,
+      "order": 31
+    },
+    {
+      "literal": "制",
+      "level": 3,
+      "order": 32
+    },
+    {
+      "literal": "治",
+      "level": 3,
+      "order": 33
+    },
+    {
+      "literal": "務",
+      "level": 3,
+      "order": 34
+    },
+    {
+      "literal": "成",
+      "level": 3,
+      "order": 35
+    },
+    {
+      "literal": "期",
+      "level": 3,
+      "order": 36
+    },
+    {
+      "literal": "取",
+      "level": 3,
+      "order": 37
+    },
+    {
+      "literal": "都",
+      "level": 3,
+      "order": 38
+    },
+    {
+      "literal": "和",
+      "level": 3,
+      "order": 39
+    },
+    {
+      "literal": "機",
+      "level": 3,
+      "order": 40
+    },
+    {
+      "literal": "平",
+      "level": 3,
+      "order": 41
+    },
+    {
+      "literal": "加",
+      "level": 3,
+      "order": 42
+    },
+    {
+      "literal": "受",
+      "level": 3,
+      "order": 43
+    },
+    {
+      "literal": "続",
+      "level": 3,
+      "order": 44
+    },
+    {
+      "literal": "進",
+      "level": 3,
+      "order": 45
+    },
+    {
+      "literal": "数",
+      "level": 3,
+      "order": 46
+    },
+    {
+      "literal": "記",
+      "level": 3,
+      "order": 47
+    },
+    {
+      "literal": "初",
+      "level": 3,
+      "order": 48
+    },
+    {
+      "literal": "指",
+      "level": 3,
+      "order": 49
+    },
+    {
+      "literal": "権",
+      "level": 3,
+      "order": 50
+    },
+    {
+      "literal": "支",
+      "level": 3,
+      "order": 51
+    },
+    {
+      "literal": "産",
+      "level": 3,
+      "order": 52
+    },
+    {
+      "literal": "点",
+      "level": 3,
+      "order": 53
+    },
+    {
+      "literal": "報",
+      "level": 3,
+      "order": 54
+    },
+    {
+      "literal": "済",
+      "level": 3,
+      "order": 55
+    },
+    {
+      "literal": "活",
+      "level": 3,
+      "order": 56
+    },
+    {
+      "literal": "原",
+      "level": 3,
+      "order": 57
+    },
+    {
+      "literal": "共",
+      "level": 3,
+      "order": 58
+    },
+    {
+      "literal": "得",
+      "level": 3,
+      "order": 59
+    },
+    {
+      "literal": "解",
+      "level": 3,
+      "order": 60
+    },
+    {
+      "literal": "交",
+      "level": 3,
+      "order": 61
+    },
+    {
+      "literal": "資",
+      "level": 3,
+      "order": 62
+    },
+    {
+      "literal": "予",
+      "level": 3,
+      "order": 63
+    },
+    {
+      "literal": "向",
+      "level": 3,
+      "order": 64
+    },
+    {
+      "literal": "際",
+      "level": 3,
+      "order": 65
+    },
+    {
+      "literal": "勝",
+      "level": 3,
+      "order": 66
+    },
+    {
+      "literal": "面",
+      "level": 3,
+      "order": 67
+    },
+    {
+      "literal": "告",
+      "level": 3,
+      "order": 68
+    },
+    {
+      "literal": "反",
+      "level": 3,
+      "order": 69
+    },
+    {
+      "literal": "判",
+      "level": 3,
+      "order": 70
+    },
+    {
+      "literal": "認",
+      "level": 3,
+      "order": 71
+    },
+    {
+      "literal": "参",
+      "level": 3,
+      "order": 72
+    },
+    {
+      "literal": "利",
+      "level": 3,
+      "order": 73
+    },
+    {
+      "literal": "組",
+      "level": 3,
+      "order": 74
+    },
+    {
+      "literal": "信",
+      "level": 3,
+      "order": 75
+    },
+    {
+      "literal": "在",
+      "level": 3,
+      "order": 76
+    },
+    {
+      "literal": "件",
+      "level": 3,
+      "order": 77
+    },
+    {
+      "literal": "側",
+      "level": 3,
+      "order": 78
+    },
+    {
+      "literal": "任",
+      "level": 3,
+      "order": 79
+    },
+    {
+      "literal": "引",
+      "level": 3,
+      "order": 80
+    },
+    {
+      "literal": "求",
+      "level": 3,
+      "order": 81
+    },
+    {
+      "literal": "所",
+      "level": 3,
+      "order": 82
+    },
+    {
+      "literal": "次",
+      "level": 3,
+      "order": 83
+    },
+    {
+      "literal": "昨",
+      "level": 3,
+      "order": 84
+    },
+    {
+      "literal": "論",
+      "level": 3,
+      "order": 85
+    },
+    {
+      "literal": "官",
+      "level": 3,
+      "order": 86
+    },
+    {
+      "literal": "増",
+      "level": 3,
+      "order": 87
+    },
+    {
+      "literal": "係",
+      "level": 3,
+      "order": 88
+    },
+    {
+      "literal": "感",
+      "level": 3,
+      "order": 89
+    },
+    {
+      "literal": "情",
+      "level": 3,
+      "order": 90
+    },
+    {
+      "literal": "投",
+      "level": 3,
+      "order": 91
+    },
+    {
+      "literal": "示",
+      "level": 3,
+      "order": 92
+    },
+    {
+      "literal": "変",
+      "level": 3,
+      "order": 93
+    },
+    {
+      "literal": "打",
+      "level": 3,
+      "order": 94
+    },
+    {
+      "literal": "直",
+      "level": 3,
+      "order": 95
+    },
+    {
+      "literal": "両",
+      "level": 3,
+      "order": 96
+    },
+    {
+      "literal": "式",
+      "level": 3,
+      "order": 97
+    },
+    {
+      "literal": "確",
+      "level": 3,
+      "order": 98
+    },
+    {
+      "literal": "果",
+      "level": 3,
+      "order": 99
+    },
+    {
+      "literal": "容",
+      "level": 3,
+      "order": 100
+    },
+    {
+      "literal": "必",
+      "level": 3,
+      "order": 101
+    },
+    {
+      "literal": "演",
+      "level": 3,
+      "order": 102
+    },
+    {
+      "literal": "歳",
+      "level": 3,
+      "order": 103
+    },
+    {
+      "literal": "争",
+      "level": 3,
+      "order": 104
+    },
+    {
+      "literal": "談",
+      "level": 3,
+      "order": 105
+    },
+    {
+      "literal": "能",
+      "level": 3,
+      "order": 106
+    },
+    {
+      "literal": "位",
+      "level": 3,
+      "order": 107
+    },
+    {
+      "literal": "置",
+      "level": 3,
+      "order": 108
+    },
+    {
+      "literal": "流",
+      "level": 3,
+      "order": 109
+    },
+    {
+      "literal": "格",
+      "level": 3,
+      "order": 110
+    },
+    {
+      "literal": "疑",
+      "level": 3,
+      "order": 111
+    },
+    {
+      "literal": "過",
+      "level": 3,
+      "order": 112
+    },
+    {
+      "literal": "局",
+      "level": 3,
+      "order": 113
+    },
+    {
+      "literal": "放",
+      "level": 3,
+      "order": 114
+    },
+    {
+      "literal": "常",
+      "level": 3,
+      "order": 115
+    },
+    {
+      "literal": "状",
+      "level": 3,
+      "order": 116
+    },
+    {
+      "literal": "球",
+      "level": 3,
+      "order": 117
+    },
+    {
+      "literal": "職",
+      "level": 3,
+      "order": 118
+    },
+    {
+      "literal": "与",
+      "level": 3,
+      "order": 119
+    },
+    {
+      "literal": "供",
+      "level": 3,
+      "order": 120
+    },
+    {
+      "literal": "役",
+      "level": 3,
+      "order": 121
+    },
+    {
+      "literal": "構",
+      "level": 3,
+      "order": 122
+    },
+    {
+      "literal": "割",
+      "level": 3,
+      "order": 123
+    },
+    {
+      "literal": "費",
+      "level": 3,
+      "order": 124
+    },
+    {
+      "literal": "付",
+      "level": 3,
+      "order": 125
+    },
+    {
+      "literal": "由",
+      "level": 3,
+      "order": 126
+    },
+    {
+      "literal": "説",
+      "level": 3,
+      "order": 127
+    },
+    {
+      "literal": "難",
+      "level": 3,
+      "order": 128
+    },
+    {
+      "literal": "優",
+      "level": 3,
+      "order": 129
+    },
+    {
+      "literal": "夫",
+      "level": 3,
+      "order": 130
+    },
+    {
+      "literal": "収",
+      "level": 3,
+      "order": 131
+    },
+    {
+      "literal": "断",
+      "level": 3,
+      "order": 132
+    },
+    {
+      "literal": "石",
+      "level": 3,
+      "order": 133
+    },
+    {
+      "literal": "違",
+      "level": 3,
+      "order": 134
+    },
+    {
+      "literal": "消",
+      "level": 3,
+      "order": 135
+    },
+    {
+      "literal": "神",
+      "level": 3,
+      "order": 136
+    },
+    {
+      "literal": "番",
+      "level": 3,
+      "order": 137
+    },
+    {
+      "literal": "規",
+      "level": 3,
+      "order": 138
+    },
+    {
+      "literal": "術",
+      "level": 3,
+      "order": 139
+    },
+    {
+      "literal": "備",
+      "level": 3,
+      "order": 140
+    },
+    {
+      "literal": "宅",
+      "level": 3,
+      "order": 141
+    },
+    {
+      "literal": "害",
+      "level": 3,
+      "order": 142
+    },
+    {
+      "literal": "配",
+      "level": 3,
+      "order": 143
+    },
+    {
+      "literal": "警",
+      "level": 3,
+      "order": 144
+    },
+    {
+      "literal": "育",
+      "level": 3,
+      "order": 145
+    },
+    {
+      "literal": "席",
+      "level": 3,
+      "order": 146
+    },
+    {
+      "literal": "訪",
+      "level": 3,
+      "order": 147
+    },
+    {
+      "literal": "乗",
+      "level": 3,
+      "order": 148
+    },
+    {
+      "literal": "残",
+      "level": 3,
+      "order": 149
+    },
+    {
+      "literal": "想",
+      "level": 3,
+      "order": 150
+    },
+    {
+      "literal": "声",
+      "level": 3,
+      "order": 151
+    },
+    {
+      "literal": "念",
+      "level": 3,
+      "order": 152
+    },
+    {
+      "literal": "助",
+      "level": 3,
+      "order": 153
+    },
+    {
+      "literal": "労",
+      "level": 3,
+      "order": 154
+    },
+    {
+      "literal": "例",
+      "level": 3,
+      "order": 155
+    },
+    {
+      "literal": "然",
+      "level": 3,
+      "order": 156
+    },
+    {
+      "literal": "限",
+      "level": 3,
+      "order": 157
+    },
+    {
+      "literal": "追",
+      "level": 3,
+      "order": 158
+    },
+    {
+      "literal": "商",
+      "level": 3,
+      "order": 159
+    },
+    {
+      "literal": "葉",
+      "level": 3,
+      "order": 160
+    },
+    {
+      "literal": "伝",
+      "level": 3,
+      "order": 161
+    },
+    {
+      "literal": "働",
+      "level": 3,
+      "order": 162
+    },
+    {
+      "literal": "形",
+      "level": 3,
+      "order": 163
+    },
+    {
+      "literal": "景",
+      "level": 3,
+      "order": 164
+    },
+    {
+      "literal": "落",
+      "level": 3,
+      "order": 165
+    },
+    {
+      "literal": "好",
+      "level": 3,
+      "order": 166
+    },
+    {
+      "literal": "退",
+      "level": 3,
+      "order": 167
+    },
+    {
+      "literal": "頭",
+      "level": 3,
+      "order": 168
+    },
+    {
+      "literal": "負",
+      "level": 3,
+      "order": 169
+    },
+    {
+      "literal": "渡",
+      "level": 3,
+      "order": 170
+    },
+    {
+      "literal": "失",
+      "level": 3,
+      "order": 171
+    },
+    {
+      "literal": "差",
+      "level": 3,
+      "order": 172
+    },
+    {
+      "literal": "末",
+      "level": 3,
+      "order": 173
+    },
+    {
+      "literal": "守",
+      "level": 3,
+      "order": 174
+    },
+    {
+      "literal": "若",
+      "level": 3,
+      "order": 175
+    },
+    {
+      "literal": "種",
+      "level": 3,
+      "order": 176
+    },
+    {
+      "literal": "美",
+      "level": 3,
+      "order": 177
+    },
+    {
+      "literal": "命",
+      "level": 3,
+      "order": 178
+    },
+    {
+      "literal": "福",
+      "level": 3,
+      "order": 179
+    },
+    {
+      "literal": "望",
+      "level": 3,
+      "order": 180
+    },
+    {
+      "literal": "非",
+      "level": 3,
+      "order": 181
+    },
+    {
+      "literal": "観",
+      "level": 3,
+      "order": 182
+    },
+    {
+      "literal": "察",
+      "level": 3,
+      "order": 183
+    },
+    {
+      "literal": "段",
+      "level": 3,
+      "order": 184
+    },
+    {
+      "literal": "横",
+      "level": 3,
+      "order": 185
+    },
+    {
+      "literal": "深",
+      "level": 3,
+      "order": 186
+    },
+    {
+      "literal": "申",
+      "level": 3,
+      "order": 187
+    },
+    {
+      "literal": "様",
+      "level": 3,
+      "order": 188
+    },
+    {
+      "literal": "財",
+      "level": 3,
+      "order": 189
+    },
+    {
+      "literal": "港",
+      "level": 3,
+      "order": 190
+    },
+    {
+      "literal": "識",
+      "level": 3,
+      "order": 191
+    },
+    {
+      "literal": "呼",
+      "level": 3,
+      "order": 192
+    },
+    {
+      "literal": "達",
+      "level": 3,
+      "order": 193
+    },
+    {
+      "literal": "良",
+      "level": 3,
+      "order": 194
+    },
+    {
+      "literal": "候",
+      "level": 3,
+      "order": 195
+    },
+    {
+      "literal": "程",
+      "level": 3,
+      "order": 196
+    },
+    {
+      "literal": "満",
+      "level": 3,
+      "order": 197
+    },
+    {
+      "literal": "敗",
+      "level": 3,
+      "order": 198
+    },
+    {
+      "literal": "値",
+      "level": 3,
+      "order": 199
+    },
+    {
+      "literal": "突",
+      "level": 3,
+      "order": 200
+    },
+    {
+      "literal": "光",
+      "level": 3,
+      "order": 201
+    },
+    {
+      "literal": "路",
+      "level": 3,
+      "order": 202
+    },
+    {
+      "literal": "科",
+      "level": 3,
+      "order": 203
+    },
+    {
+      "literal": "積",
+      "level": 3,
+      "order": 204
+    },
+    {
+      "literal": "他",
+      "level": 3,
+      "order": 205
+    },
+    {
+      "literal": "処",
+      "level": 3,
+      "order": 206
+    },
+    {
+      "literal": "太",
+      "level": 3,
+      "order": 207
+    },
+    {
+      "literal": "客",
+      "level": 3,
+      "order": 208
+    },
+    {
+      "literal": "否",
+      "level": 3,
+      "order": 209
+    },
+    {
+      "literal": "師",
+      "level": 3,
+      "order": 210
+    },
+    {
+      "literal": "登",
+      "level": 3,
+      "order": 211
+    },
+    {
+      "literal": "易",
+      "level": 3,
+      "order": 212
+    },
+    {
+      "literal": "速",
+      "level": 3,
+      "order": 213
+    },
+    {
+      "literal": "存",
+      "level": 3,
+      "order": 214
+    },
+    {
+      "literal": "飛",
+      "level": 3,
+      "order": 215
+    },
+    {
+      "literal": "殺",
+      "level": 3,
+      "order": 216
+    },
+    {
+      "literal": "号",
+      "level": 3,
+      "order": 217
+    },
+    {
+      "literal": "単",
+      "level": 3,
+      "order": 218
+    },
+    {
+      "literal": "座",
+      "level": 3,
+      "order": 219
+    },
+    {
+      "literal": "破",
+      "level": 3,
+      "order": 220
+    },
+    {
+      "literal": "除",
+      "level": 3,
+      "order": 221
+    },
+    {
+      "literal": "完",
+      "level": 3,
+      "order": 222
+    },
+    {
+      "literal": "降",
+      "level": 3,
+      "order": 223
+    },
+    {
+      "literal": "責",
+      "level": 3,
+      "order": 224
+    },
+    {
+      "literal": "捕",
+      "level": 3,
+      "order": 225
+    },
+    {
+      "literal": "危",
+      "level": 3,
+      "order": 226
+    },
+    {
+      "literal": "給",
+      "level": 3,
+      "order": 227
+    },
+    {
+      "literal": "苦",
+      "level": 3,
+      "order": 228
+    },
+    {
+      "literal": "迎",
+      "level": 3,
+      "order": 229
+    },
+    {
+      "literal": "園",
+      "level": 3,
+      "order": 230
+    },
+    {
+      "literal": "具",
+      "level": 3,
+      "order": 231
+    },
+    {
+      "literal": "辞",
+      "level": 3,
+      "order": 232
+    },
+    {
+      "literal": "因",
+      "level": 3,
+      "order": 233
+    },
+    {
+      "literal": "馬",
+      "level": 3,
+      "order": 234
+    },
+    {
+      "literal": "愛",
+      "level": 3,
+      "order": 235
+    },
+    {
+      "literal": "富",
+      "level": 3,
+      "order": 236
+    },
+    {
+      "literal": "彼",
+      "level": 3,
+      "order": 237
+    },
+    {
+      "literal": "未",
+      "level": 3,
+      "order": 238
+    },
+    {
+      "literal": "舞",
+      "level": 3,
+      "order": 239
+    },
+    {
+      "literal": "亡",
+      "level": 3,
+      "order": 240
+    },
+    {
+      "literal": "冷",
+      "level": 3,
+      "order": 241
+    },
+    {
+      "literal": "適",
+      "level": 3,
+      "order": 242
+    },
+    {
+      "literal": "婦",
+      "level": 3,
+      "order": 243
+    },
+    {
+      "literal": "寄",
+      "level": 3,
+      "order": 244
+    },
+    {
+      "literal": "込",
+      "level": 3,
+      "order": 245
+    },
+    {
+      "literal": "顔",
+      "level": 3,
+      "order": 246
+    },
+    {
+      "literal": "類",
+      "level": 3,
+      "order": 247
+    },
+    {
+      "literal": "余",
+      "level": 3,
+      "order": 248
+    },
+    {
+      "literal": "王",
+      "level": 3,
+      "order": 249
+    },
+    {
+      "literal": "返",
+      "level": 3,
+      "order": 250
+    },
+    {
+      "literal": "妻",
+      "level": 3,
+      "order": 251
+    },
+    {
+      "literal": "背",
+      "level": 3,
+      "order": 252
+    },
+    {
+      "literal": "熱",
+      "level": 3,
+      "order": 253
+    },
+    {
+      "literal": "宿",
+      "level": 3,
+      "order": 254
+    },
+    {
+      "literal": "薬",
+      "level": 3,
+      "order": 255
+    },
+    {
+      "literal": "険",
+      "level": 3,
+      "order": 256
+    },
+    {
+      "literal": "頼",
+      "level": 3,
+      "order": 257
+    },
+    {
+      "literal": "覚",
+      "level": 3,
+      "order": 258
+    },
+    {
+      "literal": "船",
+      "level": 3,
+      "order": 259
+    },
+    {
+      "literal": "途",
+      "level": 3,
+      "order": 260
+    },
+    {
+      "literal": "許",
+      "level": 3,
+      "order": 261
+    },
+    {
+      "literal": "抜",
+      "level": 3,
+      "order": 262
+    },
+    {
+      "literal": "便",
+      "level": 3,
+      "order": 263
+    },
+    {
+      "literal": "留",
+      "level": 3,
+      "order": 264
+    },
+    {
+      "literal": "罪",
+      "level": 3,
+      "order": 265
+    },
+    {
+      "literal": "努",
+      "level": 3,
+      "order": 266
+    },
+    {
+      "literal": "精",
+      "level": 3,
+      "order": 267
+    },
+    {
+      "literal": "散",
+      "level": 3,
+      "order": 268
+    },
+    {
+      "literal": "静",
+      "level": 3,
+      "order": 269
+    },
+    {
+      "literal": "婚",
+      "level": 3,
+      "order": 270
+    },
+    {
+      "literal": "喜",
+      "level": 3,
+      "order": 271
+    },
+    {
+      "literal": "浮",
+      "level": 3,
+      "order": 272
+    },
+    {
+      "literal": "絶",
+      "level": 3,
+      "order": 273
+    },
+    {
+      "literal": "幸",
+      "level": 3,
+      "order": 274
+    },
+    {
+      "literal": "押",
+      "level": 3,
+      "order": 275
+    },
+    {
+      "literal": "倒",
+      "level": 3,
+      "order": 276
+    },
+    {
+      "literal": "等",
+      "level": 3,
+      "order": 277
+    },
+    {
+      "literal": "老",
+      "level": 3,
+      "order": 278
+    },
+    {
+      "literal": "曲",
+      "level": 3,
+      "order": 279
+    },
+    {
+      "literal": "払",
+      "level": 3,
+      "order": 280
+    },
+    {
+      "literal": "庭",
+      "level": 3,
+      "order": 281
+    },
+    {
+      "literal": "徒",
+      "level": 3,
+      "order": 282
+    },
+    {
+      "literal": "勤",
+      "level": 3,
+      "order": 283
+    },
+    {
+      "literal": "遅",
+      "level": 3,
+      "order": 284
+    },
+    {
+      "literal": "居",
+      "level": 3,
+      "order": 285
+    },
+    {
+      "literal": "雑",
+      "level": 3,
+      "order": 286
+    },
+    {
+      "literal": "招",
+      "level": 3,
+      "order": 287
+    },
+    {
+      "literal": "困",
+      "level": 3,
+      "order": 288
+    },
+    {
+      "literal": "欠",
+      "level": 3,
+      "order": 289
+    },
+    {
+      "literal": "更",
+      "level": 3,
+      "order": 290
+    },
+    {
+      "literal": "刻",
+      "level": 3,
+      "order": 291
+    },
+    {
+      "literal": "賛",
+      "level": 3,
+      "order": 292
+    },
+    {
+      "literal": "抱",
+      "level": 3,
+      "order": 293
+    },
+    {
+      "literal": "犯",
+      "level": 3,
+      "order": 294
+    },
+    {
+      "literal": "恐",
+      "level": 3,
+      "order": 295
+    },
+    {
+      "literal": "息",
+      "level": 3,
+      "order": 296
+    },
+    {
+      "literal": "遠",
+      "level": 3,
+      "order": 297
+    },
+    {
+      "literal": "戻",
+      "level": 3,
+      "order": 298
+    },
+    {
+      "literal": "願",
+      "level": 3,
+      "order": 299
+    },
+    {
+      "literal": "絵",
+      "level": 3,
+      "order": 300
+    },
+    {
+      "literal": "越",
+      "level": 3,
+      "order": 301
+    },
+    {
+      "literal": "欲",
+      "level": 3,
+      "order": 302
+    },
+    {
+      "literal": "痛",
+      "level": 3,
+      "order": 303
+    },
+    {
+      "literal": "笑",
+      "level": 3,
+      "order": 304
+    },
+    {
+      "literal": "互",
+      "level": 3,
+      "order": 305
+    },
+    {
+      "literal": "束",
+      "level": 3,
+      "order": 306
+    },
+    {
+      "literal": "似",
+      "level": 3,
+      "order": 307
+    },
+    {
+      "literal": "列",
+      "level": 3,
+      "order": 308
+    },
+    {
+      "literal": "探",
+      "level": 3,
+      "order": 309
+    },
+    {
+      "literal": "逃",
+      "level": 3,
+      "order": 310
+    },
+    {
+      "literal": "遊",
+      "level": 3,
+      "order": 311
+    },
+    {
+      "literal": "迷",
+      "level": 3,
+      "order": 312
+    },
+    {
+      "literal": "夢",
+      "level": 3,
+      "order": 313
+    },
+    {
+      "literal": "君",
+      "level": 3,
+      "order": 314
+    },
+    {
+      "literal": "閉",
+      "level": 3,
+      "order": 315
+    },
+    {
+      "literal": "緒",
+      "level": 3,
+      "order": 316
+    },
+    {
+      "literal": "折",
+      "level": 3,
+      "order": 317
+    },
+    {
+      "literal": "草",
+      "level": 3,
+      "order": 318
+    },
+    {
+      "literal": "暮",
+      "level": 3,
+      "order": 319
+    },
+    {
+      "literal": "酒",
+      "level": 3,
+      "order": 320
+    },
+    {
+      "literal": "悲",
+      "level": 3,
+      "order": 321
+    },
+    {
+      "literal": "晴",
+      "level": 3,
+      "order": 322
+    },
+    {
+      "literal": "掛",
+      "level": 3,
+      "order": 323
+    },
+    {
+      "literal": "到",
+      "level": 3,
+      "order": 324
+    },
+    {
+      "literal": "寝",
+      "level": 3,
+      "order": 325
+    },
+    {
+      "literal": "暗",
+      "level": 3,
+      "order": 326
+    },
+    {
+      "literal": "盗",
+      "level": 3,
+      "order": 327
+    },
+    {
+      "literal": "吸",
+      "level": 3,
+      "order": 328
+    },
+    {
+      "literal": "陽",
+      "level": 3,
+      "order": 329
+    },
+    {
+      "literal": "御",
+      "level": 3,
+      "order": 330
+    },
+    {
+      "literal": "歯",
+      "level": 3,
+      "order": 331
+    },
+    {
+      "literal": "忘",
+      "level": 3,
+      "order": 332
+    },
+    {
+      "literal": "雪",
+      "level": 3,
+      "order": 333
+    },
+    {
+      "literal": "吹",
+      "level": 3,
+      "order": 334
+    },
+    {
+      "literal": "娘",
+      "level": 3,
+      "order": 335
+    },
+    {
+      "literal": "誤",
+      "level": 3,
+      "order": 336
+    },
+    {
+      "literal": "洗",
+      "level": 3,
+      "order": 337
+    },
+    {
+      "literal": "慣",
+      "level": 3,
+      "order": 338
+    },
+    {
+      "literal": "礼",
+      "level": 3,
+      "order": 339
+    },
+    {
+      "literal": "窓",
+      "level": 3,
+      "order": 340
+    },
+    {
+      "literal": "昔",
+      "level": 3,
+      "order": 341
+    },
+    {
+      "literal": "貧",
+      "level": 3,
+      "order": 342
+    },
+    {
+      "literal": "怒",
+      "level": 3,
+      "order": 343
+    },
+    {
+      "literal": "泳",
+      "level": 3,
+      "order": 344
+    },
+    {
+      "literal": "祖",
+      "level": 3,
+      "order": 345
+    },
+    {
+      "literal": "杯",
+      "level": 3,
+      "order": 346
+    },
+    {
+      "literal": "疲",
+      "level": 3,
+      "order": 347
+    },
+    {
+      "literal": "皆",
+      "level": 3,
+      "order": 348
+    },
+    {
+      "literal": "鳴",
+      "level": 3,
+      "order": 349
+    },
+    {
+      "literal": "腹",
+      "level": 3,
+      "order": 350
+    },
+    {
+      "literal": "煙",
+      "level": 3,
+      "order": 351
+    },
+    {
+      "literal": "眠",
+      "level": 3,
+      "order": 352
+    },
+    {
+      "literal": "怖",
+      "level": 3,
+      "order": 353
+    },
+    {
+      "literal": "耳",
+      "level": 3,
+      "order": 354
+    },
+    {
+      "literal": "頂",
+      "level": 3,
+      "order": 355
+    },
+    {
+      "literal": "箱",
+      "level": 3,
+      "order": 356
+    },
+    {
+      "literal": "晩",
+      "level": 3,
+      "order": 357
+    },
+    {
+      "literal": "寒",
+      "level": 3,
+      "order": 358
+    },
+    {
+      "literal": "髪",
+      "level": 3,
+      "order": 359
+    },
+    {
+      "literal": "忙",
+      "level": 3,
+      "order": 360
+    },
+    {
+      "literal": "才",
+      "level": 3,
+      "order": 361
+    },
+    {
+      "literal": "靴",
+      "level": 3,
+      "order": 362
+    },
+    {
+      "literal": "恥",
+      "level": 3,
+      "order": 363
+    },
+    {
+      "literal": "偶",
+      "level": 3,
+      "order": 364
+    },
+    {
+      "literal": "偉",
+      "level": 3,
+      "order": 365
+    },
+    {
+      "literal": "猫",
+      "level": 3,
+      "order": 366
+    },
+    {
+      "literal": "幾",
+      "level": 3,
+      "order": 367
+    },
+    {
+      "literal": "党",
+      "level": 2,
+      "order": 1
+    },
+    {
+      "literal": "協",
+      "level": 2,
+      "order": 2
+    },
+    {
+      "literal": "総",
+      "level": 2,
+      "order": 3
+    },
+    {
+      "literal": "区",
+      "level": 2,
+      "order": 4
+    },
+    {
+      "literal": "領",
+      "level": 2,
+      "order": 5
+    },
+    {
+      "literal": "県",
+      "level": 2,
+      "order": 6
+    },
+    {
+      "literal": "設",
+      "level": 2,
+      "order": 7
+    },
+    {
+      "literal": "改",
+      "level": 2,
+      "order": 8
+    },
+    {
+      "literal": "府",
+      "level": 2,
+      "order": 9
+    },
+    {
+      "literal": "査",
+      "level": 2,
+      "order": 10
+    },
+    {
+      "literal": "委",
+      "level": 2,
+      "order": 11
+    },
+    {
+      "literal": "軍",
+      "level": 2,
+      "order": 12
+    },
+    {
+      "literal": "団",
+      "level": 2,
+      "order": 13
+    },
+    {
+      "literal": "各",
+      "level": 2,
+      "order": 14
+    },
+    {
+      "literal": "島",
+      "level": 2,
+      "order": 15
+    },
+    {
+      "literal": "革",
+      "level": 2,
+      "order": 16
+    },
+    {
+      "literal": "村",
+      "level": 2,
+      "order": 17
+    },
+    {
+      "literal": "勢",
+      "level": 2,
+      "order": 18
+    },
+    {
+      "literal": "減",
+      "level": 2,
+      "order": 19
+    },
+    {
+      "literal": "再",
+      "level": 2,
+      "order": 20
+    },
+    {
+      "literal": "税",
+      "level": 2,
+      "order": 21
+    },
+    {
+      "literal": "営",
+      "level": 2,
+      "order": 22
+    },
+    {
+      "literal": "比",
+      "level": 2,
+      "order": 23
+    },
+    {
+      "literal": "防",
+      "level": 2,
+      "order": 24
+    },
+    {
+      "literal": "補",
+      "level": 2,
+      "order": 25
+    },
+    {
+      "literal": "境",
+      "level": 2,
+      "order": 26
+    },
+    {
+      "literal": "導",
+      "level": 2,
+      "order": 27
+    },
+    {
+      "literal": "副",
+      "level": 2,
+      "order": 28
+    },
+    {
+      "literal": "算",
+      "level": 2,
+      "order": 29
+    },
+    {
+      "literal": "輸",
+      "level": 2,
+      "order": 30
+    },
+    {
+      "literal": "述",
+      "level": 2,
+      "order": 31
+    },
+    {
+      "literal": "線",
+      "level": 2,
+      "order": 32
+    },
+    {
+      "literal": "農",
+      "level": 2,
+      "order": 33
+    },
+    {
+      "literal": "州",
+      "level": 2,
+      "order": 34
+    },
+    {
+      "literal": "武",
+      "level": 2,
+      "order": 35
+    },
+    {
+      "literal": "象",
+      "level": 2,
+      "order": 36
+    },
+    {
+      "literal": "域",
+      "level": 2,
+      "order": 37
+    },
+    {
+      "literal": "額",
+      "level": 2,
+      "order": 38
+    },
+    {
+      "literal": "欧",
+      "level": 2,
+      "order": 39
+    },
+    {
+      "literal": "担",
+      "level": 2,
+      "order": 40
+    },
+    {
+      "literal": "準",
+      "level": 2,
+      "order": 41
+    },
+    {
+      "literal": "賞",
+      "level": 2,
+      "order": 42
+    },
+    {
+      "literal": "辺",
+      "level": 2,
+      "order": 43
+    },
+    {
+      "literal": "造",
+      "level": 2,
+      "order": 44
+    },
+    {
+      "literal": "被",
+      "level": 2,
+      "order": 45
+    },
+    {
+      "literal": "技",
+      "level": 2,
+      "order": 46
+    },
+    {
+      "literal": "低",
+      "level": 2,
+      "order": 47
+    },
+    {
+      "literal": "復",
+      "level": 2,
+      "order": 48
+    },
+    {
+      "literal": "移",
+      "level": 2,
+      "order": 49
+    },
+    {
+      "literal": "個",
+      "level": 2,
+      "order": 50
+    },
+    {
+      "literal": "門",
+      "level": 2,
+      "order": 51
+    },
+    {
+      "literal": "課",
+      "level": 2,
+      "order": 52
+    },
+    {
+      "literal": "脳",
+      "level": 2,
+      "order": 53
+    },
+    {
+      "literal": "極",
+      "level": 2,
+      "order": 54
+    },
+    {
+      "literal": "含",
+      "level": 2,
+      "order": 55
+    },
+    {
+      "literal": "蔵",
+      "level": 2,
+      "order": 56
+    },
+    {
+      "literal": "量",
+      "level": 2,
+      "order": 57
+    },
+    {
+      "literal": "型",
+      "level": 2,
+      "order": 58
+    },
+    {
+      "literal": "況",
+      "level": 2,
+      "order": 59
+    },
+    {
+      "literal": "針",
+      "level": 2,
+      "order": 60
+    },
+    {
+      "literal": "専",
+      "level": 2,
+      "order": 61
+    },
+    {
+      "literal": "谷",
+      "level": 2,
+      "order": 62
+    },
+    {
+      "literal": "史",
+      "level": 2,
+      "order": 63
+    },
+    {
+      "literal": "階",
+      "level": 2,
+      "order": 64
+    },
+    {
+      "literal": "管",
+      "level": 2,
+      "order": 65
+    },
+    {
+      "literal": "兵",
+      "level": 2,
+      "order": 66
+    },
+    {
+      "literal": "接",
+      "level": 2,
+      "order": 67
+    },
+    {
+      "literal": "細",
+      "level": 2,
+      "order": 68
+    },
+    {
+      "literal": "効",
+      "level": 2,
+      "order": 69
+    },
+    {
+      "literal": "丸",
+      "level": 2,
+      "order": 70
+    },
+    {
+      "literal": "湾",
+      "level": 2,
+      "order": 71
+    },
+    {
+      "literal": "録",
+      "level": 2,
+      "order": 72
+    },
+    {
+      "literal": "省",
+      "level": 2,
+      "order": 73
+    },
+    {
+      "literal": "旧",
+      "level": 2,
+      "order": 74
+    },
+    {
+      "literal": "橋",
+      "level": 2,
+      "order": 75
+    },
+    {
+      "literal": "岸",
+      "level": 2,
+      "order": 76
+    },
+    {
+      "literal": "周",
+      "level": 2,
+      "order": 77
+    },
+    {
+      "literal": "材",
+      "level": 2,
+      "order": 78
+    },
+    {
+      "literal": "戸",
+      "level": 2,
+      "order": 79
+    },
+    {
+      "literal": "央",
+      "level": 2,
+      "order": 80
+    },
+    {
+      "literal": "券",
+      "level": 2,
+      "order": 81
+    },
+    {
+      "literal": "編",
+      "level": 2,
+      "order": 82
+    },
+    {
+      "literal": "捜",
+      "level": 2,
+      "order": 83
+    },
+    {
+      "literal": "竹",
+      "level": 2,
+      "order": 84
+    },
+    {
+      "literal": "超",
+      "level": 2,
+      "order": 85
+    },
+    {
+      "literal": "並",
+      "level": 2,
+      "order": 86
+    },
+    {
+      "literal": "療",
+      "level": 2,
+      "order": 87
+    },
+    {
+      "literal": "採",
+      "level": 2,
+      "order": 88
+    },
+    {
+      "literal": "森",
+      "level": 2,
+      "order": 89
+    },
+    {
+      "literal": "競",
+      "level": 2,
+      "order": 90
+    },
+    {
+      "literal": "介",
+      "level": 2,
+      "order": 91
+    },
+    {
+      "literal": "根",
+      "level": 2,
+      "order": 92
+    },
+    {
+      "literal": "販",
+      "level": 2,
+      "order": 93
+    },
+    {
+      "literal": "歴",
+      "level": 2,
+      "order": 94
+    },
+    {
+      "literal": "将",
+      "level": 2,
+      "order": 95
+    },
+    {
+      "literal": "幅",
+      "level": 2,
+      "order": 96
+    },
+    {
+      "literal": "般",
+      "level": 2,
+      "order": 97
+    },
+    {
+      "literal": "貿",
+      "level": 2,
+      "order": 98
+    },
+    {
+      "literal": "講",
+      "level": 2,
+      "order": 99
+    },
+    {
+      "literal": "林",
+      "level": 2,
+      "order": 100
+    },
+    {
+      "literal": "装",
+      "level": 2,
+      "order": 101
+    },
+    {
+      "literal": "諸",
+      "level": 2,
+      "order": 102
+    },
+    {
+      "literal": "劇",
+      "level": 2,
+      "order": 103
+    },
+    {
+      "literal": "河",
+      "level": 2,
+      "order": 104
+    },
+    {
+      "literal": "航",
+      "level": 2,
+      "order": 105
+    },
+    {
+      "literal": "鉄",
+      "level": 2,
+      "order": 106
+    },
+    {
+      "literal": "児",
+      "level": 2,
+      "order": 107
+    },
+    {
+      "literal": "禁",
+      "level": 2,
+      "order": 108
+    },
+    {
+      "literal": "印",
+      "level": 2,
+      "order": 109
+    },
+    {
+      "literal": "逆",
+      "level": 2,
+      "order": 110
+    },
+    {
+      "literal": "換",
+      "level": 2,
+      "order": 111
+    },
+    {
+      "literal": "久",
+      "level": 2,
+      "order": 112
+    },
+    {
+      "literal": "短",
+      "level": 2,
+      "order": 113
+    },
+    {
+      "literal": "油",
+      "level": 2,
+      "order": 114
+    },
+    {
+      "literal": "暴",
+      "level": 2,
+      "order": 115
+    },
+    {
+      "literal": "輪",
+      "level": 2,
+      "order": 116
+    },
+    {
+      "literal": "占",
+      "level": 2,
+      "order": 117
+    },
+    {
+      "literal": "植",
+      "level": 2,
+      "order": 118
+    },
+    {
+      "literal": "清",
+      "level": 2,
+      "order": 119
+    },
+    {
+      "literal": "倍",
+      "level": 2,
+      "order": 120
+    },
+    {
+      "literal": "均",
+      "level": 2,
+      "order": 121
+    },
+    {
+      "literal": "億",
+      "level": 2,
+      "order": 122
+    },
+    {
+      "literal": "圧",
+      "level": 2,
+      "order": 123
+    },
+    {
+      "literal": "芸",
+      "level": 2,
+      "order": 124
+    },
+    {
+      "literal": "署",
+      "level": 2,
+      "order": 125
+    },
+    {
+      "literal": "伸",
+      "level": 2,
+      "order": 126
+    },
+    {
+      "literal": "停",
+      "level": 2,
+      "order": 127
+    },
+    {
+      "literal": "爆",
+      "level": 2,
+      "order": 128
+    },
+    {
+      "literal": "陸",
+      "level": 2,
+      "order": 129
+    },
+    {
+      "literal": "玉",
+      "level": 2,
+      "order": 130
+    },
+    {
+      "literal": "波",
+      "level": 2,
+      "order": 131
+    },
+    {
+      "literal": "帯",
+      "level": 2,
+      "order": 132
+    },
+    {
+      "literal": "延",
+      "level": 2,
+      "order": 133
+    },
+    {
+      "literal": "羽",
+      "level": 2,
+      "order": 134
+    },
+    {
+      "literal": "固",
+      "level": 2,
+      "order": 135
+    },
+    {
+      "literal": "則",
+      "level": 2,
+      "order": 136
+    },
+    {
+      "literal": "乱",
+      "level": 2,
+      "order": 137
+    },
+    {
+      "literal": "普",
+      "level": 2,
+      "order": 138
+    },
+    {
+      "literal": "測",
+      "level": 2,
+      "order": 139
+    },
+    {
+      "literal": "豊",
+      "level": 2,
+      "order": 140
+    },
+    {
+      "literal": "厚",
+      "level": 2,
+      "order": 141
+    },
+    {
+      "literal": "齢",
+      "level": 2,
+      "order": 142
+    },
+    {
+      "literal": "囲",
+      "level": 2,
+      "order": 143
+    },
+    {
+      "literal": "卒",
+      "level": 2,
+      "order": 144
+    },
+    {
+      "literal": "略",
+      "level": 2,
+      "order": 145
+    },
+    {
+      "literal": "承",
+      "level": 2,
+      "order": 146
+    },
+    {
+      "literal": "順",
+      "level": 2,
+      "order": 147
+    },
+    {
+      "literal": "岩",
+      "level": 2,
+      "order": 148
+    },
+    {
+      "literal": "練",
+      "level": 2,
+      "order": 149
+    },
+    {
+      "literal": "軽",
+      "level": 2,
+      "order": 150
+    },
+    {
+      "literal": "了",
+      "level": 2,
+      "order": 151
+    },
+    {
+      "literal": "庁",
+      "level": 2,
+      "order": 152
+    },
+    {
+      "literal": "城",
+      "level": 2,
+      "order": 153
+    },
+    {
+      "literal": "患",
+      "level": 2,
+      "order": 154
+    },
+    {
+      "literal": "層",
+      "level": 2,
+      "order": 155
+    },
+    {
+      "literal": "版",
+      "level": 2,
+      "order": 156
+    },
+    {
+      "literal": "令",
+      "level": 2,
+      "order": 157
+    },
+    {
+      "literal": "角",
+      "level": 2,
+      "order": 158
+    },
+    {
+      "literal": "絡",
+      "level": 2,
+      "order": 159
+    },
+    {
+      "literal": "損",
+      "level": 2,
+      "order": 160
+    },
+    {
+      "literal": "募",
+      "level": 2,
+      "order": 161
+    },
+    {
+      "literal": "裏",
+      "level": 2,
+      "order": 162
+    },
+    {
+      "literal": "仏",
+      "level": 2,
+      "order": 163
+    },
+    {
+      "literal": "績",
+      "level": 2,
+      "order": 164
+    },
+    {
+      "literal": "築",
+      "level": 2,
+      "order": 165
+    },
+    {
+      "literal": "貨",
+      "level": 2,
+      "order": 166
+    },
+    {
+      "literal": "混",
+      "level": 2,
+      "order": 167
+    },
+    {
+      "literal": "昇",
+      "level": 2,
+      "order": 168
+    },
+    {
+      "literal": "池",
+      "level": 2,
+      "order": 169
+    },
+    {
+      "literal": "血",
+      "level": 2,
+      "order": 170
+    },
+    {
+      "literal": "温",
+      "level": 2,
+      "order": 171
+    },
+    {
+      "literal": "季",
+      "level": 2,
+      "order": 172
+    },
+    {
+      "literal": "星",
+      "level": 2,
+      "order": 173
+    },
+    {
+      "literal": "永",
+      "level": 2,
+      "order": 174
+    },
+    {
+      "literal": "著",
+      "level": 2,
+      "order": 175
+    },
+    {
+      "literal": "誌",
+      "level": 2,
+      "order": 176
+    },
+    {
+      "literal": "庫",
+      "level": 2,
+      "order": 177
+    },
+    {
+      "literal": "刊",
+      "level": 2,
+      "order": 178
+    },
+    {
+      "literal": "像",
+      "level": 2,
+      "order": 179
+    },
+    {
+      "literal": "香",
+      "level": 2,
+      "order": 180
+    },
+    {
+      "literal": "坂",
+      "level": 2,
+      "order": 181
+    },
+    {
+      "literal": "底",
+      "level": 2,
+      "order": 182
+    },
+    {
+      "literal": "布",
+      "level": 2,
+      "order": 183
+    },
+    {
+      "literal": "寺",
+      "level": 2,
+      "order": 184
+    },
+    {
+      "literal": "宇",
+      "level": 2,
+      "order": 185
+    },
+    {
+      "literal": "巨",
+      "level": 2,
+      "order": 186
+    },
+    {
+      "literal": "震",
+      "level": 2,
+      "order": 187
+    },
+    {
+      "literal": "希",
+      "level": 2,
+      "order": 188
+    },
+    {
+      "literal": "触",
+      "level": 2,
+      "order": 189
+    },
+    {
+      "literal": "依",
+      "level": 2,
+      "order": 190
+    },
+    {
+      "literal": "籍",
+      "level": 2,
+      "order": 191
+    },
+    {
+      "literal": "汚",
+      "level": 2,
+      "order": 192
+    },
+    {
+      "literal": "枚",
+      "level": 2,
+      "order": 193
+    },
+    {
+      "literal": "複",
+      "level": 2,
+      "order": 194
+    },
+    {
+      "literal": "郵",
+      "level": 2,
+      "order": 195
+    },
+    {
+      "literal": "仲",
+      "level": 2,
+      "order": 196
+    },
+    {
+      "literal": "栄",
+      "level": 2,
+      "order": 197
+    },
+    {
+      "literal": "札",
+      "level": 2,
+      "order": 198
+    },
+    {
+      "literal": "板",
+      "level": 2,
+      "order": 199
+    },
+    {
+      "literal": "骨",
+      "level": 2,
+      "order": 200
+    },
+    {
+      "literal": "傾",
+      "level": 2,
+      "order": 201
+    },
+    {
+      "literal": "届",
+      "level": 2,
+      "order": 202
+    },
+    {
+      "literal": "巻",
+      "level": 2,
+      "order": 203
+    },
+    {
+      "literal": "燃",
+      "level": 2,
+      "order": 204
+    },
+    {
+      "literal": "跡",
+      "level": 2,
+      "order": 205
+    },
+    {
+      "literal": "包",
+      "level": 2,
+      "order": 206
+    },
+    {
+      "literal": "駐",
+      "level": 2,
+      "order": 207
+    },
+    {
+      "literal": "弱",
+      "level": 2,
+      "order": 208
+    },
+    {
+      "literal": "紹",
+      "level": 2,
+      "order": 209
+    },
+    {
+      "literal": "雇",
+      "level": 2,
+      "order": 210
+    },
+    {
+      "literal": "替",
+      "level": 2,
+      "order": 211
+    },
+    {
+      "literal": "預",
+      "level": 2,
+      "order": 212
+    },
+    {
+      "literal": "焼",
+      "level": 2,
+      "order": 213
+    },
+    {
+      "literal": "簡",
+      "level": 2,
+      "order": 214
+    },
+    {
+      "literal": "章",
+      "level": 2,
+      "order": 215
+    },
+    {
+      "literal": "臓",
+      "level": 2,
+      "order": 216
+    },
+    {
+      "literal": "律",
+      "level": 2,
+      "order": 217
+    },
+    {
+      "literal": "贈",
+      "level": 2,
+      "order": 218
+    },
+    {
+      "literal": "照",
+      "level": 2,
+      "order": 219
+    },
+    {
+      "literal": "薄",
+      "level": 2,
+      "order": 220
+    },
+    {
+      "literal": "群",
+      "level": 2,
+      "order": 221
+    },
+    {
+      "literal": "秒",
+      "level": 2,
+      "order": 222
+    },
+    {
+      "literal": "奥",
+      "level": 2,
+      "order": 223
+    },
+    {
+      "literal": "詰",
+      "level": 2,
+      "order": 224
+    },
+    {
+      "literal": "双",
+      "level": 2,
+      "order": 225
+    },
+    {
+      "literal": "刺",
+      "level": 2,
+      "order": 226
+    },
+    {
+      "literal": "純",
+      "level": 2,
+      "order": 227
+    },
+    {
+      "literal": "翌",
+      "level": 2,
+      "order": 228
+    },
+    {
+      "literal": "快",
+      "level": 2,
+      "order": 229
+    },
+    {
+      "literal": "片",
+      "level": 2,
+      "order": 230
+    },
+    {
+      "literal": "敬",
+      "level": 2,
+      "order": 231
+    },
+    {
+      "literal": "悩",
+      "level": 2,
+      "order": 232
+    },
+    {
+      "literal": "泉",
+      "level": 2,
+      "order": 233
+    },
+    {
+      "literal": "皮",
+      "level": 2,
+      "order": 234
+    },
+    {
+      "literal": "漁",
+      "level": 2,
+      "order": 235
+    },
+    {
+      "literal": "荒",
+      "level": 2,
+      "order": 236
+    },
+    {
+      "literal": "貯",
+      "level": 2,
+      "order": 237
+    },
+    {
+      "literal": "硬",
+      "level": 2,
+      "order": 238
+    },
+    {
+      "literal": "埋",
+      "level": 2,
+      "order": 239
+    },
+    {
+      "literal": "柱",
+      "level": 2,
+      "order": 240
+    },
+    {
+      "literal": "祭",
+      "level": 2,
+      "order": 241
+    },
+    {
+      "literal": "袋",
+      "level": 2,
+      "order": 242
+    },
+    {
+      "literal": "筆",
+      "level": 2,
+      "order": 243
+    },
+    {
+      "literal": "訓",
+      "level": 2,
+      "order": 244
+    },
+    {
+      "literal": "浴",
+      "level": 2,
+      "order": 245
+    },
+    {
+      "literal": "童",
+      "level": 2,
+      "order": 246
+    },
+    {
+      "literal": "宝",
+      "level": 2,
+      "order": 247
+    },
+    {
+      "literal": "封",
+      "level": 2,
+      "order": 248
+    },
+    {
+      "literal": "胸",
+      "level": 2,
+      "order": 249
+    },
+    {
+      "literal": "砂",
+      "level": 2,
+      "order": 250
+    },
+    {
+      "literal": "塩",
+      "level": 2,
+      "order": 251
+    },
+    {
+      "literal": "賢",
+      "level": 2,
+      "order": 252
+    },
+    {
+      "literal": "腕",
+      "level": 2,
+      "order": 253
+    },
+    {
+      "literal": "兆",
+      "level": 2,
+      "order": 254
+    },
+    {
+      "literal": "床",
+      "level": 2,
+      "order": 255
+    },
+    {
+      "literal": "毛",
+      "level": 2,
+      "order": 256
+    },
+    {
+      "literal": "緑",
+      "level": 2,
+      "order": 257
+    },
+    {
+      "literal": "尊",
+      "level": 2,
+      "order": 258
+    },
+    {
+      "literal": "祝",
+      "level": 2,
+      "order": 259
+    },
+    {
+      "literal": "柔",
+      "level": 2,
+      "order": 260
+    },
+    {
+      "literal": "殿",
+      "level": 2,
+      "order": 261
+    },
+    {
+      "literal": "濃",
+      "level": 2,
+      "order": 262
+    },
+    {
+      "literal": "液",
+      "level": 2,
+      "order": 263
+    },
+    {
+      "literal": "衣",
+      "level": 2,
+      "order": 264
+    },
+    {
+      "literal": "肩",
+      "level": 2,
+      "order": 265
+    },
+    {
+      "literal": "零",
+      "level": 2,
+      "order": 266
+    },
+    {
+      "literal": "幼",
+      "level": 2,
+      "order": 267
+    },
+    {
+      "literal": "荷",
+      "level": 2,
+      "order": 268
+    },
+    {
+      "literal": "泊",
+      "level": 2,
+      "order": 269
+    },
+    {
+      "literal": "黄",
+      "level": 2,
+      "order": 270
+    },
+    {
+      "literal": "甘",
+      "level": 2,
+      "order": 271
+    },
+    {
+      "literal": "臣",
+      "level": 2,
+      "order": 272
+    },
+    {
+      "literal": "浅",
+      "level": 2,
+      "order": 273
+    },
+    {
+      "literal": "掃",
+      "level": 2,
+      "order": 274
+    },
+    {
+      "literal": "雲",
+      "level": 2,
+      "order": 275
+    },
+    {
+      "literal": "掘",
+      "level": 2,
+      "order": 276
+    },
+    {
+      "literal": "捨",
+      "level": 2,
+      "order": 277
+    },
+    {
+      "literal": "軟",
+      "level": 2,
+      "order": 278
+    },
+    {
+      "literal": "沈",
+      "level": 2,
+      "order": 279
+    },
+    {
+      "literal": "凍",
+      "level": 2,
+      "order": 280
+    },
+    {
+      "literal": "乳",
+      "level": 2,
+      "order": 281
+    },
+    {
+      "literal": "恋",
+      "level": 2,
+      "order": 282
+    },
+    {
+      "literal": "紅",
+      "level": 2,
+      "order": 283
+    },
+    {
+      "literal": "郊",
+      "level": 2,
+      "order": 284
+    },
+    {
+      "literal": "腰",
+      "level": 2,
+      "order": 285
+    },
+    {
+      "literal": "炭",
+      "level": 2,
+      "order": 286
+    },
+    {
+      "literal": "踊",
+      "level": 2,
+      "order": 287
+    },
+    {
+      "literal": "冊",
+      "level": 2,
+      "order": 288
+    },
+    {
+      "literal": "勇",
+      "level": 2,
+      "order": 289
+    },
+    {
+      "literal": "械",
+      "level": 2,
+      "order": 290
+    },
+    {
+      "literal": "菜",
+      "level": 2,
+      "order": 291
+    },
+    {
+      "literal": "珍",
+      "level": 2,
+      "order": 292
+    },
+    {
+      "literal": "卵",
+      "level": 2,
+      "order": 293
+    },
+    {
+      "literal": "湖",
+      "level": 2,
+      "order": 294
+    },
+    {
+      "literal": "喫",
+      "level": 2,
+      "order": 295
+    },
+    {
+      "literal": "干",
+      "level": 2,
+      "order": 296
+    },
+    {
+      "literal": "虫",
+      "level": 2,
+      "order": 297
+    },
+    {
+      "literal": "刷",
+      "level": 2,
+      "order": 298
+    },
+    {
+      "literal": "湯",
+      "level": 2,
+      "order": 299
+    },
+    {
+      "literal": "溶",
+      "level": 2,
+      "order": 300
+    },
+    {
+      "literal": "鉱",
+      "level": 2,
+      "order": 301
+    },
+    {
+      "literal": "涙",
+      "level": 2,
+      "order": 302
+    },
+    {
+      "literal": "匹",
+      "level": 2,
+      "order": 303
+    },
+    {
+      "literal": "孫",
+      "level": 2,
+      "order": 304
+    },
+    {
+      "literal": "鋭",
+      "level": 2,
+      "order": 305
+    },
+    {
+      "literal": "枝",
+      "level": 2,
+      "order": 306
+    },
+    {
+      "literal": "塗",
+      "level": 2,
+      "order": 307
+    },
+    {
+      "literal": "軒",
+      "level": 2,
+      "order": 308
+    },
+    {
+      "literal": "毒",
+      "level": 2,
+      "order": 309
+    },
+    {
+      "literal": "叫",
+      "level": 2,
+      "order": 310
+    },
+    {
+      "literal": "拝",
+      "level": 2,
+      "order": 311
+    },
+    {
+      "literal": "氷",
+      "level": 2,
+      "order": 312
+    },
+    {
+      "literal": "乾",
+      "level": 2,
+      "order": 313
+    },
+    {
+      "literal": "棒",
+      "level": 2,
+      "order": 314
+    },
+    {
+      "literal": "祈",
+      "level": 2,
+      "order": 315
+    },
+    {
+      "literal": "拾",
+      "level": 2,
+      "order": 316
+    },
+    {
+      "literal": "粉",
+      "level": 2,
+      "order": 317
+    },
+    {
+      "literal": "糸",
+      "level": 2,
+      "order": 318
+    },
+    {
+      "literal": "綿",
+      "level": 2,
+      "order": 319
+    },
+    {
+      "literal": "汗",
+      "level": 2,
+      "order": 320
+    },
+    {
+      "literal": "銅",
+      "level": 2,
+      "order": 321
+    },
+    {
+      "literal": "湿",
+      "level": 2,
+      "order": 322
+    },
+    {
+      "literal": "瓶",
+      "level": 2,
+      "order": 323
+    },
+    {
+      "literal": "咲",
+      "level": 2,
+      "order": 324
+    },
+    {
+      "literal": "召",
+      "level": 2,
+      "order": 325
+    },
+    {
+      "literal": "缶",
+      "level": 2,
+      "order": 326
+    },
+    {
+      "literal": "隻",
+      "level": 2,
+      "order": 327
+    },
+    {
+      "literal": "脂",
+      "level": 2,
+      "order": 328
+    },
+    {
+      "literal": "蒸",
+      "level": 2,
+      "order": 329
+    },
+    {
+      "literal": "肌",
+      "level": 2,
+      "order": 330
+    },
+    {
+      "literal": "耕",
+      "level": 2,
+      "order": 331
+    },
+    {
+      "literal": "鈍",
+      "level": 2,
+      "order": 332
+    },
+    {
+      "literal": "泥",
+      "level": 2,
+      "order": 333
+    },
+    {
+      "literal": "隅",
+      "level": 2,
+      "order": 334
+    },
+    {
+      "literal": "灯",
+      "level": 2,
+      "order": 335
+    },
+    {
+      "literal": "辛",
+      "level": 2,
+      "order": 336
+    },
+    {
+      "literal": "磨",
+      "level": 2,
+      "order": 337
+    },
+    {
+      "literal": "麦",
+      "level": 2,
+      "order": 338
+    },
+    {
+      "literal": "姓",
+      "level": 2,
+      "order": 339
+    },
+    {
+      "literal": "筒",
+      "level": 2,
+      "order": 340
+    },
+    {
+      "literal": "鼻",
+      "level": 2,
+      "order": 341
+    },
+    {
+      "literal": "粒",
+      "level": 2,
+      "order": 342
+    },
+    {
+      "literal": "詞",
+      "level": 2,
+      "order": 343
+    },
+    {
+      "literal": "胃",
+      "level": 2,
+      "order": 344
+    },
+    {
+      "literal": "畳",
+      "level": 2,
+      "order": 345
+    },
+    {
+      "literal": "机",
+      "level": 2,
+      "order": 346
+    },
+    {
+      "literal": "膚",
+      "level": 2,
+      "order": 347
+    },
+    {
+      "literal": "濯",
+      "level": 2,
+      "order": 348
+    },
+    {
+      "literal": "塔",
+      "level": 2,
+      "order": 349
+    },
+    {
+      "literal": "沸",
+      "level": 2,
+      "order": 350
+    },
+    {
+      "literal": "灰",
+      "level": 2,
+      "order": 351
+    },
+    {
+      "literal": "菓",
+      "level": 2,
+      "order": 352
+    },
+    {
+      "literal": "帽",
+      "level": 2,
+      "order": 353
+    },
+    {
+      "literal": "枯",
+      "level": 2,
+      "order": 354
+    },
+    {
+      "literal": "涼",
+      "level": 2,
+      "order": 355
+    },
+    {
+      "literal": "舟",
+      "level": 2,
+      "order": 356
+    },
+    {
+      "literal": "貝",
+      "level": 2,
+      "order": 357
+    },
+    {
+      "literal": "符",
+      "level": 2,
+      "order": 358
+    },
+    {
+      "literal": "憎",
+      "level": 2,
+      "order": 359
+    },
+    {
+      "literal": "皿",
+      "level": 2,
+      "order": 360
+    },
+    {
+      "literal": "肯",
+      "level": 2,
+      "order": 361
+    },
+    {
+      "literal": "燥",
+      "level": 2,
+      "order": 362
+    },
+    {
+      "literal": "畜",
+      "level": 2,
+      "order": 363
+    },
+    {
+      "literal": "挟",
+      "level": 2,
+      "order": 364
+    },
+    {
+      "literal": "曇",
+      "level": 2,
+      "order": 365
+    },
+    {
+      "literal": "滴",
+      "level": 2,
+      "order": 366
+    },
+    {
+      "literal": "伺",
+      "level": 2,
+      "order": 367
+    },
+    {
+      "literal": "氏",
+      "level": 1,
+      "order": 1
+    },
+    {
+      "literal": "統",
+      "level": 1,
+      "order": 2
+    },
+    {
+      "literal": "保",
+      "level": 1,
+      "order": 3
+    },
+    {
+      "literal": "第",
+      "level": 1,
+      "order": 4
+    },
+    {
+      "literal": "結",
+      "level": 1,
+      "order": 5
+    },
+    {
+      "literal": "派",
+      "level": 1,
+      "order": 6
+    },
+    {
+      "literal": "案",
+      "level": 1,
+      "order": 7
+    },
+    {
+      "literal": "策",
+      "level": 1,
+      "order": 8
+    },
+    {
+      "literal": "基",
+      "level": 1,
+      "order": 9
+    },
+    {
+      "literal": "価",
+      "level": 1,
+      "order": 10
+    },
+    {
+      "literal": "提",
+      "level": 1,
+      "order": 11
+    },
+    {
+      "literal": "挙",
+      "level": 1,
+      "order": 12
+    },
+    {
+      "literal": "応",
+      "level": 1,
+      "order": 13
+    },
+    {
+      "literal": "企",
+      "level": 1,
+      "order": 14
+    },
+    {
+      "literal": "検",
+      "level": 1,
+      "order": 15
+    },
+    {
+      "literal": "藤",
+      "level": 1,
+      "order": 16
+    },
+    {
+      "literal": "沢",
+      "level": 1,
+      "order": 17
+    },
+    {
+      "literal": "裁",
+      "level": 1,
+      "order": 18
+    },
+    {
+      "literal": "証",
+      "level": 1,
+      "order": 19
+    },
+    {
+      "literal": "援",
+      "level": 1,
+      "order": 20
+    },
+    {
+      "literal": "施",
+      "level": 1,
+      "order": 21
+    },
+    {
+      "literal": "井",
+      "level": 1,
+      "order": 22
+    },
+    {
+      "literal": "護",
+      "level": 1,
+      "order": 23
+    },
+    {
+      "literal": "展",
+      "level": 1,
+      "order": 24
+    },
+    {
+      "literal": "態",
+      "level": 1,
+      "order": 25
+    },
+    {
+      "literal": "鮮",
+      "level": 1,
+      "order": 26
+    },
+    {
+      "literal": "視",
+      "level": 1,
+      "order": 27
+    },
+    {
+      "literal": "条",
+      "level": 1,
+      "order": 28
+    },
+    {
+      "literal": "幹",
+      "level": 1,
+      "order": 29
+    },
+    {
+      "literal": "独",
+      "level": 1,
+      "order": 30
+    },
+    {
+      "literal": "宮",
+      "level": 1,
+      "order": 31
+    },
+    {
+      "literal": "率",
+      "level": 1,
+      "order": 32
+    },
+    {
+      "literal": "衛",
+      "level": 1,
+      "order": 33
+    },
+    {
+      "literal": "張",
+      "level": 1,
+      "order": 34
+    },
+    {
+      "literal": "監",
+      "level": 1,
+      "order": 35
+    },
+    {
+      "literal": "環",
+      "level": 1,
+      "order": 36
+    },
+    {
+      "literal": "審",
+      "level": 1,
+      "order": 37
+    },
+    {
+      "literal": "義",
+      "level": 1,
+      "order": 38
+    },
+    {
+      "literal": "訴",
+      "level": 1,
+      "order": 39
+    },
+    {
+      "literal": "株",
+      "level": 1,
+      "order": 40
+    },
+    {
+      "literal": "姿",
+      "level": 1,
+      "order": 41
+    },
+    {
+      "literal": "閣",
+      "level": 1,
+      "order": 42
+    },
+    {
+      "literal": "衆",
+      "level": 1,
+      "order": 43
+    },
+    {
+      "literal": "評",
+      "level": 1,
+      "order": 44
+    },
+    {
+      "literal": "影",
+      "level": 1,
+      "order": 45
+    },
+    {
+      "literal": "松",
+      "level": 1,
+      "order": 46
+    },
+    {
+      "literal": "撃",
+      "level": 1,
+      "order": 47
+    },
+    {
+      "literal": "佐",
+      "level": 1,
+      "order": 48
+    },
+    {
+      "literal": "核",
+      "level": 1,
+      "order": 49
+    },
+    {
+      "literal": "整",
+      "level": 1,
+      "order": 50
+    },
+    {
+      "literal": "融",
+      "level": 1,
+      "order": 51
+    },
+    {
+      "literal": "製",
+      "level": 1,
+      "order": 52
+    },
+    {
+      "literal": "票",
+      "level": 1,
+      "order": 53
+    },
+    {
+      "literal": "渉",
+      "level": 1,
+      "order": 54
+    },
+    {
+      "literal": "響",
+      "level": 1,
+      "order": 55
+    },
+    {
+      "literal": "推",
+      "level": 1,
+      "order": 56
+    },
+    {
+      "literal": "請",
+      "level": 1,
+      "order": 57
+    },
+    {
+      "literal": "器",
+      "level": 1,
+      "order": 58
+    },
+    {
+      "literal": "士",
+      "level": 1,
+      "order": 59
+    },
+    {
+      "literal": "討",
+      "level": 1,
+      "order": 60
+    },
+    {
+      "literal": "攻",
+      "level": 1,
+      "order": 61
+    },
+    {
+      "literal": "崎",
+      "level": 1,
+      "order": 62
+    },
+    {
+      "literal": "督",
+      "level": 1,
+      "order": 63
+    },
+    {
+      "literal": "授",
+      "level": 1,
+      "order": 64
+    },
+    {
+      "literal": "催",
+      "level": 1,
+      "order": 65
+    },
+    {
+      "literal": "及",
+      "level": 1,
+      "order": 66
+    },
+    {
+      "literal": "憲",
+      "level": 1,
+      "order": 67
+    },
+    {
+      "literal": "離",
+      "level": 1,
+      "order": 68
+    },
+    {
+      "literal": "激",
+      "level": 1,
+      "order": 69
+    },
+    {
+      "literal": "摘",
+      "level": 1,
+      "order": 70
+    },
+    {
+      "literal": "系",
+      "level": 1,
+      "order": 71
+    },
+    {
+      "literal": "批",
+      "level": 1,
+      "order": 72
+    },
+    {
+      "literal": "郎",
+      "level": 1,
+      "order": 73
+    },
+    {
+      "literal": "健",
+      "level": 1,
+      "order": 74
+    },
+    {
+      "literal": "盟",
+      "level": 1,
+      "order": 75
+    },
+    {
+      "literal": "従",
+      "level": 1,
+      "order": 76
+    },
+    {
+      "literal": "修",
+      "level": 1,
+      "order": 77
+    },
+    {
+      "literal": "隊",
+      "level": 1,
+      "order": 78
+    },
+    {
+      "literal": "織",
+      "level": 1,
+      "order": 79
+    },
+    {
+      "literal": "拡",
+      "level": 1,
+      "order": 80
+    },
+    {
+      "literal": "故",
+      "level": 1,
+      "order": 81
+    },
+    {
+      "literal": "振",
+      "level": 1,
+      "order": 82
+    },
+    {
+      "literal": "弁",
+      "level": 1,
+      "order": 83
+    },
+    {
+      "literal": "就",
+      "level": 1,
+      "order": 84
+    },
+    {
+      "literal": "異",
+      "level": 1,
+      "order": 85
+    },
+    {
+      "literal": "献",
+      "level": 1,
+      "order": 86
+    },
+    {
+      "literal": "厳",
+      "level": 1,
+      "order": 87
+    },
+    {
+      "literal": "維",
+      "level": 1,
+      "order": 88
+    },
+    {
+      "literal": "浜",
+      "level": 1,
+      "order": 89
+    },
+    {
+      "literal": "遺",
+      "level": 1,
+      "order": 90
+    },
+    {
+      "literal": "塁",
+      "level": 1,
+      "order": 91
+    },
+    {
+      "literal": "邦",
+      "level": 1,
+      "order": 92
+    },
+    {
+      "literal": "素",
+      "level": 1,
+      "order": 93
+    },
+    {
+      "literal": "遣",
+      "level": 1,
+      "order": 94
+    },
+    {
+      "literal": "抗",
+      "level": 1,
+      "order": 95
+    },
+    {
+      "literal": "模",
+      "level": 1,
+      "order": 96
+    },
+    {
+      "literal": "雄",
+      "level": 1,
+      "order": 97
+    },
+    {
+      "literal": "益",
+      "level": 1,
+      "order": 98
+    },
+    {
+      "literal": "緊",
+      "level": 1,
+      "order": 99
+    },
+    {
+      "literal": "標",
+      "level": 1,
+      "order": 100
+    },
+    {
+      "literal": "宣",
+      "level": 1,
+      "order": 101
+    },
+    {
+      "literal": "昭",
+      "level": 1,
+      "order": 102
+    },
+    {
+      "literal": "廃",
+      "level": 1,
+      "order": 103
+    },
+    {
+      "literal": "伊",
+      "level": 1,
+      "order": 104
+    },
+    {
+      "literal": "江",
+      "level": 1,
+      "order": 105
+    },
+    {
+      "literal": "僚",
+      "level": 1,
+      "order": 106
+    },
+    {
+      "literal": "吉",
+      "level": 1,
+      "order": 107
+    },
+    {
+      "literal": "盛",
+      "level": 1,
+      "order": 108
+    },
+    {
+      "literal": "皇",
+      "level": 1,
+      "order": 109
+    },
+    {
+      "literal": "臨",
+      "level": 1,
+      "order": 110
+    },
+    {
+      "literal": "踏",
+      "level": 1,
+      "order": 111
+    },
+    {
+      "literal": "壊",
+      "level": 1,
+      "order": 112
+    },
+    {
+      "literal": "債",
+      "level": 1,
+      "order": 113
+    },
+    {
+      "literal": "興",
+      "level": 1,
+      "order": 114
+    },
+    {
+      "literal": "源",
+      "level": 1,
+      "order": 115
+    },
+    {
+      "literal": "儀",
+      "level": 1,
+      "order": 116
+    },
+    {
+      "literal": "創",
+      "level": 1,
+      "order": 117
+    },
+    {
+      "literal": "障",
+      "level": 1,
+      "order": 118
+    },
+    {
+      "literal": "継",
+      "level": 1,
+      "order": 119
+    },
+    {
+      "literal": "筋",
+      "level": 1,
+      "order": 120
+    },
+    {
+      "literal": "闘",
+      "level": 1,
+      "order": 121
+    },
+    {
+      "literal": "葬",
+      "level": 1,
+      "order": 122
+    },
+    {
+      "literal": "避",
+      "level": 1,
+      "order": 123
+    },
+    {
+      "literal": "司",
+      "level": 1,
+      "order": 124
+    },
+    {
+      "literal": "康",
+      "level": 1,
+      "order": 125
+    },
+    {
+      "literal": "善",
+      "level": 1,
+      "order": 126
+    },
+    {
+      "literal": "逮",
+      "level": 1,
+      "order": 127
+    },
+    {
+      "literal": "迫",
+      "level": 1,
+      "order": 128
+    },
+    {
+      "literal": "惑",
+      "level": 1,
+      "order": 129
+    },
+    {
+      "literal": "崩",
+      "level": 1,
+      "order": 130
+    },
+    {
+      "literal": "紀",
+      "level": 1,
+      "order": 131
+    },
+    {
+      "literal": "聴",
+      "level": 1,
+      "order": 132
+    },
+    {
+      "literal": "脱",
+      "level": 1,
+      "order": 133
+    },
+    {
+      "literal": "級",
+      "level": 1,
+      "order": 134
+    },
+    {
+      "literal": "博",
+      "level": 1,
+      "order": 135
+    },
+    {
+      "literal": "締",
+      "level": 1,
+      "order": 136
+    },
+    {
+      "literal": "救",
+      "level": 1,
+      "order": 137
+    },
+    {
+      "literal": "執",
+      "level": 1,
+      "order": 138
+    },
+    {
+      "literal": "房",
+      "level": 1,
+      "order": 139
+    },
+    {
+      "literal": "撤",
+      "level": 1,
+      "order": 140
+    },
+    {
+      "literal": "削",
+      "level": 1,
+      "order": 141
+    },
+    {
+      "literal": "密",
+      "level": 1,
+      "order": 142
+    },
+    {
+      "literal": "措",
+      "level": 1,
+      "order": 143
+    },
+    {
+      "literal": "志",
+      "level": 1,
+      "order": 144
+    },
+    {
+      "literal": "載",
+      "level": 1,
+      "order": 145
+    },
+    {
+      "literal": "陣",
+      "level": 1,
+      "order": 146
+    },
+    {
+      "literal": "我",
+      "level": 1,
+      "order": 147
+    },
+    {
+      "literal": "為",
+      "level": 1,
+      "order": 148
+    },
+    {
+      "literal": "抑",
+      "level": 1,
+      "order": 149
+    },
+    {
+      "literal": "幕",
+      "level": 1,
+      "order": 150
+    },
+    {
+      "literal": "染",
+      "level": 1,
+      "order": 151
+    },
+    {
+      "literal": "奈",
+      "level": 1,
+      "order": 152
+    },
+    {
+      "literal": "傷",
+      "level": 1,
+      "order": 153
+    },
+    {
+      "literal": "択",
+      "level": 1,
+      "order": 154
+    },
+    {
+      "literal": "秀",
+      "level": 1,
+      "order": 155
+    },
+    {
+      "literal": "徴",
+      "level": 1,
+      "order": 156
+    },
+    {
+      "literal": "弾",
+      "level": 1,
+      "order": 157
+    },
+    {
+      "literal": "償",
+      "level": 1,
+      "order": 158
+    },
+    {
+      "literal": "功",
+      "level": 1,
+      "order": 159
+    },
+    {
+      "literal": "拠",
+      "level": 1,
+      "order": 160
+    },
+    {
+      "literal": "秘",
+      "level": 1,
+      "order": 161
+    },
+    {
+      "literal": "拒",
+      "level": 1,
+      "order": 162
+    },
+    {
+      "literal": "刑",
+      "level": 1,
+      "order": 163
+    },
+    {
+      "literal": "塚",
+      "level": 1,
+      "order": 164
+    },
+    {
+      "literal": "致",
+      "level": 1,
+      "order": 165
+    },
+    {
+      "literal": "繰",
+      "level": 1,
+      "order": 166
+    },
+    {
+      "literal": "尾",
+      "level": 1,
+      "order": 167
+    },
+    {
+      "literal": "描",
+      "level": 1,
+      "order": 168
+    },
+    {
+      "literal": "鈴",
+      "level": 1,
+      "order": 169
+    },
+    {
+      "literal": "盤",
+      "level": 1,
+      "order": 170
+    },
+    {
+      "literal": "項",
+      "level": 1,
+      "order": 171
+    },
+    {
+      "literal": "喪",
+      "level": 1,
+      "order": 172
+    },
+    {
+      "literal": "伴",
+      "level": 1,
+      "order": 173
+    },
+    {
+      "literal": "養",
+      "level": 1,
+      "order": 174
+    },
+    {
+      "literal": "懸",
+      "level": 1,
+      "order": 175
+    },
+    {
+      "literal": "街",
+      "level": 1,
+      "order": 176
+    },
+    {
+      "literal": "契",
+      "level": 1,
+      "order": 177
+    },
+    {
+      "literal": "掲",
+      "level": 1,
+      "order": 178
+    },
+    {
+      "literal": "躍",
+      "level": 1,
+      "order": 179
+    },
+    {
+      "literal": "棄",
+      "level": 1,
+      "order": 180
+    },
+    {
+      "literal": "邸",
+      "level": 1,
+      "order": 181
+    },
+    {
+      "literal": "縮",
+      "level": 1,
+      "order": 182
+    },
+    {
+      "literal": "還",
+      "level": 1,
+      "order": 183
+    },
+    {
+      "literal": "属",
+      "level": 1,
+      "order": 184
+    },
+    {
+      "literal": "慮",
+      "level": 1,
+      "order": 185
+    },
+    {
+      "literal": "枠",
+      "level": 1,
+      "order": 186
+    },
+    {
+      "literal": "恵",
+      "level": 1,
+      "order": 187
+    },
+    {
+      "literal": "露",
+      "level": 1,
+      "order": 188
+    },
+    {
+      "literal": "沖",
+      "level": 1,
+      "order": 189
+    },
+    {
+      "literal": "緩",
+      "level": 1,
+      "order": 190
+    },
+    {
+      "literal": "節",
+      "level": 1,
+      "order": 191
+    },
+    {
+      "literal": "需",
+      "level": 1,
+      "order": 192
+    },
+    {
+      "literal": "射",
+      "level": 1,
+      "order": 193
+    },
+    {
+      "literal": "購",
+      "level": 1,
+      "order": 194
+    },
+    {
+      "literal": "揮",
+      "level": 1,
+      "order": 195
+    },
+    {
+      "literal": "充",
+      "level": 1,
+      "order": 196
+    },
+    {
+      "literal": "貢",
+      "level": 1,
+      "order": 197
+    },
+    {
+      "literal": "鹿",
+      "level": 1,
+      "order": 198
+    },
+    {
+      "literal": "却",
+      "level": 1,
+      "order": 199
+    },
+    {
+      "literal": "端",
+      "level": 1,
+      "order": 200
+    },
+    {
+      "literal": "賃",
+      "level": 1,
+      "order": 201
+    },
+    {
+      "literal": "獲",
+      "level": 1,
+      "order": 202
+    },
+    {
+      "literal": "郡",
+      "level": 1,
+      "order": 203
+    },
+    {
+      "literal": "併",
+      "level": 1,
+      "order": 204
+    },
+    {
+      "literal": "徹",
+      "level": 1,
+      "order": 205
+    },
+    {
+      "literal": "貴",
+      "level": 1,
+      "order": 206
+    },
+    {
+      "literal": "衝",
+      "level": 1,
+      "order": 207
+    },
+    {
+      "literal": "焦",
+      "level": 1,
+      "order": 208
+    },
+    {
+      "literal": "奪",
+      "level": 1,
+      "order": 209
+    },
+    {
+      "literal": "災",
+      "level": 1,
+      "order": 210
+    },
+    {
+      "literal": "浦",
+      "level": 1,
+      "order": 211
+    },
+    {
+      "literal": "析",
+      "level": 1,
+      "order": 212
+    },
+    {
+      "literal": "譲",
+      "level": 1,
+      "order": 213
+    },
+    {
+      "literal": "称",
+      "level": 1,
+      "order": 214
+    },
+    {
+      "literal": "納",
+      "level": 1,
+      "order": 215
+    },
+    {
+      "literal": "樹",
+      "level": 1,
+      "order": 216
+    },
+    {
+      "literal": "挑",
+      "level": 1,
+      "order": 217
+    },
+    {
+      "literal": "誘",
+      "level": 1,
+      "order": 218
+    },
+    {
+      "literal": "紛",
+      "level": 1,
+      "order": 219
+    },
+    {
+      "literal": "至",
+      "level": 1,
+      "order": 220
+    },
+    {
+      "literal": "宗",
+      "level": 1,
+      "order": 221
+    },
+    {
+      "literal": "促",
+      "level": 1,
+      "order": 222
+    },
+    {
+      "literal": "慎",
+      "level": 1,
+      "order": 223
+    },
+    {
+      "literal": "控",
+      "level": 1,
+      "order": 224
+    },
+    {
+      "literal": "智",
+      "level": 1,
+      "order": 225
+    },
+    {
+      "literal": "握",
+      "level": 1,
+      "order": 226
+    },
+    {
+      "literal": "宙",
+      "level": 1,
+      "order": 227
+    },
+    {
+      "literal": "俊",
+      "level": 1,
+      "order": 228
+    },
+    {
+      "literal": "銭",
+      "level": 1,
+      "order": 229
+    },
+    {
+      "literal": "渋",
+      "level": 1,
+      "order": 230
+    },
+    {
+      "literal": "銃",
+      "level": 1,
+      "order": 231
+    },
+    {
+      "literal": "操",
+      "level": 1,
+      "order": 232
+    },
+    {
+      "literal": "携",
+      "level": 1,
+      "order": 233
+    },
+    {
+      "literal": "診",
+      "level": 1,
+      "order": 234
+    },
+    {
+      "literal": "託",
+      "level": 1,
+      "order": 235
+    },
+    {
+      "literal": "撮",
+      "level": 1,
+      "order": 236
+    },
+    {
+      "literal": "誕",
+      "level": 1,
+      "order": 237
+    },
+    {
+      "literal": "侵",
+      "level": 1,
+      "order": 238
+    },
+    {
+      "literal": "括",
+      "level": 1,
+      "order": 239
+    },
+    {
+      "literal": "謝",
+      "level": 1,
+      "order": 240
+    },
+    {
+      "literal": "駆",
+      "level": 1,
+      "order": 241
+    },
+    {
+      "literal": "透",
+      "level": 1,
+      "order": 242
+    },
+    {
+      "literal": "津",
+      "level": 1,
+      "order": 243
+    },
+    {
+      "literal": "壁",
+      "level": 1,
+      "order": 244
+    },
+    {
+      "literal": "稲",
+      "level": 1,
+      "order": 245
+    },
+    {
+      "literal": "仮",
+      "level": 1,
+      "order": 246
+    },
+    {
+      "literal": "裂",
+      "level": 1,
+      "order": 247
+    },
+    {
+      "literal": "敏",
+      "level": 1,
+      "order": 248
+    },
+    {
+      "literal": "是",
+      "level": 1,
+      "order": 249
+    },
+    {
+      "literal": "排",
+      "level": 1,
+      "order": 250
+    },
+    {
+      "literal": "裕",
+      "level": 1,
+      "order": 251
+    },
+    {
+      "literal": "堅",
+      "level": 1,
+      "order": 252
+    },
+    {
+      "literal": "訳",
+      "level": 1,
+      "order": 253
+    },
+    {
+      "literal": "芝",
+      "level": 1,
+      "order": 254
+    },
+    {
+      "literal": "綱",
+      "level": 1,
+      "order": 255
+    },
+    {
+      "literal": "典",
+      "level": 1,
+      "order": 256
+    },
+    {
+      "literal": "賀",
+      "level": 1,
+      "order": 257
+    },
+    {
+      "literal": "扱",
+      "level": 1,
+      "order": 258
+    },
+    {
+      "literal": "顧",
+      "level": 1,
+      "order": 259
+    },
+    {
+      "literal": "弘",
+      "level": 1,
+      "order": 260
+    },
+    {
+      "literal": "看",
+      "level": 1,
+      "order": 261
+    },
+    {
+      "literal": "訟",
+      "level": 1,
+      "order": 262
+    },
+    {
+      "literal": "戒",
+      "level": 1,
+      "order": 263
+    },
+    {
+      "literal": "祉",
+      "level": 1,
+      "order": 264
+    },
+    {
+      "literal": "誉",
+      "level": 1,
+      "order": 265
+    },
+    {
+      "literal": "歓",
+      "level": 1,
+      "order": 266
+    },
+    {
+      "literal": "奏",
+      "level": 1,
+      "order": 267
+    },
+    {
+      "literal": "勧",
+      "level": 1,
+      "order": 268
+    },
+    {
+      "literal": "騒",
+      "level": 1,
+      "order": 269
+    },
+    {
+      "literal": "閥",
+      "level": 1,
+      "order": 270
+    },
+    {
+      "literal": "甲",
+      "level": 1,
+      "order": 271
+    },
+    {
+      "literal": "縄",
+      "level": 1,
+      "order": 272
+    },
+    {
+      "literal": "郷",
+      "level": 1,
+      "order": 273
+    },
+    {
+      "literal": "揺",
+      "level": 1,
+      "order": 274
+    },
+    {
+      "literal": "免",
+      "level": 1,
+      "order": 275
+    },
+    {
+      "literal": "既",
+      "level": 1,
+      "order": 276
+    },
+    {
+      "literal": "薦",
+      "level": 1,
+      "order": 277
+    },
+    {
+      "literal": "隣",
+      "level": 1,
+      "order": 278
+    },
+    {
+      "literal": "華",
+      "level": 1,
+      "order": 279
+    },
+    {
+      "literal": "範",
+      "level": 1,
+      "order": 280
+    },
+    {
+      "literal": "隠",
+      "level": 1,
+      "order": 281
+    },
+    {
+      "literal": "徳",
+      "level": 1,
+      "order": 282
+    },
+    {
+      "literal": "哲",
+      "level": 1,
+      "order": 283
+    },
+    {
+      "literal": "杉",
+      "level": 1,
+      "order": 284
+    },
+    {
+      "literal": "釈",
+      "level": 1,
+      "order": 285
+    },
+    {
+      "literal": "己",
+      "level": 1,
+      "order": 286
+    },
+    {
+      "literal": "妥",
+      "level": 1,
+      "order": 287
+    },
+    {
+      "literal": "威",
+      "level": 1,
+      "order": 288
+    },
+    {
+      "literal": "豪",
+      "level": 1,
+      "order": 289
+    },
+    {
+      "literal": "熊",
+      "level": 1,
+      "order": 290
+    },
+    {
+      "literal": "滞",
+      "level": 1,
+      "order": 291
+    },
+    {
+      "literal": "微",
+      "level": 1,
+      "order": 292
+    },
+    {
+      "literal": "隆",
+      "level": 1,
+      "order": 293
+    },
+    {
+      "literal": "症",
+      "level": 1,
+      "order": 294
+    },
+    {
+      "literal": "暫",
+      "level": 1,
+      "order": 295
+    },
+    {
+      "literal": "忠",
+      "level": 1,
+      "order": 296
+    },
+    {
+      "literal": "倉",
+      "level": 1,
+      "order": 297
+    },
+    {
+      "literal": "彦",
+      "level": 1,
+      "order": 298
+    },
+    {
+      "literal": "肝",
+      "level": 1,
+      "order": 299
+    },
+    {
+      "literal": "喚",
+      "level": 1,
+      "order": 300
+    },
+    {
+      "literal": "沿",
+      "level": 1,
+      "order": 301
+    },
+    {
+      "literal": "妙",
+      "level": 1,
+      "order": 302
+    },
+    {
+      "literal": "唱",
+      "level": 1,
+      "order": 303
+    },
+    {
+      "literal": "阿",
+      "level": 1,
+      "order": 304
+    },
+    {
+      "literal": "索",
+      "level": 1,
+      "order": 305
+    },
+    {
+      "literal": "誠",
+      "level": 1,
+      "order": 306
+    },
+    {
+      "literal": "襲",
+      "level": 1,
+      "order": 307
+    },
+    {
+      "literal": "懇",
+      "level": 1,
+      "order": 308
+    },
+    {
+      "literal": "俳",
+      "level": 1,
+      "order": 309
+    },
+    {
+      "literal": "柄",
+      "level": 1,
+      "order": 310
+    },
+    {
+      "literal": "驚",
+      "level": 1,
+      "order": 311
+    },
+    {
+      "literal": "麻",
+      "level": 1,
+      "order": 312
+    },
+    {
+      "literal": "李",
+      "level": 1,
+      "order": 313
+    },
+    {
+      "literal": "浩",
+      "level": 1,
+      "order": 314
+    },
+    {
+      "literal": "剤",
+      "level": 1,
+      "order": 315
+    },
+    {
+      "literal": "瀬",
+      "level": 1,
+      "order": 316
+    },
+    {
+      "literal": "趣",
+      "level": 1,
+      "order": 317
+    },
+    {
+      "literal": "陥",
+      "level": 1,
+      "order": 318
+    },
+    {
+      "literal": "斎",
+      "level": 1,
+      "order": 319
+    },
+    {
+      "literal": "貫",
+      "level": 1,
+      "order": 320
+    },
+    {
+      "literal": "仙",
+      "level": 1,
+      "order": 321
+    },
+    {
+      "literal": "慰",
+      "level": 1,
+      "order": 322
+    },
+    {
+      "literal": "序",
+      "level": 1,
+      "order": 323
+    },
+    {
+      "literal": "旬",
+      "level": 1,
+      "order": 324
+    },
+    {
+      "literal": "兼",
+      "level": 1,
+      "order": 325
+    },
+    {
+      "literal": "聖",
+      "level": 1,
+      "order": 326
+    },
+    {
+      "literal": "旨",
+      "level": 1,
+      "order": 327
+    },
+    {
+      "literal": "即",
+      "level": 1,
+      "order": 328
+    },
+    {
+      "literal": "柳",
+      "level": 1,
+      "order": 329
+    },
+    {
+      "literal": "舎",
+      "level": 1,
+      "order": 330
+    },
+    {
+      "literal": "偽",
+      "level": 1,
+      "order": 331
+    },
+    {
+      "literal": "較",
+      "level": 1,
+      "order": 332
+    },
+    {
+      "literal": "覇",
+      "level": 1,
+      "order": 333
+    },
+    {
+      "literal": "詳",
+      "level": 1,
+      "order": 334
+    },
+    {
+      "literal": "抵",
+      "level": 1,
+      "order": 335
+    },
+    {
+      "literal": "脅",
+      "level": 1,
+      "order": 336
+    },
+    {
+      "literal": "茂",
+      "level": 1,
+      "order": 337
+    },
+    {
+      "literal": "犠",
+      "level": 1,
+      "order": 338
+    },
+    {
+      "literal": "旗",
+      "level": 1,
+      "order": 339
+    },
+    {
+      "literal": "距",
+      "level": 1,
+      "order": 340
+    },
+    {
+      "literal": "雅",
+      "level": 1,
+      "order": 341
+    },
+    {
+      "literal": "飾",
+      "level": 1,
+      "order": 342
+    },
+    {
+      "literal": "網",
+      "level": 1,
+      "order": 343
+    },
+    {
+      "literal": "竜",
+      "level": 1,
+      "order": 344
+    },
+    {
+      "literal": "詩",
+      "level": 1,
+      "order": 345
+    },
+    {
+      "literal": "繁",
+      "level": 1,
+      "order": 346
+    },
+    {
+      "literal": "翼",
+      "level": 1,
+      "order": 347
+    },
+    {
+      "literal": "潟",
+      "level": 1,
+      "order": 348
+    },
+    {
+      "literal": "敵",
+      "level": 1,
+      "order": 349
+    },
+    {
+      "literal": "魅",
+      "level": 1,
+      "order": 350
+    },
+    {
+      "literal": "嫌",
+      "level": 1,
+      "order": 351
+    },
+    {
+      "literal": "斉",
+      "level": 1,
+      "order": 352
+    },
+    {
+      "literal": "敷",
+      "level": 1,
+      "order": 353
+    },
+    {
+      "literal": "擁",
+      "level": 1,
+      "order": 354
+    },
+    {
+      "literal": "圏",
+      "level": 1,
+      "order": 355
+    },
+    {
+      "literal": "酸",
+      "level": 1,
+      "order": 356
+    },
+    {
+      "literal": "罰",
+      "level": 1,
+      "order": 357
+    },
+    {
+      "literal": "滅",
+      "level": 1,
+      "order": 358
+    },
+    {
+      "literal": "礎",
+      "level": 1,
+      "order": 359
+    },
+    {
+      "literal": "腐",
+      "level": 1,
+      "order": 360
+    },
+    {
+      "literal": "脚",
+      "level": 1,
+      "order": 361
+    },
+    {
+      "literal": "潮",
+      "level": 1,
+      "order": 362
+    },
+    {
+      "literal": "梅",
+      "level": 1,
+      "order": 363
+    },
+    {
+      "literal": "尽",
+      "level": 1,
+      "order": 364
+    },
+    {
+      "literal": "僕",
+      "level": 1,
+      "order": 365
+    },
+    {
+      "literal": "桜",
+      "level": 1,
+      "order": 366
+    },
+    {
+      "literal": "滑",
+      "level": 1,
+      "order": 367
+    },
+    {
+      "literal": "孤",
+      "level": 1,
+      "order": 368
+    },
+    {
+      "literal": "炎",
+      "level": 1,
+      "order": 369
+    },
+    {
+      "literal": "賠",
+      "level": 1,
+      "order": 370
+    },
+    {
+      "literal": "句",
+      "level": 1,
+      "order": 371
+    },
+    {
+      "literal": "鋼",
+      "level": 1,
+      "order": 372
+    },
+    {
+      "literal": "頑",
+      "level": 1,
+      "order": 373
+    },
+    {
+      "literal": "鎖",
+      "level": 1,
+      "order": 374
+    },
+    {
+      "literal": "彩",
+      "level": 1,
+      "order": 375
+    },
+    {
+      "literal": "摩",
+      "level": 1,
+      "order": 376
+    },
+    {
+      "literal": "励",
+      "level": 1,
+      "order": 377
+    },
+    {
+      "literal": "縦",
+      "level": 1,
+      "order": 378
+    },
+    {
+      "literal": "輝",
+      "level": 1,
+      "order": 379
+    },
+    {
+      "literal": "蓄",
+      "level": 1,
+      "order": 380
+    },
+    {
+      "literal": "軸",
+      "level": 1,
+      "order": 381
+    },
+    {
+      "literal": "巡",
+      "level": 1,
+      "order": 382
+    },
+    {
+      "literal": "稼",
+      "level": 1,
+      "order": 383
+    },
+    {
+      "literal": "瞬",
+      "level": 1,
+      "order": 384
+    },
+    {
+      "literal": "砲",
+      "level": 1,
+      "order": 385
+    },
+    {
+      "literal": "噴",
+      "level": 1,
+      "order": 386
+    },
+    {
+      "literal": "誇",
+      "level": 1,
+      "order": 387
+    },
+    {
+      "literal": "祥",
+      "level": 1,
+      "order": 388
+    },
+    {
+      "literal": "牲",
+      "level": 1,
+      "order": 389
+    },
+    {
+      "literal": "秩",
+      "level": 1,
+      "order": 390
+    },
+    {
+      "literal": "帝",
+      "level": 1,
+      "order": 391
+    },
+    {
+      "literal": "宏",
+      "level": 1,
+      "order": 392
+    },
+    {
+      "literal": "唆",
+      "level": 1,
+      "order": 393
+    },
+    {
+      "literal": "阻",
+      "level": 1,
+      "order": 394
+    },
+    {
+      "literal": "泰",
+      "level": 1,
+      "order": 395
+    },
+    {
+      "literal": "賄",
+      "level": 1,
+      "order": 396
+    },
+    {
+      "literal": "撲",
+      "level": 1,
+      "order": 397
+    },
+    {
+      "literal": "堀",
+      "level": 1,
+      "order": 398
+    },
+    {
+      "literal": "菊",
+      "level": 1,
+      "order": 399
+    },
+    {
+      "literal": "絞",
+      "level": 1,
+      "order": 400
+    },
+    {
+      "literal": "縁",
+      "level": 1,
+      "order": 401
+    },
+    {
+      "literal": "唯",
+      "level": 1,
+      "order": 402
+    },
+    {
+      "literal": "膨",
+      "level": 1,
+      "order": 403
+    },
+    {
+      "literal": "矢",
+      "level": 1,
+      "order": 404
+    },
+    {
+      "literal": "耐",
+      "level": 1,
+      "order": 405
+    },
+    {
+      "literal": "塾",
+      "level": 1,
+      "order": 406
+    },
+    {
+      "literal": "漏",
+      "level": 1,
+      "order": 407
+    },
+    {
+      "literal": "慶",
+      "level": 1,
+      "order": 408
+    },
+    {
+      "literal": "猛",
+      "level": 1,
+      "order": 409
+    },
+    {
+      "literal": "芳",
+      "level": 1,
+      "order": 410
+    },
+    {
+      "literal": "懲",
+      "level": 1,
+      "order": 411
+    },
+    {
+      "literal": "剣",
+      "level": 1,
+      "order": 412
+    },
+    {
+      "literal": "彰",
+      "level": 1,
+      "order": 413
+    },
+    {
+      "literal": "棋",
+      "level": 1,
+      "order": 414
+    },
+    {
+      "literal": "丁",
+      "level": 1,
+      "order": 415
+    },
+    {
+      "literal": "恒",
+      "level": 1,
+      "order": 416
+    },
+    {
+      "literal": "揚",
+      "level": 1,
+      "order": 417
+    },
+    {
+      "literal": "冒",
+      "level": 1,
+      "order": 418
+    },
+    {
+      "literal": "之",
+      "level": 1,
+      "order": 419
+    },
+    {
+      "literal": "倫",
+      "level": 1,
+      "order": 420
+    },
+    {
+      "literal": "陳",
+      "level": 1,
+      "order": 421
+    },
+    {
+      "literal": "憶",
+      "level": 1,
+      "order": 422
+    },
+    {
+      "literal": "潜",
+      "level": 1,
+      "order": 423
+    },
+    {
+      "literal": "梨",
+      "level": 1,
+      "order": 424
+    },
+    {
+      "literal": "仁",
+      "level": 1,
+      "order": 425
+    },
+    {
+      "literal": "克",
+      "level": 1,
+      "order": 426
+    },
+    {
+      "literal": "岳",
+      "level": 1,
+      "order": 427
+    },
+    {
+      "literal": "概",
+      "level": 1,
+      "order": 428
+    },
+    {
+      "literal": "拘",
+      "level": 1,
+      "order": 429
+    },
+    {
+      "literal": "墓",
+      "level": 1,
+      "order": 430
+    },
+    {
+      "literal": "黙",
+      "level": 1,
+      "order": 431
+    },
+    {
+      "literal": "須",
+      "level": 1,
+      "order": 432
+    },
+    {
+      "literal": "偏",
+      "level": 1,
+      "order": 433
+    },
+    {
+      "literal": "雰",
+      "level": 1,
+      "order": 434
+    },
+    {
+      "literal": "遇",
+      "level": 1,
+      "order": 435
+    },
+    {
+      "literal": "諮",
+      "level": 1,
+      "order": 436
+    },
+    {
+      "literal": "狭",
+      "level": 1,
+      "order": 437
+    },
+    {
+      "literal": "卓",
+      "level": 1,
+      "order": 438
+    },
+    {
+      "literal": "亀",
+      "level": 1,
+      "order": 439
+    },
+    {
+      "literal": "糧",
+      "level": 1,
+      "order": 440
+    },
+    {
+      "literal": "簿",
+      "level": 1,
+      "order": 441
+    },
+    {
+      "literal": "炉",
+      "level": 1,
+      "order": 442
+    },
+    {
+      "literal": "牧",
+      "level": 1,
+      "order": 443
+    },
+    {
+      "literal": "殊",
+      "level": 1,
+      "order": 444
+    },
+    {
+      "literal": "殖",
+      "level": 1,
+      "order": 445
+    },
+    {
+      "literal": "艦",
+      "level": 1,
+      "order": 446
+    },
+    {
+      "literal": "輩",
+      "level": 1,
+      "order": 447
+    },
+    {
+      "literal": "穴",
+      "level": 1,
+      "order": 448
+    },
+    {
+      "literal": "奇",
+      "level": 1,
+      "order": 449
+    },
+    {
+      "literal": "慢",
+      "level": 1,
+      "order": 450
+    },
+    {
+      "literal": "鶴",
+      "level": 1,
+      "order": 451
+    },
+    {
+      "literal": "謀",
+      "level": 1,
+      "order": 452
+    },
+    {
+      "literal": "暖",
+      "level": 1,
+      "order": 453
+    },
+    {
+      "literal": "昌",
+      "level": 1,
+      "order": 454
+    },
+    {
+      "literal": "拍",
+      "level": 1,
+      "order": 455
+    },
+    {
+      "literal": "朗",
+      "level": 1,
+      "order": 456
+    },
+    {
+      "literal": "寛",
+      "level": 1,
+      "order": 457
+    },
+    {
+      "literal": "覆",
+      "level": 1,
+      "order": 458
+    },
+    {
+      "literal": "胞",
+      "level": 1,
+      "order": 459
+    },
+    {
+      "literal": "泣",
+      "level": 1,
+      "order": 460
+    },
+    {
+      "literal": "隔",
+      "level": 1,
+      "order": 461
+    },
+    {
+      "literal": "浄",
+      "level": 1,
+      "order": 462
+    },
+    {
+      "literal": "没",
+      "level": 1,
+      "order": 463
+    },
+    {
+      "literal": "暇",
+      "level": 1,
+      "order": 464
+    },
+    {
+      "literal": "肺",
+      "level": 1,
+      "order": 465
+    },
+    {
+      "literal": "貞",
+      "level": 1,
+      "order": 466
+    },
+    {
+      "literal": "靖",
+      "level": 1,
+      "order": 467
+    },
+    {
+      "literal": "鑑",
+      "level": 1,
+      "order": 468
+    },
+    {
+      "literal": "飼",
+      "level": 1,
+      "order": 469
+    },
+    {
+      "literal": "陰",
+      "level": 1,
+      "order": 470
+    },
+    {
+      "literal": "銘",
+      "level": 1,
+      "order": 471
+    },
+    {
+      "literal": "随",
+      "level": 1,
+      "order": 472
+    },
+    {
+      "literal": "烈",
+      "level": 1,
+      "order": 473
+    },
+    {
+      "literal": "尋",
+      "level": 1,
+      "order": 474
+    },
+    {
+      "literal": "稿",
+      "level": 1,
+      "order": 475
+    },
+    {
+      "literal": "丹",
+      "level": 1,
+      "order": 476
+    },
+    {
+      "literal": "啓",
+      "level": 1,
+      "order": 477
+    },
+    {
+      "literal": "也",
+      "level": 1,
+      "order": 478
+    },
+    {
+      "literal": "丘",
+      "level": 1,
+      "order": 479
+    },
+    {
+      "literal": "棟",
+      "level": 1,
+      "order": 480
+    },
+    {
+      "literal": "壌",
+      "level": 1,
+      "order": 481
+    },
+    {
+      "literal": "漫",
+      "level": 1,
+      "order": 482
+    },
+    {
+      "literal": "玄",
+      "level": 1,
+      "order": 483
+    },
+    {
+      "literal": "粘",
+      "level": 1,
+      "order": 484
+    },
+    {
+      "literal": "悟",
+      "level": 1,
+      "order": 485
+    },
+    {
+      "literal": "舗",
+      "level": 1,
+      "order": 486
+    },
+    {
+      "literal": "妊",
+      "level": 1,
+      "order": 487
+    },
+    {
+      "literal": "熟",
+      "level": 1,
+      "order": 488
+    },
+    {
+      "literal": "旭",
+      "level": 1,
+      "order": 489
+    },
+    {
+      "literal": "恩",
+      "level": 1,
+      "order": 490
+    },
+    {
+      "literal": "騰",
+      "level": 1,
+      "order": 491
+    },
+    {
+      "literal": "往",
+      "level": 1,
+      "order": 492
+    },
+    {
+      "literal": "豆",
+      "level": 1,
+      "order": 493
+    },
+    {
+      "literal": "遂",
+      "level": 1,
+      "order": 494
+    },
+    {
+      "literal": "狂",
+      "level": 1,
+      "order": 495
+    },
+    {
+      "literal": "岐",
+      "level": 1,
+      "order": 496
+    },
+    {
+      "literal": "陛",
+      "level": 1,
+      "order": 497
+    },
+    {
+      "literal": "緯",
+      "level": 1,
+      "order": 498
+    },
+    {
+      "literal": "培",
+      "level": 1,
+      "order": 499
+    },
+    {
+      "literal": "衰",
+      "level": 1,
+      "order": 500
+    },
+    {
+      "literal": "艇",
+      "level": 1,
+      "order": 501
+    },
+    {
+      "literal": "屈",
+      "level": 1,
+      "order": 502
+    },
+    {
+      "literal": "径",
+      "level": 1,
+      "order": 503
+    },
+    {
+      "literal": "淡",
+      "level": 1,
+      "order": 504
+    },
+    {
+      "literal": "抽",
+      "level": 1,
+      "order": 505
+    },
+    {
+      "literal": "披",
+      "level": 1,
+      "order": 506
+    },
+    {
+      "literal": "廷",
+      "level": 1,
+      "order": 507
+    },
+    {
+      "literal": "錦",
+      "level": 1,
+      "order": 508
+    },
+    {
+      "literal": "准",
+      "level": 1,
+      "order": 509
+    },
+    {
+      "literal": "暑",
+      "level": 1,
+      "order": 510
+    },
+    {
+      "literal": "磯",
+      "level": 1,
+      "order": 511
+    },
+    {
+      "literal": "奨",
+      "level": 1,
+      "order": 512
+    },
+    {
+      "literal": "浸",
+      "level": 1,
+      "order": 513
+    },
+    {
+      "literal": "剰",
+      "level": 1,
+      "order": 514
+    },
+    {
+      "literal": "胆",
+      "level": 1,
+      "order": 515
+    },
+    {
+      "literal": "繊",
+      "level": 1,
+      "order": 516
+    },
+    {
+      "literal": "駒",
+      "level": 1,
+      "order": 517
+    },
+    {
+      "literal": "虚",
+      "level": 1,
+      "order": 518
+    },
+    {
+      "literal": "霊",
+      "level": 1,
+      "order": 519
+    },
+    {
+      "literal": "帳",
+      "level": 1,
+      "order": 520
+    },
+    {
+      "literal": "悔",
+      "level": 1,
+      "order": 521
+    },
+    {
+      "literal": "諭",
+      "level": 1,
+      "order": 522
+    },
+    {
+      "literal": "惨",
+      "level": 1,
+      "order": 523
+    },
+    {
+      "literal": "虐",
+      "level": 1,
+      "order": 524
+    },
+    {
+      "literal": "翻",
+      "level": 1,
+      "order": 525
+    },
+    {
+      "literal": "墜",
+      "level": 1,
+      "order": 526
+    },
+    {
+      "literal": "沼",
+      "level": 1,
+      "order": 527
+    },
+    {
+      "literal": "据",
+      "level": 1,
+      "order": 528
+    },
+    {
+      "literal": "肥",
+      "level": 1,
+      "order": 529
+    },
+    {
+      "literal": "徐",
+      "level": 1,
+      "order": 530
+    },
+    {
+      "literal": "糖",
+      "level": 1,
+      "order": 531
+    },
+    {
+      "literal": "搭",
+      "level": 1,
+      "order": 532
+    },
+    {
+      "literal": "盾",
+      "level": 1,
+      "order": 533
+    },
+    {
+      "literal": "脈",
+      "level": 1,
+      "order": 534
+    },
+    {
+      "literal": "滝",
+      "level": 1,
+      "order": 535
+    },
+    {
+      "literal": "軌",
+      "level": 1,
+      "order": 536
+    },
+    {
+      "literal": "俵",
+      "level": 1,
+      "order": 537
+    },
+    {
+      "literal": "妨",
+      "level": 1,
+      "order": 538
+    },
+    {
+      "literal": "擦",
+      "level": 1,
+      "order": 539
+    },
+    {
+      "literal": "鯨",
+      "level": 1,
+      "order": 540
+    },
+    {
+      "literal": "荘",
+      "level": 1,
+      "order": 541
+    },
+    {
+      "literal": "諾",
+      "level": 1,
+      "order": 542
+    },
+    {
+      "literal": "雷",
+      "level": 1,
+      "order": 543
+    },
+    {
+      "literal": "漂",
+      "level": 1,
+      "order": 544
+    },
+    {
+      "literal": "懐",
+      "level": 1,
+      "order": 545
+    },
+    {
+      "literal": "勘",
+      "level": 1,
+      "order": 546
+    },
+    {
+      "literal": "栽",
+      "level": 1,
+      "order": 547
+    },
+    {
+      "literal": "拐",
+      "level": 1,
+      "order": 548
+    },
+    {
+      "literal": "駄",
+      "level": 1,
+      "order": 549
+    },
+    {
+      "literal": "添",
+      "level": 1,
+      "order": 550
+    },
+    {
+      "literal": "冠",
+      "level": 1,
+      "order": 551
+    },
+    {
+      "literal": "斜",
+      "level": 1,
+      "order": 552
+    },
+    {
+      "literal": "鏡",
+      "level": 1,
+      "order": 553
+    },
+    {
+      "literal": "聡",
+      "level": 1,
+      "order": 554
+    },
+    {
+      "literal": "浪",
+      "level": 1,
+      "order": 555
+    },
+    {
+      "literal": "亜",
+      "level": 1,
+      "order": 556
+    },
+    {
+      "literal": "覧",
+      "level": 1,
+      "order": 557
+    },
+    {
+      "literal": "詐",
+      "level": 1,
+      "order": 558
+    },
+    {
+      "literal": "壇",
+      "level": 1,
+      "order": 559
+    },
+    {
+      "literal": "勲",
+      "level": 1,
+      "order": 560
+    },
+    {
+      "literal": "魔",
+      "level": 1,
+      "order": 561
+    },
+    {
+      "literal": "酬",
+      "level": 1,
+      "order": 562
+    },
+    {
+      "literal": "紫",
+      "level": 1,
+      "order": 563
+    },
+    {
+      "literal": "曙",
+      "level": 1,
+      "order": 564
+    },
+    {
+      "literal": "紋",
+      "level": 1,
+      "order": 565
+    },
+    {
+      "literal": "卸",
+      "level": 1,
+      "order": 566
+    },
+    {
+      "literal": "奮",
+      "level": 1,
+      "order": 567
+    },
+    {
+      "literal": "欄",
+      "level": 1,
+      "order": 568
+    },
+    {
+      "literal": "逸",
+      "level": 1,
+      "order": 569
+    },
+    {
+      "literal": "涯",
+      "level": 1,
+      "order": 570
+    },
+    {
+      "literal": "拓",
+      "level": 1,
+      "order": 571
+    },
+    {
+      "literal": "眼",
+      "level": 1,
+      "order": 572
+    },
+    {
+      "literal": "獄",
+      "level": 1,
+      "order": 573
+    },
+    {
+      "literal": "尚",
+      "level": 1,
+      "order": 574
+    },
+    {
+      "literal": "彫",
+      "level": 1,
+      "order": 575
+    },
+    {
+      "literal": "穏",
+      "level": 1,
+      "order": 576
+    },
+    {
+      "literal": "顕",
+      "level": 1,
+      "order": 577
+    },
+    {
+      "literal": "巧",
+      "level": 1,
+      "order": 578
+    },
+    {
+      "literal": "矛",
+      "level": 1,
+      "order": 579
+    },
+    {
+      "literal": "垣",
+      "level": 1,
+      "order": 580
+    },
+    {
+      "literal": "欺",
+      "level": 1,
+      "order": 581
+    },
+    {
+      "literal": "釣",
+      "level": 1,
+      "order": 582
+    },
+    {
+      "literal": "萩",
+      "level": 1,
+      "order": 583
+    },
+    {
+      "literal": "粛",
+      "level": 1,
+      "order": 584
+    },
+    {
+      "literal": "栗",
+      "level": 1,
+      "order": 585
+    },
+    {
+      "literal": "愚",
+      "level": 1,
+      "order": 586
+    },
+    {
+      "literal": "嘉",
+      "level": 1,
+      "order": 587
+    },
+    {
+      "literal": "遭",
+      "level": 1,
+      "order": 588
+    },
+    {
+      "literal": "架",
+      "level": 1,
+      "order": 589
+    },
+    {
+      "literal": "鬼",
+      "level": 1,
+      "order": 590
+    },
+    {
+      "literal": "庶",
+      "level": 1,
+      "order": 591
+    },
+    {
+      "literal": "稚",
+      "level": 1,
+      "order": 592
+    },
+    {
+      "literal": "滋",
+      "level": 1,
+      "order": 593
+    },
+    {
+      "literal": "幻",
+      "level": 1,
+      "order": 594
+    },
+    {
+      "literal": "煮",
+      "level": 1,
+      "order": 595
+    },
+    {
+      "literal": "姫",
+      "level": 1,
+      "order": 596
+    },
+    {
+      "literal": "誓",
+      "level": 1,
+      "order": 597
+    },
+    {
+      "literal": "把",
+      "level": 1,
+      "order": 598
+    },
+    {
+      "literal": "践",
+      "level": 1,
+      "order": 599
+    },
+    {
+      "literal": "呈",
+      "level": 1,
+      "order": 600
+    },
+    {
+      "literal": "疎",
+      "level": 1,
+      "order": 601
+    },
+    {
+      "literal": "仰",
+      "level": 1,
+      "order": 602
+    },
+    {
+      "literal": "剛",
+      "level": 1,
+      "order": 603
+    },
+    {
+      "literal": "疾",
+      "level": 1,
+      "order": 604
+    },
+    {
+      "literal": "征",
+      "level": 1,
+      "order": 605
+    },
+    {
+      "literal": "砕",
+      "level": 1,
+      "order": 606
+    },
+    {
+      "literal": "謡",
+      "level": 1,
+      "order": 607
+    },
+    {
+      "literal": "嫁",
+      "level": 1,
+      "order": 608
+    },
+    {
+      "literal": "謙",
+      "level": 1,
+      "order": 609
+    },
+    {
+      "literal": "后",
+      "level": 1,
+      "order": 610
+    },
+    {
+      "literal": "嘆",
+      "level": 1,
+      "order": 611
+    },
+    {
+      "literal": "菌",
+      "level": 1,
+      "order": 612
+    },
+    {
+      "literal": "鎌",
+      "level": 1,
+      "order": 613
+    },
+    {
+      "literal": "巣",
+      "level": 1,
+      "order": 614
+    },
+    {
+      "literal": "頻",
+      "level": 1,
+      "order": 615
+    },
+    {
+      "literal": "琴",
+      "level": 1,
+      "order": 616
+    },
+    {
+      "literal": "班",
+      "level": 1,
+      "order": 617
+    },
+    {
+      "literal": "棚",
+      "level": 1,
+      "order": 618
+    },
+    {
+      "literal": "潔",
+      "level": 1,
+      "order": 619
+    },
+    {
+      "literal": "酷",
+      "level": 1,
+      "order": 620
+    },
+    {
+      "literal": "宰",
+      "level": 1,
+      "order": 621
+    },
+    {
+      "literal": "廊",
+      "level": 1,
+      "order": 622
+    },
+    {
+      "literal": "寂",
+      "level": 1,
+      "order": 623
+    },
+    {
+      "literal": "辰",
+      "level": 1,
+      "order": 624
+    },
+    {
+      "literal": "霞",
+      "level": 1,
+      "order": 625
+    },
+    {
+      "literal": "伏",
+      "level": 1,
+      "order": 626
+    },
+    {
+      "literal": "碁",
+      "level": 1,
+      "order": 627
+    },
+    {
+      "literal": "俗",
+      "level": 1,
+      "order": 628
+    },
+    {
+      "literal": "漠",
+      "level": 1,
+      "order": 629
+    },
+    {
+      "literal": "邪",
+      "level": 1,
+      "order": 630
+    },
+    {
+      "literal": "晶",
+      "level": 1,
+      "order": 631
+    },
+    {
+      "literal": "墨",
+      "level": 1,
+      "order": 632
+    },
+    {
+      "literal": "鎮",
+      "level": 1,
+      "order": 633
+    },
+    {
+      "literal": "洞",
+      "level": 1,
+      "order": 634
+    },
+    {
+      "literal": "履",
+      "level": 1,
+      "order": 635
+    },
+    {
+      "literal": "劣",
+      "level": 1,
+      "order": 636
+    },
+    {
+      "literal": "那",
+      "level": 1,
+      "order": 637
+    },
+    {
+      "literal": "殴",
+      "level": 1,
+      "order": 638
+    },
+    {
+      "literal": "娠",
+      "level": 1,
+      "order": 639
+    },
+    {
+      "literal": "奉",
+      "level": 1,
+      "order": 640
+    },
+    {
+      "literal": "憂",
+      "level": 1,
+      "order": 641
+    },
+    {
+      "literal": "朴",
+      "level": 1,
+      "order": 642
+    },
+    {
+      "literal": "亭",
+      "level": 1,
+      "order": 643
+    },
+    {
+      "literal": "淳",
+      "level": 1,
+      "order": 644
+    },
+    {
+      "literal": "怪",
+      "level": 1,
+      "order": 645
+    },
+    {
+      "literal": "鳩",
+      "level": 1,
+      "order": 646
+    },
+    {
+      "literal": "酔",
+      "level": 1,
+      "order": 647
+    },
+    {
+      "literal": "惜",
+      "level": 1,
+      "order": 648
+    },
+    {
+      "literal": "穫",
+      "level": 1,
+      "order": 649
+    },
+    {
+      "literal": "佳",
+      "level": 1,
+      "order": 650
+    },
+    {
+      "literal": "潤",
+      "level": 1,
+      "order": 651
+    },
+    {
+      "literal": "悼",
+      "level": 1,
+      "order": 652
+    },
+    {
+      "literal": "乏",
+      "level": 1,
+      "order": 653
+    },
+    {
+      "literal": "該",
+      "level": 1,
+      "order": 654
+    },
+    {
+      "literal": "赴",
+      "level": 1,
+      "order": 655
+    },
+    {
+      "literal": "桑",
+      "level": 1,
+      "order": 656
+    },
+    {
+      "literal": "桂",
+      "level": 1,
+      "order": 657
+    },
+    {
+      "literal": "髄",
+      "level": 1,
+      "order": 658
+    },
+    {
+      "literal": "虎",
+      "level": 1,
+      "order": 659
+    },
+    {
+      "literal": "盆",
+      "level": 1,
+      "order": 660
+    },
+    {
+      "literal": "晋",
+      "level": 1,
+      "order": 661
+    },
+    {
+      "literal": "穂",
+      "level": 1,
+      "order": 662
+    },
+    {
+      "literal": "壮",
+      "level": 1,
+      "order": 663
+    },
+    {
+      "literal": "堤",
+      "level": 1,
+      "order": 664
+    },
+    {
+      "literal": "飢",
+      "level": 1,
+      "order": 665
+    },
+    {
+      "literal": "傍",
+      "level": 1,
+      "order": 666
+    },
+    {
+      "literal": "疫",
+      "level": 1,
+      "order": 667
+    },
+    {
+      "literal": "累",
+      "level": 1,
+      "order": 668
+    },
+    {
+      "literal": "痴",
+      "level": 1,
+      "order": 669
+    },
+    {
+      "literal": "搬",
+      "level": 1,
+      "order": 670
+    },
+    {
+      "literal": "晃",
+      "level": 1,
+      "order": 671
+    },
+    {
+      "literal": "癒",
+      "level": 1,
+      "order": 672
+    },
+    {
+      "literal": "桐",
+      "level": 1,
+      "order": 673
+    },
+    {
+      "literal": "寸",
+      "level": 1,
+      "order": 674
+    },
+    {
+      "literal": "郭",
+      "level": 1,
+      "order": 675
+    },
+    {
+      "literal": "尿",
+      "level": 1,
+      "order": 676
+    },
+    {
+      "literal": "凶",
+      "level": 1,
+      "order": 677
+    },
+    {
+      "literal": "吐",
+      "level": 1,
+      "order": 678
+    },
+    {
+      "literal": "宴",
+      "level": 1,
+      "order": 679
+    },
+    {
+      "literal": "鷹",
+      "level": 1,
+      "order": 680
+    },
+    {
+      "literal": "賓",
+      "level": 1,
+      "order": 681
+    },
+    {
+      "literal": "虜",
+      "level": 1,
+      "order": 682
+    },
+    {
+      "literal": "陶",
+      "level": 1,
+      "order": 683
+    },
+    {
+      "literal": "鐘",
+      "level": 1,
+      "order": 684
+    },
+    {
+      "literal": "憾",
+      "level": 1,
+      "order": 685
+    },
+    {
+      "literal": "猪",
+      "level": 1,
+      "order": 686
+    },
+    {
+      "literal": "紘",
+      "level": 1,
+      "order": 687
+    },
+    {
+      "literal": "磁",
+      "level": 1,
+      "order": 688
+    },
+    {
+      "literal": "弥",
+      "level": 1,
+      "order": 689
+    },
+    {
+      "literal": "昆",
+      "level": 1,
+      "order": 690
+    },
+    {
+      "literal": "粗",
+      "level": 1,
+      "order": 691
+    },
+    {
+      "literal": "訂",
+      "level": 1,
+      "order": 692
+    },
+    {
+      "literal": "芽",
+      "level": 1,
+      "order": 693
+    },
+    {
+      "literal": "庄",
+      "level": 1,
+      "order": 694
+    },
+    {
+      "literal": "傘",
+      "level": 1,
+      "order": 695
+    },
+    {
+      "literal": "敦",
+      "level": 1,
+      "order": 696
+    },
+    {
+      "literal": "騎",
+      "level": 1,
+      "order": 697
+    },
+    {
+      "literal": "寧",
+      "level": 1,
+      "order": 698
+    },
+    {
+      "literal": "循",
+      "level": 1,
+      "order": 699
+    },
+    {
+      "literal": "忍",
+      "level": 1,
+      "order": 700
+    },
+    {
+      "literal": "怠",
+      "level": 1,
+      "order": 701
+    },
+    {
+      "literal": "如",
+      "level": 1,
+      "order": 702
+    },
+    {
+      "literal": "寮",
+      "level": 1,
+      "order": 703
+    },
+    {
+      "literal": "祐",
+      "level": 1,
+      "order": 704
+    },
+    {
+      "literal": "鵬",
+      "level": 1,
+      "order": 705
+    },
+    {
+      "literal": "鉛",
+      "level": 1,
+      "order": 706
+    },
+    {
+      "literal": "珠",
+      "level": 1,
+      "order": 707
+    },
+    {
+      "literal": "凝",
+      "level": 1,
+      "order": 708
+    },
+    {
+      "literal": "苗",
+      "level": 1,
+      "order": 709
+    },
+    {
+      "literal": "獣",
+      "level": 1,
+      "order": 710
+    },
+    {
+      "literal": "哀",
+      "level": 1,
+      "order": 711
+    },
+    {
+      "literal": "跳",
+      "level": 1,
+      "order": 712
+    },
+    {
+      "literal": "匠",
+      "level": 1,
+      "order": 713
+    },
+    {
+      "literal": "垂",
+      "level": 1,
+      "order": 714
+    },
+    {
+      "literal": "蛇",
+      "level": 1,
+      "order": 715
+    },
+    {
+      "literal": "澄",
+      "level": 1,
+      "order": 716
+    },
+    {
+      "literal": "縫",
+      "level": 1,
+      "order": 717
+    },
+    {
+      "literal": "僧",
+      "level": 1,
+      "order": 718
+    },
+    {
+      "literal": "眺",
+      "level": 1,
+      "order": 719
+    },
+    {
+      "literal": "亘",
+      "level": 1,
+      "order": 720
+    },
+    {
+      "literal": "呉",
+      "level": 1,
+      "order": 721
+    },
+    {
+      "literal": "凡",
+      "level": 1,
+      "order": 722
+    },
+    {
+      "literal": "憩",
+      "level": 1,
+      "order": 723
+    },
+    {
+      "literal": "媛",
+      "level": 1,
+      "order": 724
+    },
+    {
+      "literal": "溝",
+      "level": 1,
+      "order": 725
+    },
+    {
+      "literal": "恭",
+      "level": 1,
+      "order": 726
+    },
+    {
+      "literal": "刈",
+      "level": 1,
+      "order": 727
+    },
+    {
+      "literal": "睡",
+      "level": 1,
+      "order": 728
+    },
+    {
+      "literal": "錯",
+      "level": 1,
+      "order": 729
+    },
+    {
+      "literal": "伯",
+      "level": 1,
+      "order": 730
+    },
+    {
+      "literal": "笹",
+      "level": 1,
+      "order": 731
+    },
+    {
+      "literal": "穀",
+      "level": 1,
+      "order": 732
+    },
+    {
+      "literal": "陵",
+      "level": 1,
+      "order": 733
+    },
+    {
+      "literal": "霧",
+      "level": 1,
+      "order": 734
+    },
+    {
+      "literal": "魂",
+      "level": 1,
+      "order": 735
+    },
+    {
+      "literal": "弊",
+      "level": 1,
+      "order": 736
+    },
+    {
+      "literal": "妃",
+      "level": 1,
+      "order": 737
+    },
+    {
+      "literal": "舶",
+      "level": 1,
+      "order": 738
+    },
+    {
+      "literal": "餓",
+      "level": 1,
+      "order": 739
+    },
+    {
+      "literal": "窮",
+      "level": 1,
+      "order": 740
+    },
+    {
+      "literal": "掌",
+      "level": 1,
+      "order": 741
+    },
+    {
+      "literal": "麗",
+      "level": 1,
+      "order": 742
+    },
+    {
+      "literal": "綾",
+      "level": 1,
+      "order": 743
+    },
+    {
+      "literal": "臭",
+      "level": 1,
+      "order": 744
+    },
+    {
+      "literal": "悦",
+      "level": 1,
+      "order": 745
+    },
+    {
+      "literal": "刃",
+      "level": 1,
+      "order": 746
+    },
+    {
+      "literal": "縛",
+      "level": 1,
+      "order": 747
+    },
+    {
+      "literal": "暦",
+      "level": 1,
+      "order": 748
+    },
+    {
+      "literal": "宜",
+      "level": 1,
+      "order": 749
+    },
+    {
+      "literal": "盲",
+      "level": 1,
+      "order": 750
+    },
+    {
+      "literal": "粋",
+      "level": 1,
+      "order": 751
+    },
+    {
+      "literal": "辱",
+      "level": 1,
+      "order": 752
+    },
+    {
+      "literal": "毅",
+      "level": 1,
+      "order": 753
+    },
+    {
+      "literal": "轄",
+      "level": 1,
+      "order": 754
+    },
+    {
+      "literal": "猿",
+      "level": 1,
+      "order": 755
+    },
+    {
+      "literal": "弦",
+      "level": 1,
+      "order": 756
+    },
+    {
+      "literal": "稔",
+      "level": 1,
+      "order": 757
+    },
+    {
+      "literal": "窒",
+      "level": 1,
+      "order": 758
+    },
+    {
+      "literal": "炊",
+      "level": 1,
+      "order": 759
+    },
+    {
+      "literal": "洪",
+      "level": 1,
+      "order": 760
+    },
+    {
+      "literal": "摂",
+      "level": 1,
+      "order": 761
+    },
+    {
+      "literal": "飽",
+      "level": 1,
+      "order": 762
+    },
+    {
+      "literal": "冗",
+      "level": 1,
+      "order": 763
+    },
+    {
+      "literal": "桃",
+      "level": 1,
+      "order": 764
+    },
+    {
+      "literal": "狩",
+      "level": 1,
+      "order": 765
+    },
+    {
+      "literal": "朱",
+      "level": 1,
+      "order": 766
+    },
+    {
+      "literal": "渦",
+      "level": 1,
+      "order": 767
+    },
+    {
+      "literal": "紳",
+      "level": 1,
+      "order": 768
+    },
+    {
+      "literal": "枢",
+      "level": 1,
+      "order": 769
+    },
+    {
+      "literal": "碑",
+      "level": 1,
+      "order": 770
+    },
+    {
+      "literal": "鍛",
+      "level": 1,
+      "order": 771
+    },
+    {
+      "literal": "刀",
+      "level": 1,
+      "order": 772
+    },
+    {
+      "literal": "鼓",
+      "level": 1,
+      "order": 773
+    },
+    {
+      "literal": "裸",
+      "level": 1,
+      "order": 774
+    },
+    {
+      "literal": "猶",
+      "level": 1,
+      "order": 775
+    },
+    {
+      "literal": "塊",
+      "level": 1,
+      "order": 776
+    },
+    {
+      "literal": "旋",
+      "level": 1,
+      "order": 777
+    },
+    {
+      "literal": "弓",
+      "level": 1,
+      "order": 778
+    },
+    {
+      "literal": "幣",
+      "level": 1,
+      "order": 779
+    },
+    {
+      "literal": "膜",
+      "level": 1,
+      "order": 780
+    },
+    {
+      "literal": "扇",
+      "level": 1,
+      "order": 781
+    },
+    {
+      "literal": "腸",
+      "level": 1,
+      "order": 782
+    },
+    {
+      "literal": "槽",
+      "level": 1,
+      "order": 783
+    },
+    {
+      "literal": "慈",
+      "level": 1,
+      "order": 784
+    },
+    {
+      "literal": "楊",
+      "level": 1,
+      "order": 785
+    },
+    {
+      "literal": "伐",
+      "level": 1,
+      "order": 786
+    },
+    {
+      "literal": "駿",
+      "level": 1,
+      "order": 787
+    },
+    {
+      "literal": "漬",
+      "level": 1,
+      "order": 788
+    },
+    {
+      "literal": "糾",
+      "level": 1,
+      "order": 789
+    },
+    {
+      "literal": "亮",
+      "level": 1,
+      "order": 790
+    },
+    {
+      "literal": "墳",
+      "level": 1,
+      "order": 791
+    },
+    {
+      "literal": "坪",
+      "level": 1,
+      "order": 792
+    },
+    {
+      "literal": "紺",
+      "level": 1,
+      "order": 793
+    },
+    {
+      "literal": "娯",
+      "level": 1,
+      "order": 794
+    },
+    {
+      "literal": "椿",
+      "level": 1,
+      "order": 795
+    },
+    {
+      "literal": "舌",
+      "level": 1,
+      "order": 796
+    },
+    {
+      "literal": "羅",
+      "level": 1,
+      "order": 797
+    },
+    {
+      "literal": "峡",
+      "level": 1,
+      "order": 798
+    },
+    {
+      "literal": "俸",
+      "level": 1,
+      "order": 799
+    },
+    {
+      "literal": "厘",
+      "level": 1,
+      "order": 800
+    },
+    {
+      "literal": "峰",
+      "level": 1,
+      "order": 801
+    },
+    {
+      "literal": "圭",
+      "level": 1,
+      "order": 802
+    },
+    {
+      "literal": "醸",
+      "level": 1,
+      "order": 803
+    },
+    {
+      "literal": "蓮",
+      "level": 1,
+      "order": 804
+    },
+    {
+      "literal": "弔",
+      "level": 1,
+      "order": 805
+    },
+    {
+      "literal": "乙",
+      "level": 1,
+      "order": 806
+    },
+    {
+      "literal": "汁",
+      "level": 1,
+      "order": 807
+    },
+    {
+      "literal": "尼",
+      "level": 1,
+      "order": 808
+    },
+    {
+      "literal": "遍",
+      "level": 1,
+      "order": 809
+    },
+    {
+      "literal": "衡",
+      "level": 1,
+      "order": 810
+    },
+    {
+      "literal": "薫",
+      "level": 1,
+      "order": 811
+    },
+    {
+      "literal": "猟",
+      "level": 1,
+      "order": 812
+    },
+    {
+      "literal": "羊",
+      "level": 1,
+      "order": 813
+    },
+    {
+      "literal": "款",
+      "level": 1,
+      "order": 814
+    },
+    {
+      "literal": "閲",
+      "level": 1,
+      "order": 815
+    },
+    {
+      "literal": "偵",
+      "level": 1,
+      "order": 816
+    },
+    {
+      "literal": "喝",
+      "level": 1,
+      "order": 817
+    },
+    {
+      "literal": "敢",
+      "level": 1,
+      "order": 818
+    },
+    {
+      "literal": "胎",
+      "level": 1,
+      "order": 819
+    },
+    {
+      "literal": "酵",
+      "level": 1,
+      "order": 820
+    },
+    {
+      "literal": "憤",
+      "level": 1,
+      "order": 821
+    },
+    {
+      "literal": "豚",
+      "level": 1,
+      "order": 822
+    },
+    {
+      "literal": "遮",
+      "level": 1,
+      "order": 823
+    },
+    {
+      "literal": "扉",
+      "level": 1,
+      "order": 824
+    },
+    {
+      "literal": "硫",
+      "level": 1,
+      "order": 825
+    },
+    {
+      "literal": "赦",
+      "level": 1,
+      "order": 826
+    },
+    {
+      "literal": "窃",
+      "level": 1,
+      "order": 827
+    },
+    {
+      "literal": "泡",
+      "level": 1,
+      "order": 828
+    },
+    {
+      "literal": "瑞",
+      "level": 1,
+      "order": 829
+    },
+    {
+      "literal": "又",
+      "level": 1,
+      "order": 830
+    },
+    {
+      "literal": "慨",
+      "level": 1,
+      "order": 831
+    },
+    {
+      "literal": "紡",
+      "level": 1,
+      "order": 832
+    },
+    {
+      "literal": "恨",
+      "level": 1,
+      "order": 833
+    },
+    {
+      "literal": "肪",
+      "level": 1,
+      "order": 834
+    },
+    {
+      "literal": "扶",
+      "level": 1,
+      "order": 835
+    },
+    {
+      "literal": "戯",
+      "level": 1,
+      "order": 836
+    },
+    {
+      "literal": "伍",
+      "level": 1,
+      "order": 837
+    },
+    {
+      "literal": "忌",
+      "level": 1,
+      "order": 838
+    },
+    {
+      "literal": "濁",
+      "level": 1,
+      "order": 839
+    },
+    {
+      "literal": "奔",
+      "level": 1,
+      "order": 840
+    },
+    {
+      "literal": "斗",
+      "level": 1,
+      "order": 841
+    },
+    {
+      "literal": "蘭",
+      "level": 1,
+      "order": 842
+    },
+    {
+      "literal": "迅",
+      "level": 1,
+      "order": 843
+    },
+    {
+      "literal": "肖",
+      "level": 1,
+      "order": 844
+    },
+    {
+      "literal": "鉢",
+      "level": 1,
+      "order": 845
+    },
+    {
+      "literal": "朽",
+      "level": 1,
+      "order": 846
+    },
+    {
+      "literal": "殻",
+      "level": 1,
+      "order": 847
+    },
+    {
+      "literal": "享",
+      "level": 1,
+      "order": 848
+    },
+    {
+      "literal": "秦",
+      "level": 1,
+      "order": 849
+    },
+    {
+      "literal": "茅",
+      "level": 1,
+      "order": 850
+    },
+    {
+      "literal": "藩",
+      "level": 1,
+      "order": 851
+    },
+    {
+      "literal": "沙",
+      "level": 1,
+      "order": 852
+    },
+    {
+      "literal": "輔",
+      "level": 1,
+      "order": 853
+    },
+    {
+      "literal": "媒",
+      "level": 1,
+      "order": 854
+    },
+    {
+      "literal": "鶏",
+      "level": 1,
+      "order": 855
+    },
+    {
+      "literal": "禅",
+      "level": 1,
+      "order": 856
+    },
+    {
+      "literal": "嘱",
+      "level": 1,
+      "order": 857
+    },
+    {
+      "literal": "胴",
+      "level": 1,
+      "order": 858
+    },
+    {
+      "literal": "迭",
+      "level": 1,
+      "order": 859
+    },
+    {
+      "literal": "挿",
+      "level": 1,
+      "order": 860
+    },
+    {
+      "literal": "嵐",
+      "level": 1,
+      "order": 861
+    },
+    {
+      "literal": "椎",
+      "level": 1,
+      "order": 862
+    },
+    {
+      "literal": "絹",
+      "level": 1,
+      "order": 863
+    },
+    {
+      "literal": "陪",
+      "level": 1,
+      "order": 864
+    },
+    {
+      "literal": "剖",
+      "level": 1,
+      "order": 865
+    },
+    {
+      "literal": "譜",
+      "level": 1,
+      "order": 866
+    },
+    {
+      "literal": "郁",
+      "level": 1,
+      "order": 867
+    },
+    {
+      "literal": "悠",
+      "level": 1,
+      "order": 868
+    },
+    {
+      "literal": "淑",
+      "level": 1,
+      "order": 869
+    },
+    {
+      "literal": "帆",
+      "level": 1,
+      "order": 870
+    },
+    {
+      "literal": "暁",
+      "level": 1,
+      "order": 871
+    },
+    {
+      "literal": "傑",
+      "level": 1,
+      "order": 872
+    },
+    {
+      "literal": "楠",
+      "level": 1,
+      "order": 873
+    },
+    {
+      "literal": "笛",
+      "level": 1,
+      "order": 874
+    },
+    {
+      "literal": "玲",
+      "level": 1,
+      "order": 875
+    },
+    {
+      "literal": "奴",
+      "level": 1,
+      "order": 876
+    },
+    {
+      "literal": "錠",
+      "level": 1,
+      "order": 877
+    },
+    {
+      "literal": "拳",
+      "level": 1,
+      "order": 878
+    },
+    {
+      "literal": "翔",
+      "level": 1,
+      "order": 879
+    },
+    {
+      "literal": "遷",
+      "level": 1,
+      "order": 880
+    },
+    {
+      "literal": "拙",
+      "level": 1,
+      "order": 881
+    },
+    {
+      "literal": "侍",
+      "level": 1,
+      "order": 882
+    },
+    {
+      "literal": "尺",
+      "level": 1,
+      "order": 883
+    },
+    {
+      "literal": "峠",
+      "level": 1,
+      "order": 884
+    },
+    {
+      "literal": "篤",
+      "level": 1,
+      "order": 885
+    },
+    {
+      "literal": "肇",
+      "level": 1,
+      "order": 886
+    },
+    {
+      "literal": "渇",
+      "level": 1,
+      "order": 887
+    },
+    {
+      "literal": "叔",
+      "level": 1,
+      "order": 888
+    },
+    {
+      "literal": "雌",
+      "level": 1,
+      "order": 889
+    },
+    {
+      "literal": "亨",
+      "level": 1,
+      "order": 890
+    },
+    {
+      "literal": "堪",
+      "level": 1,
+      "order": 891
+    },
+    {
+      "literal": "叙",
+      "level": 1,
+      "order": 892
+    },
+    {
+      "literal": "酢",
+      "level": 1,
+      "order": 893
+    },
+    {
+      "literal": "吟",
+      "level": 1,
+      "order": 894
+    },
+    {
+      "literal": "逓",
+      "level": 1,
+      "order": 895
+    },
+    {
+      "literal": "嶺",
+      "level": 1,
+      "order": 896
+    },
+    {
+      "literal": "甚",
+      "level": 1,
+      "order": 897
+    },
+    {
+      "literal": "喬",
+      "level": 1,
+      "order": 898
+    },
+    {
+      "literal": "崇",
+      "level": 1,
+      "order": 899
+    },
+    {
+      "literal": "漆",
+      "level": 1,
+      "order": 900
+    },
+    {
+      "literal": "岬",
+      "level": 1,
+      "order": 901
+    },
+    {
+      "literal": "癖",
+      "level": 1,
+      "order": 902
+    },
+    {
+      "literal": "愉",
+      "level": 1,
+      "order": 903
+    },
+    {
+      "literal": "寅",
+      "level": 1,
+      "order": 904
+    },
+    {
+      "literal": "礁",
+      "level": 1,
+      "order": 905
+    },
+    {
+      "literal": "乃",
+      "level": 1,
+      "order": 906
+    },
+    {
+      "literal": "洲",
+      "level": 1,
+      "order": 907
+    },
+    {
+      "literal": "屯",
+      "level": 1,
+      "order": 908
+    },
+    {
+      "literal": "樺",
+      "level": 1,
+      "order": 909
+    },
+    {
+      "literal": "槙",
+      "level": 1,
+      "order": 910
+    },
+    {
+      "literal": "姻",
+      "level": 1,
+      "order": 911
+    },
+    {
+      "literal": "巌",
+      "level": 1,
+      "order": 912
+    },
+    {
+      "literal": "擬",
+      "level": 1,
+      "order": 913
+    },
+    {
+      "literal": "塀",
+      "level": 1,
+      "order": 914
+    },
+    {
+      "literal": "唇",
+      "level": 1,
+      "order": 915
+    },
+    {
+      "literal": "睦",
+      "level": 1,
+      "order": 916
+    },
+    {
+      "literal": "閑",
+      "level": 1,
+      "order": 917
+    },
+    {
+      "literal": "胡",
+      "level": 1,
+      "order": 918
+    },
+    {
+      "literal": "幽",
+      "level": 1,
+      "order": 919
+    },
+    {
+      "literal": "峻",
+      "level": 1,
+      "order": 920
+    },
+    {
+      "literal": "曹",
+      "level": 1,
+      "order": 921
+    },
+    {
+      "literal": "詠",
+      "level": 1,
+      "order": 922
+    },
+    {
+      "literal": "卑",
+      "level": 1,
+      "order": 923
+    },
+    {
+      "literal": "侮",
+      "level": 1,
+      "order": 924
+    },
+    {
+      "literal": "鋳",
+      "level": 1,
+      "order": 925
+    },
+    {
+      "literal": "抹",
+      "level": 1,
+      "order": 926
+    },
+    {
+      "literal": "尉",
+      "level": 1,
+      "order": 927
+    },
+    {
+      "literal": "槻",
+      "level": 1,
+      "order": 928
+    },
+    {
+      "literal": "隷",
+      "level": 1,
+      "order": 929
+    },
+    {
+      "literal": "禍",
+      "level": 1,
+      "order": 930
+    },
+    {
+      "literal": "蝶",
+      "level": 1,
+      "order": 931
+    },
+    {
+      "literal": "酪",
+      "level": 1,
+      "order": 932
+    },
+    {
+      "literal": "茎",
+      "level": 1,
+      "order": 933
+    },
+    {
+      "literal": "帥",
+      "level": 1,
+      "order": 934
+    },
+    {
+      "literal": "逝",
+      "level": 1,
+      "order": 935
+    },
+    {
+      "literal": "汽",
+      "level": 1,
+      "order": 936
+    },
+    {
+      "literal": "琢",
+      "level": 1,
+      "order": 937
+    },
+    {
+      "literal": "匿",
+      "level": 1,
+      "order": 938
+    },
+    {
+      "literal": "襟",
+      "level": 1,
+      "order": 939
+    },
+    {
+      "literal": "蛍",
+      "level": 1,
+      "order": 940
+    },
+    {
+      "literal": "蕉",
+      "level": 1,
+      "order": 941
+    },
+    {
+      "literal": "寡",
+      "level": 1,
+      "order": 942
+    },
+    {
+      "literal": "琉",
+      "level": 1,
+      "order": 943
+    },
+    {
+      "literal": "痢",
+      "level": 1,
+      "order": 944
+    },
+    {
+      "literal": "庸",
+      "level": 1,
+      "order": 945
+    },
+    {
+      "literal": "朋",
+      "level": 1,
+      "order": 946
+    },
+    {
+      "literal": "坑",
+      "level": 1,
+      "order": 947
+    },
+    {
+      "literal": "藍",
+      "level": 1,
+      "order": 948
+    },
+    {
+      "literal": "賊",
+      "level": 1,
+      "order": 949
+    },
+    {
+      "literal": "搾",
+      "level": 1,
+      "order": 950
+    },
+    {
+      "literal": "畔",
+      "level": 1,
+      "order": 951
+    },
+    {
+      "literal": "遼",
+      "level": 1,
+      "order": 952
+    },
+    {
+      "literal": "唄",
+      "level": 1,
+      "order": 953
+    },
+    {
+      "literal": "孔",
+      "level": 1,
+      "order": 954
+    },
+    {
+      "literal": "橘",
+      "level": 1,
+      "order": 955
+    },
+    {
+      "literal": "漱",
+      "level": 1,
+      "order": 956
+    },
+    {
+      "literal": "呂",
+      "level": 1,
+      "order": 957
+    },
+    {
+      "literal": "拷",
+      "level": 1,
+      "order": 958
+    },
+    {
+      "literal": "嬢",
+      "level": 1,
+      "order": 959
+    },
+    {
+      "literal": "苑",
+      "level": 1,
+      "order": 960
+    },
+    {
+      "literal": "巽",
+      "level": 1,
+      "order": 961
+    },
+    {
+      "literal": "杜",
+      "level": 1,
+      "order": 962
+    },
+    {
+      "literal": "渓",
+      "level": 1,
+      "order": 963
+    },
+    {
+      "literal": "翁",
+      "level": 1,
+      "order": 964
+    },
+    {
+      "literal": "廉",
+      "level": 1,
+      "order": 965
+    },
+    {
+      "literal": "謹",
+      "level": 1,
+      "order": 966
+    },
+    {
+      "literal": "瞳",
+      "level": 1,
+      "order": 967
+    },
+    {
+      "literal": "湧",
+      "level": 1,
+      "order": 968
+    },
+    {
+      "literal": "欣",
+      "level": 1,
+      "order": 969
+    },
+    {
+      "literal": "窯",
+      "level": 1,
+      "order": 970
+    },
+    {
+      "literal": "褒",
+      "level": 1,
+      "order": 971
+    },
+    {
+      "literal": "醜",
+      "level": 1,
+      "order": 972
+    },
+    {
+      "literal": "升",
+      "level": 1,
+      "order": 973
+    },
+    {
+      "literal": "殉",
+      "level": 1,
+      "order": 974
+    },
+    {
+      "literal": "煩",
+      "level": 1,
+      "order": 975
+    },
+    {
+      "literal": "巴",
+      "level": 1,
+      "order": 976
+    },
+    {
+      "literal": "禎",
+      "level": 1,
+      "order": 977
+    },
+    {
+      "literal": "劾",
+      "level": 1,
+      "order": 978
+    },
+    {
+      "literal": "堕",
+      "level": 1,
+      "order": 979
+    },
+    {
+      "literal": "租",
+      "level": 1,
+      "order": 980
+    },
+    {
+      "literal": "稜",
+      "level": 1,
+      "order": 981
+    },
+    {
+      "literal": "桟",
+      "level": 1,
+      "order": 982
+    },
+    {
+      "literal": "倭",
+      "level": 1,
+      "order": 983
+    },
+    {
+      "literal": "婿",
+      "level": 1,
+      "order": 984
+    },
+    {
+      "literal": "慕",
+      "level": 1,
+      "order": 985
+    },
+    {
+      "literal": "斐",
+      "level": 1,
+      "order": 986
+    },
+    {
+      "literal": "罷",
+      "level": 1,
+      "order": 987
+    },
+    {
+      "literal": "矯",
+      "level": 1,
+      "order": 988
+    },
+    {
+      "literal": "某",
+      "level": 1,
+      "order": 989
+    },
+    {
+      "literal": "囚",
+      "level": 1,
+      "order": 990
+    },
+    {
+      "literal": "魁",
+      "level": 1,
+      "order": 991
+    },
+    {
+      "literal": "虹",
+      "level": 1,
+      "order": 992
+    },
+    {
+      "literal": "鴻",
+      "level": 1,
+      "order": 993
+    },
+    {
+      "literal": "泌",
+      "level": 1,
+      "order": 994
+    },
+    {
+      "literal": "於",
+      "level": 1,
+      "order": 995
+    },
+    {
+      "literal": "赳",
+      "level": 1,
+      "order": 996
+    },
+    {
+      "literal": "漸",
+      "level": 1,
+      "order": 997
+    },
+    {
+      "literal": "蚊",
+      "level": 1,
+      "order": 998
+    },
+    {
+      "literal": "葵",
+      "level": 1,
+      "order": 999
+    },
+    {
+      "literal": "厄",
+      "level": 1,
+      "order": 1000
+    },
+    {
+      "literal": "藻",
+      "level": 1,
+      "order": 1001
+    },
+    {
+      "literal": "禄",
+      "level": 1,
+      "order": 1002
+    },
+    {
+      "literal": "孟",
+      "level": 1,
+      "order": 1003
+    },
+    {
+      "literal": "嫡",
+      "level": 1,
+      "order": 1004
+    },
+    {
+      "literal": "尭",
+      "level": 1,
+      "order": 1005
+    },
+    {
+      "literal": "嚇",
+      "level": 1,
+      "order": 1006
+    },
+    {
+      "literal": "巳",
+      "level": 1,
+      "order": 1007
+    },
+    {
+      "literal": "凸",
+      "level": 1,
+      "order": 1008
+    },
+    {
+      "literal": "暢",
+      "level": 1,
+      "order": 1009
+    },
+    {
+      "literal": "韻",
+      "level": 1,
+      "order": 1010
+    },
+    {
+      "literal": "霜",
+      "level": 1,
+      "order": 1011
+    },
+    {
+      "literal": "硝",
+      "level": 1,
+      "order": 1012
+    },
+    {
+      "literal": "勅",
+      "level": 1,
+      "order": 1013
+    },
+    {
+      "literal": "芹",
+      "level": 1,
+      "order": 1014
+    },
+    {
+      "literal": "杏",
+      "level": 1,
+      "order": 1015
+    },
+    {
+      "literal": "棺",
+      "level": 1,
+      "order": 1016
+    },
+    {
+      "literal": "儒",
+      "level": 1,
+      "order": 1017
+    },
+    {
+      "literal": "鳳",
+      "level": 1,
+      "order": 1018
+    },
+    {
+      "literal": "馨",
+      "level": 1,
+      "order": 1019
+    },
+    {
+      "literal": "慧",
+      "level": 1,
+      "order": 1020
+    },
+    {
+      "literal": "愁",
+      "level": 1,
+      "order": 1021
+    },
+    {
+      "literal": "楼",
+      "level": 1,
+      "order": 1022
+    },
+    {
+      "literal": "彬",
+      "level": 1,
+      "order": 1023
+    },
+    {
+      "literal": "匡",
+      "level": 1,
+      "order": 1024
+    },
+    {
+      "literal": "眉",
+      "level": 1,
+      "order": 1025
+    },
+    {
+      "literal": "欽",
+      "level": 1,
+      "order": 1026
+    },
+    {
+      "literal": "薪",
+      "level": 1,
+      "order": 1027
+    },
+    {
+      "literal": "褐",
+      "level": 1,
+      "order": 1028
+    },
+    {
+      "literal": "賜",
+      "level": 1,
+      "order": 1029
+    },
+    {
+      "literal": "嵯",
+      "level": 1,
+      "order": 1030
+    },
+    {
+      "literal": "綜",
+      "level": 1,
+      "order": 1031
+    },
+    {
+      "literal": "繕",
+      "level": 1,
+      "order": 1032
+    },
+    {
+      "literal": "栓",
+      "level": 1,
+      "order": 1033
+    },
+    {
+      "literal": "翠",
+      "level": 1,
+      "order": 1034
+    },
+    {
+      "literal": "鮎",
+      "level": 1,
+      "order": 1035
+    },
+    {
+      "literal": "榛",
+      "level": 1,
+      "order": 1036
+    },
+    {
+      "literal": "凹",
+      "level": 1,
+      "order": 1037
+    },
+    {
+      "literal": "艶",
+      "level": 1,
+      "order": 1038
+    },
+    {
+      "literal": "惣",
+      "level": 1,
+      "order": 1039
+    },
+    {
+      "literal": "蔦",
+      "level": 1,
+      "order": 1040
+    },
+    {
+      "literal": "錬",
+      "level": 1,
+      "order": 1041
+    },
+    {
+      "literal": "隼",
+      "level": 1,
+      "order": 1042
+    },
+    {
+      "literal": "渚",
+      "level": 1,
+      "order": 1043
+    },
+    {
+      "literal": "衷",
+      "level": 1,
+      "order": 1044
+    },
+    {
+      "literal": "逐",
+      "level": 1,
+      "order": 1045
+    },
+    {
+      "literal": "斥",
+      "level": 1,
+      "order": 1046
+    },
+    {
+      "literal": "稀",
+      "level": 1,
+      "order": 1047
+    },
+    {
+      "literal": "芙",
+      "level": 1,
+      "order": 1048
+    },
+    {
+      "literal": "詔",
+      "level": 1,
+      "order": 1049
+    },
+    {
+      "literal": "皐",
+      "level": 1,
+      "order": 1050
+    },
+    {
+      "literal": "雛",
+      "level": 1,
+      "order": 1051
+    },
+    {
+      "literal": "惟",
+      "level": 1,
+      "order": 1052
+    },
+    {
+      "literal": "佑",
+      "level": 1,
+      "order": 1053
+    },
+    {
+      "literal": "耀",
+      "level": 1,
+      "order": 1054
+    },
+    {
+      "literal": "黛",
+      "level": 1,
+      "order": 1055
+    },
+    {
+      "literal": "渥",
+      "level": 1,
+      "order": 1056
+    },
+    {
+      "literal": "憧",
+      "level": 1,
+      "order": 1057
+    },
+    {
+      "literal": "宵",
+      "level": 1,
+      "order": 1058
+    },
+    {
+      "literal": "妄",
+      "level": 1,
+      "order": 1059
+    },
+    {
+      "literal": "惇",
+      "level": 1,
+      "order": 1060
+    },
+    {
+      "literal": "脩",
+      "level": 1,
+      "order": 1061
+    },
+    {
+      "literal": "甫",
+      "level": 1,
+      "order": 1062
+    },
+    {
+      "literal": "酌",
+      "level": 1,
+      "order": 1063
+    },
+    {
+      "literal": "蚕",
+      "level": 1,
+      "order": 1064
+    },
+    {
+      "literal": "嬉",
+      "level": 1,
+      "order": 1065
+    },
+    {
+      "literal": "蒼",
+      "level": 1,
+      "order": 1066
+    },
+    {
+      "literal": "暉",
+      "level": 1,
+      "order": 1067
+    },
+    {
+      "literal": "頒",
+      "level": 1,
+      "order": 1068
+    },
+    {
+      "literal": "只",
+      "level": 1,
+      "order": 1069
+    },
+    {
+      "literal": "肢",
+      "level": 1,
+      "order": 1070
+    },
+    {
+      "literal": "檀",
+      "level": 1,
+      "order": 1071
+    },
+    {
+      "literal": "凱",
+      "level": 1,
+      "order": 1072
+    },
+    {
+      "literal": "彗",
+      "level": 1,
+      "order": 1073
+    },
+    {
+      "literal": "謄",
+      "level": 1,
+      "order": 1074
+    },
+    {
+      "literal": "梓",
+      "level": 1,
+      "order": 1075
+    },
+    {
+      "literal": "丑",
+      "level": 1,
+      "order": 1076
+    },
+    {
+      "literal": "嗣",
+      "level": 1,
+      "order": 1077
+    },
+    {
+      "literal": "叶",
+      "level": 1,
+      "order": 1078
+    },
+    {
+      "literal": "汐",
+      "level": 1,
+      "order": 1079
+    },
+    {
+      "literal": "絢",
+      "level": 1,
+      "order": 1080
+    },
+    {
+      "literal": "朔",
+      "level": 1,
+      "order": 1081
+    },
+    {
+      "literal": "伽",
+      "level": 1,
+      "order": 1082
+    },
+    {
+      "literal": "畝",
+      "level": 1,
+      "order": 1083
+    },
+    {
+      "literal": "抄",
+      "level": 1,
+      "order": 1084
+    },
+    {
+      "literal": "爽",
+      "level": 1,
+      "order": 1085
+    },
+    {
+      "literal": "黎",
+      "level": 1,
+      "order": 1086
+    },
+    {
+      "literal": "惰",
+      "level": 1,
+      "order": 1087
+    },
+    {
+      "literal": "蛮",
+      "level": 1,
+      "order": 1088
+    },
+    {
+      "literal": "冴",
+      "level": 1,
+      "order": 1089
+    },
+    {
+      "literal": "旺",
+      "level": 1,
+      "order": 1090
+    },
+    {
+      "literal": "萌",
+      "level": 1,
+      "order": 1091
+    },
+    {
+      "literal": "偲",
+      "level": 1,
+      "order": 1092
+    },
+    {
+      "literal": "壱",
+      "level": 1,
+      "order": 1093
+    },
+    {
+      "literal": "瑠",
+      "level": 1,
+      "order": 1094
+    },
+    {
+      "literal": "允",
+      "level": 1,
+      "order": 1095
+    },
+    {
+      "literal": "侯",
+      "level": 1,
+      "order": 1096
+    },
+    {
+      "literal": "蒔",
+      "level": 1,
+      "order": 1097
+    },
+    {
+      "literal": "鯉",
+      "level": 1,
+      "order": 1098
+    },
+    {
+      "literal": "弧",
+      "level": 1,
+      "order": 1099
+    },
+    {
+      "literal": "遥",
+      "level": 1,
+      "order": 1100
+    },
+    {
+      "literal": "舜",
+      "level": 1,
+      "order": 1101
+    },
+    {
+      "literal": "瑛",
+      "level": 1,
+      "order": 1102
+    },
+    {
+      "literal": "附",
+      "level": 1,
+      "order": 1103
+    },
+    {
+      "literal": "彪",
+      "level": 1,
+      "order": 1104
+    },
+    {
+      "literal": "卯",
+      "level": 1,
+      "order": 1105
+    },
+    {
+      "literal": "但",
+      "level": 1,
+      "order": 1106
+    },
+    {
+      "literal": "綺",
+      "level": 1,
+      "order": 1107
+    },
+    {
+      "literal": "芋",
+      "level": 1,
+      "order": 1108
+    },
+    {
+      "literal": "茜",
+      "level": 1,
+      "order": 1109
+    },
+    {
+      "literal": "凌",
+      "level": 1,
+      "order": 1110
+    },
+    {
+      "literal": "皓",
+      "level": 1,
+      "order": 1111
+    },
+    {
+      "literal": "洸",
+      "level": 1,
+      "order": 1112
+    },
+    {
+      "literal": "毬",
+      "level": 1,
+      "order": 1113
+    },
+    {
+      "literal": "婆",
+      "level": 1,
+      "order": 1114
+    },
+    {
+      "literal": "緋",
+      "level": 1,
+      "order": 1115
+    },
+    {
+      "literal": "鯛",
+      "level": 1,
+      "order": 1116
+    },
+    {
+      "literal": "怜",
+      "level": 1,
+      "order": 1117
+    },
+    {
+      "literal": "邑",
+      "level": 1,
+      "order": 1118
+    },
+    {
+      "literal": "倣",
+      "level": 1,
+      "order": 1119
+    },
+    {
+      "literal": "碧",
+      "level": 1,
+      "order": 1120
+    },
+    {
+      "literal": "啄",
+      "level": 1,
+      "order": 1121
+    },
+    {
+      "literal": "穣",
+      "level": 1,
+      "order": 1122
+    },
+    {
+      "literal": "酉",
+      "level": 1,
+      "order": 1123
+    },
+    {
+      "literal": "悌",
+      "level": 1,
+      "order": 1124
+    },
+    {
+      "literal": "倹",
+      "level": 1,
+      "order": 1125
+    },
+    {
+      "literal": "柚",
+      "level": 1,
+      "order": 1126
+    },
+    {
+      "literal": "繭",
+      "level": 1,
+      "order": 1127
+    },
+    {
+      "literal": "亦",
+      "level": 1,
+      "order": 1128
+    },
+    {
+      "literal": "詢",
+      "level": 1,
+      "order": 1129
+    },
+    {
+      "literal": "采",
+      "level": 1,
+      "order": 1130
+    },
+    {
+      "literal": "紗",
+      "level": 1,
+      "order": 1131
+    },
+    {
+      "literal": "賦",
+      "level": 1,
+      "order": 1132
+    },
+    {
+      "literal": "眸",
+      "level": 1,
+      "order": 1133
+    },
+    {
+      "literal": "玖",
+      "level": 1,
+      "order": 1134
+    },
+    {
+      "literal": "弐",
+      "level": 1,
+      "order": 1135
+    },
+    {
+      "literal": "錘",
+      "level": 1,
+      "order": 1136
+    },
+    {
+      "literal": "諄",
+      "level": 1,
+      "order": 1137
+    },
+    {
+      "literal": "倖",
+      "level": 1,
+      "order": 1138
+    },
+    {
+      "literal": "痘",
+      "level": 1,
+      "order": 1139
+    },
+    {
+      "literal": "笙",
+      "level": 1,
+      "order": 1140
+    },
+    {
+      "literal": "侃",
+      "level": 1,
+      "order": 1141
+    },
+    {
+      "literal": "裟",
+      "level": 1,
+      "order": 1142
+    },
+    {
+      "literal": "洵",
+      "level": 1,
+      "order": 1143
+    },
+    {
+      "literal": "爾",
+      "level": 1,
+      "order": 1144
+    },
+    {
+      "literal": "耗",
+      "level": 1,
+      "order": 1145
+    },
+    {
+      "literal": "昴",
+      "level": 1,
+      "order": 1146
+    },
+    {
+      "literal": "銑",
+      "level": 1,
+      "order": 1147
+    },
+    {
+      "literal": "莞",
+      "level": 1,
+      "order": 1148
+    },
+    {
+      "literal": "伶",
+      "level": 1,
+      "order": 1149
+    },
+    {
+      "literal": "碩",
+      "level": 1,
+      "order": 1150
+    },
+    {
+      "literal": "宥",
+      "level": 1,
+      "order": 1151
+    },
+    {
+      "literal": "滉",
+      "level": 1,
+      "order": 1152
+    },
+    {
+      "literal": "晏",
+      "level": 1,
+      "order": 1153
+    },
+    {
+      "literal": "伎",
+      "level": 1,
+      "order": 1154
+    },
+    {
+      "literal": "朕",
+      "level": 1,
+      "order": 1155
+    },
+    {
+      "literal": "迪",
+      "level": 1,
+      "order": 1156
+    },
+    {
+      "literal": "綸",
+      "level": 1,
+      "order": 1157
+    },
+    {
+      "literal": "且",
+      "level": 1,
+      "order": 1158
+    },
+    {
+      "literal": "竣",
+      "level": 1,
+      "order": 1159
+    },
+    {
+      "literal": "晨",
+      "level": 1,
+      "order": 1160
+    },
+    {
+      "literal": "吏",
+      "level": 1,
+      "order": 1161
+    },
+    {
+      "literal": "燦",
+      "level": 1,
+      "order": 1162
+    },
+    {
+      "literal": "麿",
+      "level": 1,
+      "order": 1163
+    },
+    {
+      "literal": "頌",
+      "level": 1,
+      "order": 1164
+    },
+    {
+      "literal": "箇",
+      "level": 1,
+      "order": 1165
+    },
+    {
+      "literal": "楓",
+      "level": 1,
+      "order": 1166
+    },
+    {
+      "literal": "琳",
+      "level": 1,
+      "order": 1167
+    },
+    {
+      "literal": "梧",
+      "level": 1,
+      "order": 1168
+    },
+    {
+      "literal": "哉",
+      "level": 1,
+      "order": 1169
+    },
+    {
+      "literal": "澪",
+      "level": 1,
+      "order": 1170
+    },
+    {
+      "literal": "匁",
+      "level": 1,
+      "order": 1171
+    },
+    {
+      "literal": "晟",
+      "level": 1,
+      "order": 1172
+    },
+    {
+      "literal": "衿",
+      "level": 1,
+      "order": 1173
+    },
+    {
+      "literal": "凪",
+      "level": 1,
+      "order": 1174
+    },
+    {
+      "literal": "梢",
+      "level": 1,
+      "order": 1175
+    },
+    {
+      "literal": "丙",
+      "level": 1,
+      "order": 1176
+    },
+    {
+      "literal": "颯",
+      "level": 1,
+      "order": 1177
+    },
+    {
+      "literal": "茄",
+      "level": 1,
+      "order": 1178
+    },
+    {
+      "literal": "勺",
+      "level": 1,
+      "order": 1179
+    },
+    {
+      "literal": "恕",
+      "level": 1,
+      "order": 1180
+    },
+    {
+      "literal": "蕗",
+      "level": 1,
+      "order": 1181
+    },
+    {
+      "literal": "瑚",
+      "level": 1,
+      "order": 1182
+    },
+    {
+      "literal": "遵",
+      "level": 1,
+      "order": 1183
+    },
+    {
+      "literal": "瞭",
+      "level": 1,
+      "order": 1184
+    },
+    {
+      "literal": "燎",
+      "level": 1,
+      "order": 1185
+    },
+    {
+      "literal": "虞",
+      "level": 1,
+      "order": 1186
+    },
+    {
+      "literal": "柊",
+      "level": 1,
+      "order": 1187
+    },
+    {
+      "literal": "侑",
+      "level": 1,
+      "order": 1188
+    },
+    {
+      "literal": "謁",
+      "level": 1,
+      "order": 1189
+    },
+    {
+      "literal": "斤",
+      "level": 1,
+      "order": 1190
+    },
+    {
+      "literal": "嵩",
+      "level": 1,
+      "order": 1191
+    },
+    {
+      "literal": "捺",
+      "level": 1,
+      "order": 1192
+    },
+    {
+      "literal": "蓉",
+      "level": 1,
+      "order": 1193
+    },
+    {
+      "literal": "茉",
+      "level": 1,
+      "order": 1194
+    },
+    {
+      "literal": "袈",
+      "level": 1,
+      "order": 1195
+    },
+    {
+      "literal": "燿",
+      "level": 1,
+      "order": 1196
+    },
+    {
+      "literal": "誼",
+      "level": 1,
+      "order": 1197
+    },
+    {
+      "literal": "冶",
+      "level": 1,
+      "order": 1198
+    },
+    {
+      "literal": "栞",
+      "level": 1,
+      "order": 1199
+    },
+    {
+      "literal": "墾",
+      "level": 1,
+      "order": 1200
+    },
+    {
+      "literal": "勁",
+      "level": 1,
+      "order": 1201
+    },
+    {
+      "literal": "菖",
+      "level": 1,
+      "order": 1202
+    },
+    {
+      "literal": "旦",
+      "level": 1,
+      "order": 1203
+    },
+    {
+      "literal": "椋",
+      "level": 1,
+      "order": 1204
+    },
+    {
+      "literal": "叡",
+      "level": 1,
+      "order": 1205
+    },
+    {
+      "literal": "紬",
+      "level": 1,
+      "order": 1206
+    },
+    {
+      "literal": "胤",
+      "level": 1,
+      "order": 1207
+    },
+    {
+      "literal": "凜",
+      "level": 1,
+      "order": 1208
+    },
+    {
+      "literal": "亥",
+      "level": 1,
+      "order": 1209
+    },
+    {
+      "literal": "爵",
+      "level": 1,
+      "order": 1210
+    },
+    {
+      "literal": "脹",
+      "level": 1,
+      "order": 1211
+    },
+    {
+      "literal": "麟",
+      "level": 1,
+      "order": 1212
+    },
+    {
+      "literal": "莉",
+      "level": 1,
+      "order": 1213
+    },
+    {
+      "literal": "汰",
+      "level": 1,
+      "order": 1214
+    },
+    {
+      "literal": "瑶",
+      "level": 1,
+      "order": 1215
+    },
+    {
+      "literal": "瑳",
+      "level": 1,
+      "order": 1216
+    },
+    {
+      "literal": "耶",
+      "level": 1,
+      "order": 1217
+    },
+    {
+      "literal": "椰",
+      "level": 1,
+      "order": 1218
+    },
+    {
+      "literal": "絃",
+      "level": 1,
+      "order": 1219
+    },
+    {
+      "literal": "丞",
+      "level": 1,
+      "order": 1220
+    },
+    {
+      "literal": "璃",
+      "level": 1,
+      "order": 1221
+    },
+    {
+      "literal": "奎",
+      "level": 1,
+      "order": 1222
+    },
+    {
+      "literal": "塑",
+      "level": 1,
+      "order": 1223
+    },
+    {
+      "literal": "昂",
+      "level": 1,
+      "order": 1224
+    },
+    {
+      "literal": "柾",
+      "level": 1,
+      "order": 1225
+    },
+    {
+      "literal": "熙",
+      "level": 1,
+      "order": 1226
+    },
+    {
+      "literal": "菫",
+      "level": 1,
+      "order": 1227
+    },
+    {
+      "literal": "諒",
+      "level": 1,
+      "order": 1228
+    },
+    {
+      "literal": "鞠",
+      "level": 1,
+      "order": 1229
+    },
+    {
+      "literal": "崚",
+      "level": 1,
+      "order": 1230
+    },
+    {
+      "literal": "濫",
+      "level": 1,
+      "order": 1231
+    },
+    {
+      "literal": "捷",
+      "level": 1,
+      "order": 1232
+    }
+  ]
+}

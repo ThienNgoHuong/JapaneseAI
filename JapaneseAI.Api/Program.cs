@@ -40,6 +40,23 @@ builder.Services.AddDbContext<GrammarDbContext>(options =>
 builder.Services.AddScoped<IGrammarRepository, GrammarRepository>();
 builder.Services.AddScoped<IGrammarService, GrammarService>();
 
+builder.Services.AddDbContext<ReadingDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("ReadingConnection")
+        ?? throw new InvalidOperationException("Configure ConnectionStrings:ReadingConnection for Reading Practice."),
+        npgsql => npgsql.MigrationsHistoryTable("__ReadingMigrationsHistory")));
+builder.Services.AddScoped<IReadingRepository, ReadingRepository>();
+builder.Services.AddScoped<IReadingService, ReadingService>();
+
+builder.Services.AddDbContext<ScriptsDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("ScriptsConnection")
+        ?? throw new InvalidOperationException("Configure ConnectionStrings:ScriptsConnection."),
+        npgsql => npgsql.MigrationsHistoryTable("__ScriptsMigrationsHistory")));
+builder.Services.AddScoped<IScriptRepository, ScriptRepository>();
+builder.Services.AddScoped<IScriptService, ScriptService>();
+
+builder.Services.AddScoped<IKanjiStudyRepository, KanjiStudyRepository>();
+builder.Services.AddScoped<KanjiStudyService>();
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

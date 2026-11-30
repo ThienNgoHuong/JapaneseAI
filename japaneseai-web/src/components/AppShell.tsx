@@ -1,8 +1,10 @@
+import { DEFAULT_READING_SOURCE, READING_SOURCE_OPTIONS } from '../api/readingApi'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
 const sections = [
   { label: 'Search', path: '/dictionary', icon: 'search' },
+  { label: 'Japanese Scripts', path: '/scripts', icon: 'scripts' },
   { label: 'Grammars', path: '/grammars', icon: 'grammar' },
   { label: 'Readings', path: '/readings', icon: 'reading' },
   { label: 'Quiz', path: '/quiz', icon: 'quiz' },
@@ -11,6 +13,7 @@ const sections = [
 function Icon({ name }: { name: string }) {
   const paths: Record<string, ReactNode> = {
     search: <><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.2 4.2" /></>,
+    scripts: <text x="12" y="18" textAnchor="middle" fontSize="19" fill="currentColor" stroke="none">あ</text>,
     grammar: <><path d="M4 4.5h6a3 3 0 0 1 3 3V21a4.5 4.5 0 0 0-4-2H4zM13 7a3 3 0 0 1 3-2.5h4V19h-4a4 4 0 0 0-3 2" /><path d="M7 9h3M7 12h3M16 9h1M16 12h1" /></>,
     reading: <><rect x="4" y="3" width="16" height="18" rx="2.5" /><path d="M8 8h8M8 12h8M8 16h5" /></>,
     quiz: <><path d="M9 3h6v4H9zM9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3" /><path d="m8 14 3 3 5-6" /></>,
@@ -24,8 +27,18 @@ function Icon({ name }: { name: string }) {
 }
 
 export default function AppShell({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
+  const isScripts = pathname === '/scripts' || pathname.startsWith('/scripts/')
+  const [scriptsExpanded, setScriptsExpanded] = useState<boolean | null>(null)
+  const scriptsOpen = scriptsExpanded ?? isScripts
+  const scriptItems = ['hiragana', 'katakana', 'kanji']
+  const isReading = pathname === '/readings' || pathname.startsWith('/readings/')
+  const [readingExpanded, setReadingExpanded] = useState<boolean | null>(null)
+  const readingOpen = readingExpanded ?? isReading
+  const sourceParam = new URLSearchParams(search).get('source')
+  const readingSource = READING_SOURCE_OPTIONS.some(s => s.key === sourceParam) ? sourceParam : pathname === '/readings' ? DEFAULT_READING_SOURCE : ''
+  const readingItems = READING_SOURCE_OPTIONS.map(s => ({ label: s.name, source: s.key }))
   const sidebarRef = useRef<HTMLElement>(null)
   const menuToggleRef = useRef<HTMLButtonElement>(null)
   const isSearch = pathname.startsWith('/dictionary') || pathname.startsWith('/kanji')
@@ -74,6 +87,39 @@ export default function AppShell({ children }: { children: ReactNode }) {
         <p className="sidebar-nav-label">Khám phá</p>
         {sections.map(item => {
           const active = item.path === '/dictionary' ? isSearch : (pathname === item.path || pathname.startsWith(item.path + '/'))
+          if (item.path === '/scripts') return <div key={item.path} className="sidebar-reading-group">
+            <div className={`sidebar-reading-row${active ? ' is-active' : ''}`}>
+              <Link to="/scripts/hiragana" className={`sidebar-link${active ? ' is-active' : ''}`}
+                aria-current={active ? 'page' : undefined} onClick={() => { setScriptsExpanded(true); setMenuOpen(false) }}>
+                <Icon name={item.icon} /><span>{item.label}</span>
+              </Link>
+              <button className="sidebar-expand" aria-label="Các hệ chữ Nhật" aria-expanded={scriptsOpen} aria-controls="scripts-submenu" onClick={() => setScriptsExpanded(!scriptsOpen)}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+            </div>
+            {scriptsOpen && <ul id="scripts-submenu" className="sidebar-submenu" aria-label="Các hệ chữ Nhật">
+              {scriptItems.map(script => <li key={script}><Link to={`/scripts/${script}`} aria-current={pathname === `/scripts/${script}` ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{script[0].toUpperCase() + script.slice(1)}</Link></li>)}
+            </ul>}
+          </div>
+          if (item.path === '/readings') return <div key={item.path} className="sidebar-reading-group">
+            <div className={`sidebar-reading-row${active ? ' is-active' : ''}`}>
+              <Link to={`/readings?source=${DEFAULT_READING_SOURCE}`} className={`sidebar-link${active ? ' is-active' : ''}`}
+                aria-current={active ? 'page' : undefined} onClick={() => { setReadingExpanded(true); setMenuOpen(false) }}>
+                <Icon name={item.icon} /><span>{item.label}</span>
+              </Link>
+              <button className="sidebar-expand" aria-label="Nguồn bài đọc" aria-expanded={readingOpen}
+                aria-controls="reading-submenu" onClick={() => setReadingExpanded(!readingOpen)}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+            </div>
+            {readingOpen && <ul id="reading-submenu" className="sidebar-submenu" aria-label="Các nguồn bài đọc">
+              {readingItems.map(child => {
+                const selected = isReading && readingSource === child.source
+                return <li key={child.source}><Link to={`/readings?source=${child.source}`}
+                  aria-current={selected ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{child.label}</Link></li>
+              })}
+            </ul>}
+          </div>
           return <Link key={item.path} to={item.path} className={`sidebar-link${active ? ' is-active' : ''}`}
             aria-current={active ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
             <Icon name={item.icon} /><span>{item.label}</span>

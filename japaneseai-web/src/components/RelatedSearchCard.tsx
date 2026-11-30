@@ -1,3 +1,4 @@
+import LoadingSpinner from './LoadingSpinner'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import type { Vocabulary } from '../api/vocabularyApi'
@@ -81,7 +82,7 @@ export default function RelatedSearchCard({ mode, query, vocabularyId, sourceLab
     })}</ul>
     {!loading && !error && items.length === 0 && <p>Không có kết quả liên quan.</p>}
     {error && <p role="alert">{error}</p>}
-    {loading && <p role="status">Đang tải…</p>}
+    {loading && <p><LoadingSpinner label="Đang tải…" /></p>}
     {!loading && (hasMore || error) && <button type="button"
       onClick={() => { if (items.length) void more(); else setRevision(value => value + 1) }}>
       {error ? 'Thử lại' : 'Xem thêm'}

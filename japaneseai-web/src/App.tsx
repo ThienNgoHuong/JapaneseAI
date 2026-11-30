@@ -8,6 +8,8 @@ import DictionaryLayout from './components/DictionaryLayout'
 import AppShell from './components/AppShell'
 import EmptySectionPage from './pages/EmptySectionPage'
 import { GrammarListPage, GrammarDetailPage } from './pages/GrammarPages'
+import { ReadingListPage, ReadingDetailPage } from './pages/ReadingPages'
+import ScriptsPage from './pages/ScriptsPages'
 import './App.css'
 import './components/AppShell.css'
 
@@ -21,9 +23,12 @@ export default function App() {
         <Route path="/kanji" element={<KanjiPage />} />
         <Route path="/kanji/:literal" element={<KanjiDetailPage />} />
       </Route>
+      <Route path="/scripts" element={<Navigate to="/scripts/hiragana" replace />} />
+      <Route path="/scripts/:script" element={<ScriptsPage />} />
       <Route path="/grammars" element={<GrammarListPage />} />
       <Route path="/grammars/:id" element={<GrammarDetailPage />} />
-      <Route path="/readings" element={<EmptySectionPage title="Readings" />} />
+      <Route path="/readings" element={<ReadingListPage />} />
+      <Route path="/readings/:id" element={<ReadingDetailPage />} />
       <Route path="/quiz" element={<EmptySectionPage title="Quiz" />} />
       <Route path="/admin/kanji-reviews" element={<KanjiReviewAdminPage />} />
       <Route path="*" element={<Navigate to="/dictionary" replace />} />

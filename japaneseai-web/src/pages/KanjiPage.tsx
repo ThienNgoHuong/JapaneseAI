@@ -1,32 +1,13 @@
+import KanjiStudy from '../components/KanjiStudy'
 
 export default function KanjiPage() {
     return (
-        <main
-            id="main-content"
-            className="container dictionary-page"
-            tabIndex={-1}
-        >
-            <section className="search-empty">
-                <span
-                    className="empty-symbol"
-                    lang="ja"
-                    aria-hidden="true"
-                >
-                    漢
-                </span>
-
-                <h2>Cùng khám phá Kanji</h2>
-
-                <p>
-                    Nhập Kanji hoặc âm Hán Việt vào thanh tìm kiếm
-                    phía trên để xem gợi ý.
-                </p>
-
-                <p>
-                    Nhấn Enter để mở Kanji đầu tiên,
-                    hoặc chọn trực tiếp một Kanji trong danh sách.
-                </p>
-            </section>
+        <main id="main-content" className="container dictionary-page kanji-curriculum-page" tabIndex={-1}>
+            <header className="kanji-curriculum-intro">
+                <h1>Kanji theo JLPT</h1>
+                <p>Toàn bộ Kanji trong database, chia theo cấp độ N5–N1 và nhóm chưa phân cấp. Chọn một chữ để bắt đầu học.</p>
+            </header>
+            <KanjiStudy queryParam="studyQ" />
         </main>
     )
 }

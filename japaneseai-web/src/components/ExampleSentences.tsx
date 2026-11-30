@@ -1,3 +1,4 @@
+import LoadingSpinner from './LoadingSpinner'
 import { useEffect, useState } from 'react'
 import type {
     ExampleSentence,
@@ -161,9 +162,7 @@ export default function ExampleSentences({
             </div>
 
             {loading && (
-                <p className="example-sentences-status">
-                    Đang tải câu ví dụ...
-                </p>
+                <p className="example-sentences-status"><LoadingSpinner label="Đang tải câu ví dụ..." /></p>
             )}
 
             {!loading && error && (

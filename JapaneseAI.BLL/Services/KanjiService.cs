@@ -1,4 +1,4 @@
-﻿using JapaneseAI.BLL.DTOs;
+using JapaneseAI.BLL.DTOs;
 using JapaneseAI.BLL.Interfaces;
 using JapaneseAI.DAL.Entities;
 using JapaneseAI.DAL.Repositories.Interfaces;
@@ -50,7 +50,7 @@ namespace JapaneseAI.BLL.Services
             return kanji == null ? null : MapToDto(kanji);
         }
 
-        private static KanjiDto MapToDto(Kanji kanji)
+        internal static KanjiDto MapToDto(Kanji kanji)
         {
             return new KanjiDto
             {

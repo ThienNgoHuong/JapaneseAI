@@ -1,0 +1,1002 @@
+{
+  "source": "https://github.com/parsimonhi/animCJK",
+  "revision": "5bcfadee2ecdea8f87bea22fef6985017b116191",
+  "copyright": "AnimCJK 2016-2026 FM-SH",
+  "license": "LGPL-3.0-or-later (Kana SVG option)",
+  "items": [
+    {
+      "symbol": "あ",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12354.svg",
+      "sha256": "32b56942dfa9ee0399d689adcc5de6fca0c470c461d3cce144b8e8c70ab93e22"
+    },
+    {
+      "symbol": "ア",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12450.svg",
+      "sha256": "862cb7c2d54ef06eeb1b93e24f110d2239b20d3259168ec4b4c9fe836fe20983"
+    },
+    {
+      "symbol": "い",
+      "script": "hiragana",
+      "strokes": 2,
+      "source": "svgsJaKana/12356.svg",
+      "sha256": "ed38bbb7d3a0de280898ffd7a409733215e2e9adbf0cefc17282fb87d4914fb2"
+    },
+    {
+      "symbol": "イ",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12452.svg",
+      "sha256": "62297e50e5f4b71205a107d92116d5b06da4d61772c43ca9f3150d4d00192dc9"
+    },
+    {
+      "symbol": "う",
+      "script": "hiragana",
+      "strokes": 2,
+      "source": "svgsJaKana/12358.svg",
+      "sha256": "922513ff4edd00083e6091451b1b172575005f2116941fe31f93f9ebe8cc7ef5"
+    },
+    {
+      "symbol": "ウ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12454.svg",
+      "sha256": "6e31596bdd46ef6ff29cb58a79fa53fea39d917f0d9f2c7ce512c84c6025fca5"
+    },
+    {
+      "symbol": "え",
+      "script": "hiragana",
+      "strokes": 2,
+      "source": "svgsJaKana/12360.svg",
+      "sha256": "749f9dee48678fceb718e06e4718ec0404b0bdc6e121834ca852b5009181b753"
+    },
+    {
+      "symbol": "エ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12456.svg",
+      "sha256": "615cb06a565bc0c6cbb49cdba3d3a12115c4aa4a0961930b3959bb0e40d1104d"
+    },
+    {
+      "symbol": "お",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12362.svg",
+      "sha256": "7e9dc5c10b951311753984a8cb1f53b15a7833af259c540a11db87373679c45b"
+    },
+    {
+      "symbol": "オ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12458.svg",
+      "sha256": "73a467821393ee702ebd4c603a82c202a65e9142014272a4f36664a56d0f0fe7"
+    },
+    {
+      "symbol": "か",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12363.svg",
+      "sha256": "051d053422cf6409d5510596cbb709c003c415605d53ceeb6634c20c72606555"
+    },
+    {
+      "symbol": "カ",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12459.svg",
+      "sha256": "be330753e5fc22dc15d10f20327cbc8454d49aec63351fd5ca15c33b14c68270"
+    },
+    {
+      "symbol": "き",
+      "script": "hiragana",
+      "strokes": 4,
+      "source": "svgsJaKana/12365.svg",
+      "sha256": "1e94a81587261f93ede0ff66956ce324a7b9c6177db40474f2359f54ce3c937a"
+    },
+    {
+      "symbol": "キ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12461.svg",
+      "sha256": "7cb22d894ce782dafbab168f039be7918a4b8c098e3bfd521007fbfb7d19eeb2"
+    },
+    {
+      "symbol": "く",
+      "script": "hiragana",
+      "strokes": 1,
+      "source": "svgsJaKana/12367.svg",
+      "sha256": "6f18e9cb8bcdb6683495c413bd6611aab58071bb49b0bc92222a13af03c175f7"
+    },
+    {
+      "symbol": "ク",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12463.svg",
+      "sha256": "b17378eeee18cfd0be142e9855867d83ffe29f0953b1e8e10d436b83a9eaa987"
+    },
+    {
+      "symbol": "け",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12369.svg",
+      "sha256": "970ee515dd7904cd3aa30f33d3caf012bd705e1b3b27c96e64da4111a2fbbf4b"
+    },
+    {
+      "symbol": "ケ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12465.svg",
+      "sha256": "9b100f6503203b8152c373b13f789b903404dc60de1603f05094564b39f4ae40"
+    },
+    {
+      "symbol": "こ",
+      "script": "hiragana",
+      "strokes": 2,
+      "source": "svgsJaKana/12371.svg",
+      "sha256": "bd23fb71b1d043768c250716df58c2b6e8d1c5e07d7b27ce0f86a9642cb788f0"
+    },
+    {
+      "symbol": "コ",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12467.svg",
+      "sha256": "18e54529d59f2ad2550c92edfa95206238d510cb1b3a4b66667ae5ab621ebfa1"
+    },
+    {
+      "symbol": "さ",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12373.svg",
+      "sha256": "46ba4dd8423ced6cbda60f5b076ea0214d916fed82313d46c102bb9be0176d37"
+    },
+    {
+      "symbol": "サ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12469.svg",
+      "sha256": "87faa1e1f2d3a0dbb115c425d3769953305dc28586fe7806ba1c227638078dd9"
+    },
+    {
+      "symbol": "し",
+      "script": "hiragana",
+      "strokes": 1,
+      "source": "svgsJaKana/12375.svg",
+      "sha256": "b09f42287a79195b458b2d4054a4a9f488a0e9f6560965216de4f0364ba1abb3"
+    },
+    {
+      "symbol": "シ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12471.svg",
+      "sha256": "c16fb787896d1bbaa402c01f17679cedcc68bf203de6e9033e69e4eb3922fcde"
+    },
+    {
+      "symbol": "す",
+      "script": "hiragana",
+      "strokes": 2,
+      "source": "svgsJaKana/12377.svg",
+      "sha256": "30183be89ad34b44811cbb33defe1fd152877d1327db42bfa6c437edf6d128d7"
+    },
+    {
+      "symbol": "ス",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12473.svg",
+      "sha256": "064ff58c35e192188105a76bbd9bab0a30e6bd1557e20b2fa6116de3d1b57fc4"
+    },
+    {
+      "symbol": "せ",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12379.svg",
+      "sha256": "d0e00938c8fe1a30ecdf8df37eb0f15b17ab2bb6c8be3128f4a582e578658834"
+    },
+    {
+      "symbol": "セ",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12475.svg",
+      "sha256": "421c9b2086a072c7224d64cadffcf23496cb807daf62171b4d1b7f6a7726341a"
+    },
+    {
+      "symbol": "そ",
+      "script": "hiragana",
+      "strokes": 1,
+      "source": "svgsJaKana/12381.svg",
+      "sha256": "9fd6f4198679c7ae13f156b68f5ef9678c85f9f8ebcd9450ef1f8c3cb54692c1"
+    },
+    {
+      "symbol": "ソ",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12477.svg",
+      "sha256": "a57aee050a9b6be6977be75b38cea57a56940feba34eb4864e258496220fc873"
+    },
+    {
+      "symbol": "た",
+      "script": "hiragana",
+      "strokes": 4,
+      "source": "svgsJaKana/12383.svg",
+      "sha256": "fb889ee3db81d24f08820c200f7c5ca9cfa71c66efe851941d787e22f95fdaab"
+    },
+    {
+      "symbol": "タ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12479.svg",
+      "sha256": "6a636d349f5e3a1729d1b2f612a53b0ef4310f9a197d307de902b0539a4cec5d"
+    },
+    {
+      "symbol": "ち",
+      "script": "hiragana",
+      "strokes": 2,
+      "source": "svgsJaKana/12385.svg",
+      "sha256": "9ce17ab292ac1fd3e13901515fc3fe071c206624e15dae061205dd2243e4fc71"
+    },
+    {
+      "symbol": "チ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12481.svg",
+      "sha256": "acedc1c98996bf5b606ce5c5263a008f0ad0a1b12c1824073b1831a8a93242cf"
+    },
+    {
+      "symbol": "つ",
+      "script": "hiragana",
+      "strokes": 1,
+      "source": "svgsJaKana/12388.svg",
+      "sha256": "b013e1c2d8eab6c48103229024073dc13785ba8efcb25511c6e0aca7b8fb7c3a"
+    },
+    {
+      "symbol": "ツ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12484.svg",
+      "sha256": "5329b3d215507028a7a95d013eed4cf638bf53b7173d35d68577d70468542fe7"
+    },
+    {
+      "symbol": "て",
+      "script": "hiragana",
+      "strokes": 1,
+      "source": "svgsJaKana/12390.svg",
+      "sha256": "d4cb16a9009aaeb85cd52dd05e8889a48e82447e6dce6c1e79f71fe6f19fb2a4"
+    },
+    {
+      "symbol": "テ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12486.svg",
+      "sha256": "6b8850b2ff00ee3ae2770e3b87c4646bf1a2e266549d0afc72bd50c8dcf3773d"
+    },
+    {
+      "symbol": "と",
+      "script": "hiragana",
+      "strokes": 2,
+      "source": "svgsJaKana/12392.svg",
+      "sha256": "3aaab2d9b5797f7e5f37390e2ff6292eefc98c6032f937c405d40eaf2b3201c3"
+    },
+    {
+      "symbol": "ト",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12488.svg",
+      "sha256": "02972caa83eeffb2e4fba0889cb53e26b02e826263c865bef4d74d5c65a49b4f"
+    },
+    {
+      "symbol": "な",
+      "script": "hiragana",
+      "strokes": 4,
+      "source": "svgsJaKana/12394.svg",
+      "sha256": "36e9735f08460d5a355f89ddede9a42a6ed1aab2bf0b8843ae26ee9a62603142"
+    },
+    {
+      "symbol": "ナ",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12490.svg",
+      "sha256": "c1206b03e9b384784e50bfe6ad67e1441d326801cbd1905591c175425ae54abd"
+    },
+    {
+      "symbol": "に",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12395.svg",
+      "sha256": "958b5b6ea21f644bd02edbda5d9906929fc14652fd2dd9105e67980244897a5f"
+    },
+    {
+      "symbol": "ニ",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12491.svg",
+      "sha256": "d8151f154995af75dcba5a6e8748acd895d8620eda0235a8ffeef1c2ace8c5ec"
+    },
+    {
+      "symbol": "ぬ",
+      "script": "hiragana",
+      "strokes": 2,
+      "source": "svgsJaKana/12396.svg",
+      "sha256": "c33b55d11dc70bc326b85168b09713857176570146c148575337094637e50198"
+    },
+    {
+      "symbol": "ヌ",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12492.svg",
+      "sha256": "577dba3803b435aa830741bf91df6a31fbb1e4457a76cc9cf159e02669776b0e"
+    },
+    {
+      "symbol": "ね",
+      "script": "hiragana",
+      "strokes": 2,
+      "source": "svgsJaKana/12397.svg",
+      "sha256": "506ac391c04dc224c83ac7440e55c8f1eae4f441324c22e7ed1bd05cc210f8fe"
+    },
+    {
+      "symbol": "ネ",
+      "script": "katakana",
+      "strokes": 4,
+      "source": "svgsJaKana/12493.svg",
+      "sha256": "38d2916f14519892d8a9d7aea71ce37d435fb6ddcf0af9a3d07e9ef80f0e5e11"
+    },
+    {
+      "symbol": "の",
+      "script": "hiragana",
+      "strokes": 1,
+      "source": "svgsJaKana/12398.svg",
+      "sha256": "c7a5b64b5342ff3f661d16d7a96041396f3de38f332ef5473a26ae024bd91009"
+    },
+    {
+      "symbol": "ノ",
+      "script": "katakana",
+      "strokes": 1,
+      "source": "svgsJaKana/12494.svg",
+      "sha256": "249c028602f9fdb182e7a1a9327ee5a16b7598515a33433dfcdf613c73b4db3d"
+    },
+    {
+      "symbol": "は",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12399.svg",
+      "sha256": "f2cf430ecbaee2774ec97e4021670d19d265733ad75e4c8b26fd3e5ce7fcbf6f"
+    },
+    {
+      "symbol": "ハ",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12495.svg",
+      "sha256": "889915c5a1ca5f4e16b613d8cbd2688461d0255bc8c8d5cdd933aeb64256e646"
+    },
+    {
+      "symbol": "ひ",
+      "script": "hiragana",
+      "strokes": 1,
+      "source": "svgsJaKana/12402.svg",
+      "sha256": "c1d08a2b7a0fa46553fe14bb45ceff597f49a83361f014460dbc0606a5b4bc2e"
+    },
+    {
+      "symbol": "ヒ",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12498.svg",
+      "sha256": "c71ce4d41c10d6e53508d4d38f408ba8a34247993b23064e33eabddd1292b983"
+    },
+    {
+      "symbol": "ふ",
+      "script": "hiragana",
+      "strokes": 4,
+      "source": "svgsJaKana/12405.svg",
+      "sha256": "c34aae97ea9e542b2bc386ccb5510cd4c0f1acb329972e410cd71944012d2f18"
+    },
+    {
+      "symbol": "フ",
+      "script": "katakana",
+      "strokes": 1,
+      "source": "svgsJaKana/12501.svg",
+      "sha256": "0ecbcd8f3e0fbeeafb6ade833c6c7bacc4ad470b2e2f9c42f60915093a6858c1"
+    },
+    {
+      "symbol": "へ",
+      "script": "hiragana",
+      "strokes": 1,
+      "source": "svgsJaKana/12408.svg",
+      "sha256": "98f88c5195428ab0671e7d6b09320e96328bc70df1e2004ab807ccf38f1bb69f"
+    },
+    {
+      "symbol": "ヘ",
+      "script": "katakana",
+      "strokes": 1,
+      "source": "svgsJaKana/12504.svg",
+      "sha256": "f9bf17de400f409cf65cec30b0f6ee1a63142e6a6bbc5825e0a46b13efadf96d"
+    },
+    {
+      "symbol": "ほ",
+      "script": "hiragana",
+      "strokes": 4,
+      "source": "svgsJaKana/12411.svg",
+      "sha256": "1e601bf8e6238a724310a79bc2107989a56aa72aeb1aea284d497346929ef459"
+    },
+    {
+      "symbol": "ホ",
+      "script": "katakana",
+      "strokes": 4,
+      "source": "svgsJaKana/12507.svg",
+      "sha256": "c336f902a49a30e97390e60ca05ae628206156954171cc28ac4f2bd5b6dd6e97"
+    },
+    {
+      "symbol": "ま",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12414.svg",
+      "sha256": "e9ef24a2a57d455dba8af965e567bdb4131b0256a2c8625de9371c942a839c86"
+    },
+    {
+      "symbol": "マ",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12510.svg",
+      "sha256": "5071c0f9dfef72b7debec3079ae2a2fe622d67635134792a6988e410ccbade31"
+    },
+    {
+      "symbol": "み",
+      "script": "hiragana",
+      "strokes": 2,
+      "source": "svgsJaKana/12415.svg",
+      "sha256": "9c97b0c4be9c3af503ac4f28b9ec8ced1c2de3f8844c9ff65b7123222952dcb9"
+    },
+    {
+      "symbol": "ミ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12511.svg",
+      "sha256": "f024aec466106bc4e6594a09c0678cf7e026fcc328b6848e9c3086a29d1f0e06"
+    },
+    {
+      "symbol": "む",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12416.svg",
+      "sha256": "6fc6f0a04d5ab24f914c5762a2d1b2c9c08d3c0891c8d47ed3581d3448bea030"
+    },
+    {
+      "symbol": "ム",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12512.svg",
+      "sha256": "e2d35cfd8923b6fea34811c3510378226c248f469cfc6399660d4e6e0f65ebbb"
+    },
+    {
+      "symbol": "め",
+      "script": "hiragana",
+      "strokes": 2,
+      "source": "svgsJaKana/12417.svg",
+      "sha256": "cffda1a12ee379208a4025223adc5ad205de21bc0aceae7791500f569de7c92e"
+    },
+    {
+      "symbol": "メ",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12513.svg",
+      "sha256": "8df323f449cf205ae444e56d06b554976f06aa5b401c37cdec4e755fdaafb496"
+    },
+    {
+      "symbol": "も",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12418.svg",
+      "sha256": "6cca70f34192c2697e3943a111cb41f2c73d08a40fa4390c1b036655de20e869"
+    },
+    {
+      "symbol": "モ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12514.svg",
+      "sha256": "1472c9492428de96808e3420cb06fd0c3d594d31bbf5f823811c4858e55b8c27"
+    },
+    {
+      "symbol": "や",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12420.svg",
+      "sha256": "efbdfa83ae0108c7c82e8118ea3b1506821c416a16475cbedd552861191636dd"
+    },
+    {
+      "symbol": "ヤ",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12516.svg",
+      "sha256": "5d9cd2c5805d0a59288f4115a83765a723f8659b3c6a084e6c0810e4f5ba5e79"
+    },
+    {
+      "symbol": "ゆ",
+      "script": "hiragana",
+      "strokes": 2,
+      "source": "svgsJaKana/12422.svg",
+      "sha256": "62bb878c2c7dea7bf2caa58a219410c9185d5af95205c3248bd99dedbab09d3f"
+    },
+    {
+      "symbol": "ユ",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12518.svg",
+      "sha256": "4c166bb89020233a8e0e4e462bf61a8d13f85cc7123e2038c3a6973f3f01a4a2"
+    },
+    {
+      "symbol": "よ",
+      "script": "hiragana",
+      "strokes": 2,
+      "source": "svgsJaKana/12424.svg",
+      "sha256": "2cb7d94be81c0c35e71e9531c31ef7b62ec27856b08840932fc2bee10f49cc45"
+    },
+    {
+      "symbol": "ヨ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12520.svg",
+      "sha256": "aa15cfac67d9c9a242ed20d3159347d0bd919e1ac1a73ae174a542af4189f883"
+    },
+    {
+      "symbol": "ら",
+      "script": "hiragana",
+      "strokes": 2,
+      "source": "svgsJaKana/12425.svg",
+      "sha256": "a79827e653aabbbbf84bbeb2c9e25b912b682660e68b089386712298df7e54d6"
+    },
+    {
+      "symbol": "ラ",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12521.svg",
+      "sha256": "b8678a6dbe86c3a7db20129c58fff5264387956e4abb0e14b13feda485405c48"
+    },
+    {
+      "symbol": "り",
+      "script": "hiragana",
+      "strokes": 2,
+      "source": "svgsJaKana/12426.svg",
+      "sha256": "66788340472280e100855ab82246cb1873a40dda2da6bc8847738fb3fb624008"
+    },
+    {
+      "symbol": "リ",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12522.svg",
+      "sha256": "45f8c94d15188c89c19d0ca2ad118ec7878768d9f8e2699f4df32d30857335e6"
+    },
+    {
+      "symbol": "る",
+      "script": "hiragana",
+      "strokes": 1,
+      "source": "svgsJaKana/12427.svg",
+      "sha256": "7247302df8b5ff503a00a29099e34b27e99418721d13d4a809940d07995c047c"
+    },
+    {
+      "symbol": "ル",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12523.svg",
+      "sha256": "8e7649fbef3031a53d9cbec5174edab4c783100d61fd60f9ca6095fd1e99cdcb"
+    },
+    {
+      "symbol": "れ",
+      "script": "hiragana",
+      "strokes": 2,
+      "source": "svgsJaKana/12428.svg",
+      "sha256": "a473912756ead539ccb68b487e3050d0692ea6cb0f7c8eb8f65e042be42c50a4"
+    },
+    {
+      "symbol": "レ",
+      "script": "katakana",
+      "strokes": 1,
+      "source": "svgsJaKana/12524.svg",
+      "sha256": "fd2bada577d86984821e2851a1cc606f7b2d2b74e8d305b9910776f45dc165a1"
+    },
+    {
+      "symbol": "ろ",
+      "script": "hiragana",
+      "strokes": 1,
+      "source": "svgsJaKana/12429.svg",
+      "sha256": "757bb3c0d8f6f75cd540ff3bcb8e620211951f2b3b94cb2bcbb270abd5eb3083"
+    },
+    {
+      "symbol": "ロ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12525.svg",
+      "sha256": "c65dbaf842c410719ee60fb45a2a274863748828018b8aa7f36ea89318b76d3b"
+    },
+    {
+      "symbol": "わ",
+      "script": "hiragana",
+      "strokes": 2,
+      "source": "svgsJaKana/12431.svg",
+      "sha256": "3b20cbf6aa81a0fa13fabf82ddace420fabe1621c127d60c8042dbac77b42372"
+    },
+    {
+      "symbol": "ワ",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12527.svg",
+      "sha256": "840a87477044182c81be5e2d4349618d345e78a39c2cbdf63b0386c4f7981612"
+    },
+    {
+      "symbol": "を",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12434.svg",
+      "sha256": "818f6fb01f1dcbfd9cd039aeafeca0e80104ffd5cb70eeb480102f8c389c3f60"
+    },
+    {
+      "symbol": "ヲ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12530.svg",
+      "sha256": "27a590cf315210e790eb20b41000d84da3605e0bf8aea9d0fff9843040139615"
+    },
+    {
+      "symbol": "ん",
+      "script": "hiragana",
+      "strokes": 1,
+      "source": "svgsJaKana/12435.svg",
+      "sha256": "8914bb9e94ca60fe896a51a02d19a050bd173287f18dced8a4897628e7031ac3"
+    },
+    {
+      "symbol": "ン",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12531.svg",
+      "sha256": "4a4cb15165c5f54cbaa02c15a9f8dc0935977846ade62465adfe4b99dfb9ebfb"
+    },
+    {
+      "symbol": "が",
+      "script": "hiragana",
+      "strokes": 5,
+      "source": "svgsJaKana/12364.svg",
+      "sha256": "50bf68db89f401a8074956ab2f048f6806e5a4c24db6948e4e37d85344ad8b5e"
+    },
+    {
+      "symbol": "ガ",
+      "script": "katakana",
+      "strokes": 4,
+      "source": "svgsJaKana/12460.svg",
+      "sha256": "67ea86614adce0d8318295d833c0e9c88b1fb37211c0fa85bcb2292ea288e1a9"
+    },
+    {
+      "symbol": "ぎ",
+      "script": "hiragana",
+      "strokes": 6,
+      "source": "svgsJaKana/12366.svg",
+      "sha256": "89c5077a093f928ba910bda96e89a660d1a5775b6367408599ae3ac28442d0e6"
+    },
+    {
+      "symbol": "ギ",
+      "script": "katakana",
+      "strokes": 5,
+      "source": "svgsJaKana/12462.svg",
+      "sha256": "61f50a4523b3b6c2a9e9156c86097e8375158fff512418a04973371b0367b71e"
+    },
+    {
+      "symbol": "ぐ",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12368.svg",
+      "sha256": "7151bc44966c4bf79f398f12a9149f112c557b5cd94125af42c5edffa5ffb681"
+    },
+    {
+      "symbol": "グ",
+      "script": "katakana",
+      "strokes": 4,
+      "source": "svgsJaKana/12464.svg",
+      "sha256": "c23d27b65dcc4b8a324eec8c5e3dc5d980745872cdc255a532f59525db804811"
+    },
+    {
+      "symbol": "げ",
+      "script": "hiragana",
+      "strokes": 5,
+      "source": "svgsJaKana/12370.svg",
+      "sha256": "4a76290b0738fd05283f38cfb4699106e5cf654fd74a1b443ef8fcb2a25f5402"
+    },
+    {
+      "symbol": "ゲ",
+      "script": "katakana",
+      "strokes": 5,
+      "source": "svgsJaKana/12466.svg",
+      "sha256": "79bc880936ae0f3812d90440f2b0ceab0acd5b6040ae30b30a90638467cce8ce"
+    },
+    {
+      "symbol": "ご",
+      "script": "hiragana",
+      "strokes": 4,
+      "source": "svgsJaKana/12372.svg",
+      "sha256": "16dbee9c56e12ee57e944e1542871f2d8582f6cf430eac695ac881ab655203e4"
+    },
+    {
+      "symbol": "ゴ",
+      "script": "katakana",
+      "strokes": 4,
+      "source": "svgsJaKana/12468.svg",
+      "sha256": "37aaf163c83249d4d096c47df7fb7dc08d52848307de109e2b4900413c3955cd"
+    },
+    {
+      "symbol": "ざ",
+      "script": "hiragana",
+      "strokes": 5,
+      "source": "svgsJaKana/12374.svg",
+      "sha256": "418fbcaa75ec3a977f8e6cc1ad3ea6b575f7b21d00c5de5718afe53a48ed405c"
+    },
+    {
+      "symbol": "ザ",
+      "script": "katakana",
+      "strokes": 5,
+      "source": "svgsJaKana/12470.svg",
+      "sha256": "8281bc1e52e7115c2169474908b70f8bdf161a9a881a1d6e38edcaccc4e4274b"
+    },
+    {
+      "symbol": "じ",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12376.svg",
+      "sha256": "d71cae0c04195a0aa96400a002c02506a11b32caa774a06ea20fc7a11bfbcf32"
+    },
+    {
+      "symbol": "ジ",
+      "script": "katakana",
+      "strokes": 5,
+      "source": "svgsJaKana/12472.svg",
+      "sha256": "787e651c82e614e2c250e023096f525506800ac86b70586aabac495cd2cebfe0"
+    },
+    {
+      "symbol": "ず",
+      "script": "hiragana",
+      "strokes": 4,
+      "source": "svgsJaKana/12378.svg",
+      "sha256": "122d721d109241886901b7ec04d17e43e7159f6b90c9cc9de751bddee93b7f04"
+    },
+    {
+      "symbol": "ズ",
+      "script": "katakana",
+      "strokes": 4,
+      "source": "svgsJaKana/12474.svg",
+      "sha256": "0e0676a67d359bf8257c76a17466c9c772f827fca4b990bdc8d2b7e54efc1626"
+    },
+    {
+      "symbol": "ぜ",
+      "script": "hiragana",
+      "strokes": 5,
+      "source": "svgsJaKana/12380.svg",
+      "sha256": "d392384ebcd1f63258fdecd529031f2e4638b1114c99596ac0bf829ce8fde4ae"
+    },
+    {
+      "symbol": "ゼ",
+      "script": "katakana",
+      "strokes": 4,
+      "source": "svgsJaKana/12476.svg",
+      "sha256": "3281b9d364ceaf1c1e16a37450c8b30ed7aad83fc09901d840abebfec06934e6"
+    },
+    {
+      "symbol": "ぞ",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12382.svg",
+      "sha256": "4d0f6756541d1be51f7bc5164c4a5358bef74f59b5d5818f82f0c1bedefab5d1"
+    },
+    {
+      "symbol": "ゾ",
+      "script": "katakana",
+      "strokes": 4,
+      "source": "svgsJaKana/12478.svg",
+      "sha256": "01a0de60a78ba81ab283a7912820f16d2d437dce2f928352b5fc1be81423deb2"
+    },
+    {
+      "symbol": "だ",
+      "script": "hiragana",
+      "strokes": 6,
+      "source": "svgsJaKana/12384.svg",
+      "sha256": "b7a0e0879d8354da8d2e6a6c27271bb8889506850038cf951411b56668b695d0"
+    },
+    {
+      "symbol": "ダ",
+      "script": "katakana",
+      "strokes": 5,
+      "source": "svgsJaKana/12480.svg",
+      "sha256": "8404c9f6f86e5340f6f1d11557013bee7f99b7bce955eba0c6738c658aa3e5bf"
+    },
+    {
+      "symbol": "ぢ",
+      "script": "hiragana",
+      "strokes": 4,
+      "source": "svgsJaKana/12386.svg",
+      "sha256": "f879b88cc051917aaabd98376ff1e6cad762b9eb4f95ec7ba268aec0a5d096a4"
+    },
+    {
+      "symbol": "ヂ",
+      "script": "katakana",
+      "strokes": 5,
+      "source": "svgsJaKana/12482.svg",
+      "sha256": "c6af5f8689b58006436ae2b6e867b045e6e0f52173f79312bb5d846606cfbcdd"
+    },
+    {
+      "symbol": "づ",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12389.svg",
+      "sha256": "73fa257f3d595c5259d9443836f6124888e28f93119d9c8197083aaf5ffcdc7d"
+    },
+    {
+      "symbol": "ヅ",
+      "script": "katakana",
+      "strokes": 5,
+      "source": "svgsJaKana/12485.svg",
+      "sha256": "5b59d1335740abae6c32507246c7b4a838b2cd70e27022976bcabb6ae78ac92e"
+    },
+    {
+      "symbol": "で",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12391.svg",
+      "sha256": "74c37e4f659e320aa68f15b690653f38f4be7ad40e633878dee31d496025f522"
+    },
+    {
+      "symbol": "デ",
+      "script": "katakana",
+      "strokes": 5,
+      "source": "svgsJaKana/12487.svg",
+      "sha256": "9b4621caa0450e2f0d2ba6a28d5331fb803e9adcd75c481f0aefdd4d1f01b145"
+    },
+    {
+      "symbol": "ど",
+      "script": "hiragana",
+      "strokes": 4,
+      "source": "svgsJaKana/12393.svg",
+      "sha256": "74cd6773518b065ca1b44b50481f25d69c704bef414abf50bdb44b2d4214f5cd"
+    },
+    {
+      "symbol": "ド",
+      "script": "katakana",
+      "strokes": 4,
+      "source": "svgsJaKana/12489.svg",
+      "sha256": "826f042e99410e6a4967ef1ce59edd673b249017ca583720722515a8808ad336"
+    },
+    {
+      "symbol": "ば",
+      "script": "hiragana",
+      "strokes": 5,
+      "source": "svgsJaKana/12400.svg",
+      "sha256": "53097e2d78e18824d5f9d076ce4a6d43b720ed913a929e7b91bdd93f49f97a3c"
+    },
+    {
+      "symbol": "バ",
+      "script": "katakana",
+      "strokes": 4,
+      "source": "svgsJaKana/12496.svg",
+      "sha256": "499ee596fc886590408d8d007de5ade912711c24273a281b0d3e52c36bd31d55"
+    },
+    {
+      "symbol": "び",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12403.svg",
+      "sha256": "8a06df5fe07028fe1c82301f90a801239f37274a2c519be9a47d1d0c2f914a57"
+    },
+    {
+      "symbol": "ビ",
+      "script": "katakana",
+      "strokes": 4,
+      "source": "svgsJaKana/12499.svg",
+      "sha256": "2570b6ee086fcb566b2e031b3401dabfb5e44cfa221f12fadbf21052c70b8bd2"
+    },
+    {
+      "symbol": "ぶ",
+      "script": "hiragana",
+      "strokes": 6,
+      "source": "svgsJaKana/12406.svg",
+      "sha256": "0bc1d4581006ff84f7bf6e1cd630411084bb4d7b6fb28e85c35d3935314c3a09"
+    },
+    {
+      "symbol": "ブ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12502.svg",
+      "sha256": "00463d58eb8105b58dd66670abd71ac80334dce1e34775870fde1e7fa3a45ef1"
+    },
+    {
+      "symbol": "べ",
+      "script": "hiragana",
+      "strokes": 3,
+      "source": "svgsJaKana/12409.svg",
+      "sha256": "838d280b9961e956a44d3d84e4a9264a12a22b5698e76c034a904680757f5076"
+    },
+    {
+      "symbol": "ベ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12505.svg",
+      "sha256": "732745a4401e41a52accce1d73e9285232b03d091643a230ffcef3bed8059b61"
+    },
+    {
+      "symbol": "ぼ",
+      "script": "hiragana",
+      "strokes": 6,
+      "source": "svgsJaKana/12412.svg",
+      "sha256": "16975856b7af4fdc847d748311ffc9e25856872ded828b74038827a978a8437e"
+    },
+    {
+      "symbol": "ボ",
+      "script": "katakana",
+      "strokes": 6,
+      "source": "svgsJaKana/12508.svg",
+      "sha256": "6a26b585323058e37743b4e2e2a403900d0fd525297709f205738a890b5fd4d7"
+    },
+    {
+      "symbol": "ぱ",
+      "script": "hiragana",
+      "strokes": 4,
+      "source": "svgsJaKana/12401.svg",
+      "sha256": "0afb702eea80589678e6e0861ff9297577a2d1e11de9be19ed3ba259d906f3c5"
+    },
+    {
+      "symbol": "パ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12497.svg",
+      "sha256": "186dc6e4bee091eefbb904527fbf842631e7a0a59c3c337f4308403c6d6047af"
+    },
+    {
+      "symbol": "ぴ",
+      "script": "hiragana",
+      "strokes": 2,
+      "source": "svgsJaKana/12404.svg",
+      "sha256": "e334610aec7c012698f9b62dec1d872bf9a0b95d038df326fee2be7cf8febdc9"
+    },
+    {
+      "symbol": "ピ",
+      "script": "katakana",
+      "strokes": 3,
+      "source": "svgsJaKana/12500.svg",
+      "sha256": "877e433b400c2df408f866cd85c388598b3ca4d2191f3e188920073ab650afdf"
+    },
+    {
+      "symbol": "ぷ",
+      "script": "hiragana",
+      "strokes": 5,
+      "source": "svgsJaKana/12407.svg",
+      "sha256": "f0c6affc01495c5749dbf7d39e770267c9aadfcb1623af9c7c0bccc3da856c0d"
+    },
+    {
+      "symbol": "プ",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12503.svg",
+      "sha256": "17dcbc3cfb030efe40932c95f4da44ea0faa286e98ffe854c11c5dd0e70d1801"
+    },
+    {
+      "symbol": "ぺ",
+      "script": "hiragana",
+      "strokes": 2,
+      "source": "svgsJaKana/12410.svg",
+      "sha256": "aff6b88ae7af3ef715a0cfc901ab5b9b29eb5c0cc1fa9eeed954b2a05bce36ba"
+    },
+    {
+      "symbol": "ペ",
+      "script": "katakana",
+      "strokes": 2,
+      "source": "svgsJaKana/12506.svg",
+      "sha256": "6acc1bce1ebe6d4cb6ba9a3b7ebfcac01ef72881835c56c0fc14161ffcbd4f99"
+    },
+    {
+      "symbol": "ぽ",
+      "script": "hiragana",
+      "strokes": 5,
+      "source": "svgsJaKana/12413.svg",
+      "sha256": "1cced1d3d4d5ea76009c75fa6bc16431bf351ef81631676cdc1dc4cd8294508d"
+    },
+    {
+      "symbol": "ポ",
+      "script": "katakana",
+      "strokes": 5,
+      "source": "svgsJaKana/12509.svg",
+      "sha256": "aa66031efe9bbb3c284f812ea65519c8bc6646300d9d5f59b6a986910873d206"
+    }
+  ]
+}

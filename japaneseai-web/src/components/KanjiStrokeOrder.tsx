@@ -1,3 +1,4 @@
+import LoadingSpinner from './LoadingSpinner'
 
 import { useEffect, useRef, useState } from 'react'
 import { getKanjiStrokes, type Stroke } from '../api/kanjiStrokeApi'
@@ -138,7 +139,7 @@ export default function KanjiStrokeOrder({ literal }: Props) {
         <section className="kanji-stroke-order">
             <h2>Thứ tự viết nét — 書き順</h2>
 
-            {loading && <p>Đang tải KanjiVG...</p>}
+            {loading && <p><LoadingSpinner label="Đang tải KanjiVG..." /></p>}
             {error && <p className="error">{error}</p>}
 
             {!loading && !error && strokes.length > 0 && (

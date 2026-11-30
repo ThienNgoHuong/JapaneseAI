@@ -1,0 +1,10 @@
+{
+  "wikipedia": ["サクラ", "ネコ", "イヌ", "富士山", "京都市", "おにぎり", "緑茶", "七夕", "折り紙", "新幹線"],
+  "digital-agency": [
+    "/policies/mynumber/pros-and-safety", "/policies/mynumber/expiration-date",
+    "/policies/mynumber", "/policies/mynumber_faq_01", "/policies/mynumber_faq_02",
+    "/policies/mynumber_faq_03", "/policies/mynumber_faq_04", "/policies/mynumber_faq_05",
+    "/policies/mynumber_faq_06", "/policies/mynumber_faq_07"
+  ],
+  "aozora": ["走れメロス", "注文の多い料理店", "ごん狐", "手袋を買いに", "蜘蛛の糸", "羅生門", "杜子春", "セロ弾きのゴーシュ", "やまなし", "檸檬"]
+}

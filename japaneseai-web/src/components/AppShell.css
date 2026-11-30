@@ -90,3 +90,17 @@
 @media (prefers-reduced-motion: reduce) {
   .sidebar-link, .app-sidebar { transition: none; }
 }
+
+.sidebar-reading-row { display:flex; align-items:center; margin-top:7px; border-radius:10px; }
+.sidebar-reading-row.is-active { background:#edf3ff; }
+.sidebar-reading-row .sidebar-link { flex:1; min-width:0; margin-top:0; padding-right:4px; }
+.sidebar-reading-row .sidebar-link::after { display:none; }
+.sidebar-expand { display:grid; place-items:center; width:32px; height:36px; margin-right:8px; padding:0; border:0; border-radius:7px; background:transparent; color:#7c8da6; cursor:pointer; }
+.sidebar-expand:hover { background:#dfeaff; color:#2563eb; }
+.sidebar-expand svg { transition:transform .15s; }
+.sidebar-expand[aria-expanded="true"] svg { transform:rotate(180deg); }
+.sidebar-submenu { list-style:none; margin:6px 0 10px 26px; padding:0 0 0 17px; border-left:1px solid #e4eaf3; }
+.sidebar-submenu a { display:block; padding:10px 9px; margin:3px 0; border-radius:7px; color:#7b8aa0; font-size:12px; line-height:1.5; text-decoration:none; }
+.sidebar-submenu a:hover { background:#f5f7fb; color:#365582; }
+.sidebar-submenu a[aria-current] { color:#2563eb; background:#f1f5ff; font-weight:600; }
+@media(prefers-reduced-motion:reduce) { .sidebar-expand svg { transition:none; } }
