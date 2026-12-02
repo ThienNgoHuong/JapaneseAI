@@ -1,4 +1,6 @@
 import LoadingSpinner from '../components/LoadingSpinner'
+import { FlashcardButton } from '../components/FlashcardComposer'
+import { vocabularyDraft } from '../api/flashcardsApi'
 import { useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import {
@@ -74,6 +76,7 @@ export default function VocabularyDetailPage() {
                     <article className="vocabulary-card detail-card">
                         <h1>{vocabulary.word}</h1>
 
+                        <FlashcardButton draft={vocabularyDraft(vocabulary)} />
                         <p className="reading">
                             {vocabulary.readings.join('、') || vocabulary.word}
                         </p>

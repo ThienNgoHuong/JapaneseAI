@@ -183,12 +183,15 @@ export default function DictionarySearch({
                                     setActiveIndex(-1)
                                 }
 
-                                if (event.key === 'Enter' && open && !loading && activeIndex >= 0) {
+                                if (event.key === 'Enter') {
                                     event.preventDefault()
-                                    const selected = suggestions[activeIndex]
+                                    const selected = open && !loading && activeIndex >= 0
+                                        ? suggestions[activeIndex] : undefined
                                     if (selected) {
                                         setOpen(false)
                                         onSelectSuggestion(selected)
+                                    } else {
+                                        submitSearch()
                                     }
                                 }
                             }}

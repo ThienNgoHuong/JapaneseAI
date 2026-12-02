@@ -304,3 +304,39 @@ describe('Dictionary navigation', () => {
         expect(input().value).toBe('')
     })
 })
+
+describe('Immediate search submission', () => {
+    it.each(['enter','button'] as const)('searches the typed vocabulary via %s before suggestions arrive',async trigger=>{
+        const router=mount('/dictionary')
+        edit('学校')
+        if(trigger==='enter')fireEvent.keyDown(input(),{key:'Enter'})
+        else fireEvent.click(screen.getByRole('button',{name:'Tra cứu'}))
+        await expectDetail(router,'/dictionary/2','学校')
+        await screen.findByRole('heading',{name:'学校'})
+        expect(screen.queryByRole('listbox')).toBeNull()
+        expect(searchVocabulary).toHaveBeenCalledTimes(1)
+    })
+    it.each(['enter','button'] as const)('searches Kanji via %s without selecting a suggestion',async trigger=>{
+        const router=mount('/kanji')
+        edit('学')
+        if(trigger==='enter')fireEvent.keyDown(input(),{key:'Enter'})
+        else fireEvent.click(screen.getByRole('button',{name:'Tra cứu'}))
+        await expectDetail(router,'/kanji/学','学')
+        await screen.findByRole('heading',{name:'HỌC'})
+    })
+    it('submits the same query again from a detail page',async()=>{
+        const router=mount('/dictionary/1?q=学校')
+        await screen.findByRole('heading',{name:'漢字'})
+        fireEvent.click(screen.getByRole('button',{name:'Tra cứu'}))
+        await expectDetail(router,'/dictionary/2','学校')
+    })
+})
+
+it('keeps the previous result in browser history when submitting with Enter',async()=>{
+    const router=mount('/dictionary/1?q=漢字')
+    await screen.findByRole('heading',{name:'漢字'})
+    edit('学校');fireEvent.keyDown(input(),{key:'Enter'})
+    await expectDetail(router,'/dictionary/2','学校')
+    await act(async()=>{await router.navigate(-1)})
+    await expectDetail(router,'/dictionary/1','漢字')
+})

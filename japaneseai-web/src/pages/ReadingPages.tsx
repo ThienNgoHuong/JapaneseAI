@@ -137,7 +137,7 @@ export function ReadingDetailPage() {
         return false
       })) && <p className="reading-furigana-note">Furigana bổ sung được tạo tự động bằng từ điển local; tên riêng và từ khó có thể đọc chưa chính xác. Furigana gốc được giữ nguyên.</p>}
       {data.sections.some(s => s.heading) && <details className="reading-toc"><summary>Mục lục bài đọc</summary><ol>{data.sections.filter(s => s.heading).map(s => <li key={s.id}><a href={`#section-${s.id}`} lang="ja">{s.heading}</a></li>)}</ol></details>}
-      <ReadingLookup key={id}><article className={`reading-content${ruby ? '' : ' hide-ruby'}`} lang="ja" style={{ '--reading-font-size': `${size}px` } as CSSProperties}>
+      <ReadingLookup key={id} articleId={data.id} articleTitle={data.title}><article className={`reading-content${ruby ? '' : ' hide-ruby'}`} lang="ja" style={{ '--reading-font-size': `${size}px` } as CSSProperties}>
         {data.sections.map(section => <section id={`section-${section.id}`} key={section.id}>
           {section.heading && <h2>{section.heading}</h2>}{section.blocks.map((block, i) => <Block key={i} block={block} media={data.media} />)}
         </section>)}

@@ -1,4 +1,5 @@
 import LoadingSpinner from '../components/LoadingSpinner'
+import { FlashcardButton } from '../components/FlashcardComposer'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { grammarDetail, grammarLevels, searchGrammars, type GrammarDetail, type GrammarLevel, type GrammarPage } from '../api/grammarApi'
@@ -98,7 +99,7 @@ export function GrammarDetailPage() {
     {!loading && result.error && <div className="grammar-feedback" role="alert"><p>{result.error}</p><button onClick={() => setRetry(r => r + 1)}>Thử lại</button></div>}
     {data && <article className="grammar-article">
       <header className="grammar-article-heading"><span className="grammar-level-badge">JLPT N{data.jlptLevel}</span>
-        <h1 lang="ja">{data.title}</h1><p>{data.shortExplanation}</p></header>
+        <h1 lang="ja">{data.title}</h1><p>{data.shortExplanation}</p><FlashcardButton draft={{front:data.title,back:data.longExplanation||data.shortExplanation,example:data.examples[0]?.japanese??'',notes:`Cấu trúc: ${data.formation}`,sourceKind:'grammar',sourceId:String(data.id),sourceLabel:data.title}}>＋ Thêm flashcard</FlashcardButton></header>
       <section><h2>Cấu trúc</h2><div className="grammar-formation">{data.formation}</div></section>
       <section><h2>Giải thích</h2><p className="grammar-explanation">{data.longExplanation}</p></section>
       <section><div className="grammar-example-heading"><h2>Ví dụ <span>({data.examples.length})</span></h2>
@@ -107,7 +108,7 @@ export function GrammarDetailPage() {
           <span className="grammar-example-number">{String(index + 1).padStart(2, '0')}</span><div>
             <p className="grammar-japanese" lang="ja">{example.japanese}</p>
             {showRomaji && example.romaji && <p className="grammar-romaji">{example.romaji}</p>}
-            <p className="grammar-english" lang="en">{example.englishTranslation}</p>
+            <p className="grammar-english" lang="en">{example.englishTranslation}</p><FlashcardButton draft={{front:example.japanese,back:example.englishTranslation,reading:example.romaji,notes:data.title,sourceKind:'grammar',sourceId:String(data.id),sourceLabel:data.title}}>＋ Lưu câu vào flashcard</FlashcardButton>
           </div></li>)}</ol>
       </section>
       <Attribution sourceName={data.sourceName} sourceUrl={data.sourceUrl} />

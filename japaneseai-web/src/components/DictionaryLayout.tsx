@@ -78,7 +78,7 @@ export default function DictionaryLayout() {
     }, [])
 
     const runSearch = useCallback((
-        value: string, searchMode: SearchMode, delay = 600, openFirst = false,
+        value: string, searchMode: SearchMode, delay = 600, openFirst = false, replace = true,
     ) => {
         cancelCurrentSearch()
         keywordRef.current = value
@@ -111,7 +111,7 @@ export default function DictionaryLayout() {
                     const id = 'literal' in first ? first.literal : first.id
                     startExamplePrefetch('literal' in first ? first.literal : first.word)
                     navigateRef.current(searchUrl(searchMode, query, id), {
-                        state: { search: query }, replace: true,
+                        state: { search: query }, replace,
                     })
                 } else if (openFirst) {
                     setError('Không tìm thấy kết quả phù hợp.')
@@ -173,7 +173,11 @@ export default function DictionaryLayout() {
     }
 
     function submitSearch(value: string) {
-        openSearch(mode, value)
+        const query = value.trim()
+        if (!query) { openSearch(mode, value); return }
+        // A submitted query runs immediately, independent of the suggestion debounce
+        // or whether the current URL already contains the same query.
+        runSearch(query, mode, 0, true, false)
     }
 
     const suggestions: SearchSuggestion[] = mode === 'kanji'

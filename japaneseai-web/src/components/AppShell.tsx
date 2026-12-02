@@ -7,6 +7,7 @@ const sections = [
   { label: 'Japanese Scripts', path: '/scripts', icon: 'scripts' },
   { label: 'Grammars', path: '/grammars', icon: 'grammar' },
   { label: 'Readings', path: '/readings', icon: 'reading' },
+  { label: 'Flashcards', path: '/flashcards', icon: 'cards' },
   { label: 'Quiz', path: '/quiz', icon: 'quiz' },
 ] as const
 
@@ -16,6 +17,7 @@ function Icon({ name }: { name: string }) {
     scripts: <text x="12" y="18" textAnchor="middle" fontSize="19" fill="currentColor" stroke="none">あ</text>,
     grammar: <><path d="M4 4.5h6a3 3 0 0 1 3 3V21a4.5 4.5 0 0 0-4-2H4zM13 7a3 3 0 0 1 3-2.5h4V19h-4a4 4 0 0 0-3 2" /><path d="M7 9h3M7 12h3M16 9h1M16 12h1" /></>,
     reading: <><rect x="4" y="3" width="16" height="18" rx="2.5" /><path d="M8 8h8M8 12h8M8 16h5" /></>,
+    cards: <><path d="m5 4 13 2a2 2 0 0 1 1.7 2.3l-1.5 10" /><rect x="3" y="7" width="14" height="14" rx="2" /><path d="m10 10-2.5 4h3L9 18" /></>,
     quiz: <><path d="M9 3h6v4H9zM9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3" /><path d="m8 14 3 3 5-6" /></>,
     menu: <path d="M4 6h16M4 12h16M4 18h16" />,
     close: <path d="m6 6 12 12M6 18 18 6" />,

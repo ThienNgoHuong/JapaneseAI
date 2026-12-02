@@ -57,6 +57,12 @@ builder.Services.AddScoped<IScriptService, ScriptService>();
 builder.Services.AddScoped<IKanjiStudyRepository, KanjiStudyRepository>();
 builder.Services.AddScoped<KanjiStudyService>();
 
+builder.Services.AddDbContext<FlashcardsDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("FlashcardsConnection")
+        ?? throw new InvalidOperationException("Configure ConnectionStrings:FlashcardsConnection."),
+        x => x.MigrationsHistoryTable("__FlashcardsMigrationsHistory")));
+builder.Services.AddScoped<FlashcardService>();
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

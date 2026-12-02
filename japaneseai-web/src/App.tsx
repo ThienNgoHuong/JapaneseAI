@@ -10,12 +10,14 @@ import EmptySectionPage from './pages/EmptySectionPage'
 import { GrammarListPage, GrammarDetailPage } from './pages/GrammarPages'
 import { ReadingListPage, ReadingDetailPage } from './pages/ReadingPages'
 import ScriptsPage from './pages/ScriptsPages'
+import FlashcardProvider from './components/FlashcardComposer'
+import { FlashcardDecksPage, FlashcardDeckPage, FlashcardStudyPage } from './pages/FlashcardPages'
 import './App.css'
 import './components/AppShell.css'
 import './JapaneseTheme.css'
 
 export default function App() {
-  return <AppShell>
+  return <FlashcardProvider><AppShell>
     <Routes>
       <Route path="/" element={<Navigate to="/dictionary" replace />} />
       <Route element={<DictionaryLayout />}>
@@ -30,9 +32,12 @@ export default function App() {
       <Route path="/grammars/:id" element={<GrammarDetailPage />} />
       <Route path="/readings" element={<ReadingListPage />} />
       <Route path="/readings/:id" element={<ReadingDetailPage />} />
+      <Route path="/flashcards" element={<FlashcardDecksPage />} />
+      <Route path="/flashcards/:id" element={<FlashcardDeckPage />} />
+      <Route path="/flashcards/:id/study" element={<FlashcardStudyPage />} />
       <Route path="/quiz" element={<EmptySectionPage title="Quiz" />} />
       <Route path="/admin/kanji-reviews" element={<KanjiReviewAdminPage />} />
       <Route path="*" element={<Navigate to="/dictionary" replace />} />
     </Routes>
-  </AppShell>
+  </AppShell></FlashcardProvider>
 }

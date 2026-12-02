@@ -72,3 +72,7 @@ button,a,input,select,textarea { -webkit-tap-highlight-color:transparent; }
 
 .app-shell :is(input,select,textarea,button,a):focus-visible { outline:2px solid var(--accent);outline-offset:3px; }
 .kanji-study-title { display:flex;align-items:baseline;gap:12px; }.kanji-study-title>span { margin-left:0; }
+
+/* One focus ring around the complete search field, including its icon. */
+.app-shell .search-input-wrap:focus-within { outline:none;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent); }
+.app-shell .search-input-wrap input:focus,.app-shell .search-input-wrap input:focus-visible { outline:none;box-shadow:none; }

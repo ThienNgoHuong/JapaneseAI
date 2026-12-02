@@ -17,7 +17,7 @@ it.each(['grammars', 'readings', 'quiz'])('opens the %s section with active navi
   expect(await screen.findByRole('heading', { name: section === 'readings' ? /Readings/ : title })).toBeTruthy()
   const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' })
   expect(within(nav).getByRole('link', { name: title }).getAttribute('aria-current')).toBe('page')
-  expect(nav.querySelectorAll('.sidebar-link')).toHaveLength(5)
+  expect(nav.querySelectorAll('.sidebar-link')).toHaveLength(6)
   if (section !== 'readings') expect(screen.queryByRole('combobox')).toBeNull()
   expect(screen.getByText('Minh Anh')).toBeTruthy()
   expect(screen.getByRole('main').id).toBe('main-content')

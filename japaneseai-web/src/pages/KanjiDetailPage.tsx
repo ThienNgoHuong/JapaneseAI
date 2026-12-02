@@ -1,4 +1,5 @@
 import LoadingSpinner from '../components/LoadingSpinner'
+import { FlashcardButton } from '../components/FlashcardComposer'
 
 import { useEffect, useState } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
@@ -89,6 +90,7 @@ export default function KanjiDetailPage() {
                                         'Chưa có nghĩa tiếng Anh'}
                                 </p>
 
+                                <FlashcardButton draft={{front:kanji.literal,back:[kanji.vietnameseMeanings.join('; '),kanji.englishMeanings.join('; '),kanji.onReadings.length?`On: ${kanji.onReadings.join('・')}`:'',kanji.kunReadings.length?`Kun: ${kanji.kunReadings.join('・')}`:'',kanji.nanoriReadings.length?`Nanori: ${kanji.nanoriReadings.join('・')}`:''].filter(Boolean).join('\n'),reading:kanji.sinoVietnameseReadings.join(' · '),sourceKind:'kanji',sourceId:kanji.literal,sourceLabel:kanji.literal}} />
                                 <div className="kanji-meta">
                                     <span>
                                         <strong>{kanji.strokeCount || '—'}</strong>

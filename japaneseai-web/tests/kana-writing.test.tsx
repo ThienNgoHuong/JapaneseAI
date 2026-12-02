@@ -21,7 +21,7 @@ it('automatically writes at 1x and groups split shapes into one stroke',async()=
   render(<KanaStrokeOrder symbol="あ" />)
   await screen.findByRole('img',{name:'Thứ tự viết あ: 3 nét'})
   expect(document.querySelectorAll('.kana-writing-ink')).toHaveLength(4)
-  expect(frames.size).toBe(1)
+  await waitFor(()=>expect(frames.size).toBe(1))
   tick(0);tick(1000)
   expect(screen.getByText('Nét 1/3')).toBeTruthy()
   const paths=document.querySelectorAll('.kana-writing-ink')
@@ -37,6 +37,7 @@ it('automatically writes at 1x and groups split shapes into one stroke',async()=
 it('replays from the corner icon and automatically restarts for a newly selected character',async()=>{
   const page=render(<KanaStrokeOrder symbol="あ" />)
   await screen.findByRole('img',{name:'Thứ tự viết あ: 3 nét'})
+  await waitFor(()=>expect(frames.size).toBe(1))
   tick(0);tick(3000)
   const replay=screen.getByRole('button',{name:'Viết lại thứ tự nét'})
   expect(replay.closest('.kana-writing-frame')).toBeTruthy()
