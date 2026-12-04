@@ -10,10 +10,11 @@ type OpenRequest = { draft: FlashcardDraft; deckId?: string; card?: Flashcard; s
 const Composer = createContext<((request: OpenRequest) => void) | null>(null)
 // eslint-disable-next-line react-refresh/only-export-components -- Shared composer event.
 export const flashcardsChanged = () => window.dispatchEvent(new Event('flashcards-changed'))
-export function FlashcardButton({draft,deckId,card,children='＋ Flashcard',onOpened}:{draft:FlashcardDraft;deckId?:string;card?:Flashcard;children?:ReactNode;onOpened?:()=>void}) {
+export function FlashcardButton({draft,deckId,card,children='Flashcard',onOpened,preserveSelection=false}:{draft:FlashcardDraft;deckId?:string;card?:Flashcard;children?:ReactNode;onOpened?:()=>void;preserveSelection?:boolean}) {
   const open = useContext(Composer)
   if (!open) return null
-  return <button type="button" className="fc-add-button btn btn--secondary" onClick={() => { open({draft,deckId,card});onOpened?.() }}>{children}</button>
+  const label=card?'Sửa thẻ':'Thêm vào flashcard'
+  return <button type="button" className={`fc-add-button btn btn--secondary${card?'':' fc-add-icon'}`} aria-label={label} title={label} onPointerDown={event=>{if(preserveSelection)event.preventDefault()}} onMouseDown={event=>{if(preserveSelection)event.preventDefault()}} onClick={() => { open({draft,deckId,card});onOpened?.() }}>{card?children:<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>}</button>
 }
 // eslint-disable-next-line react-refresh/only-export-components -- Context hook for the composer.
 export function useFlashcardComposer() { const open=useContext(Composer);if(!open)throw new Error('Missing FlashcardProvider');return open }

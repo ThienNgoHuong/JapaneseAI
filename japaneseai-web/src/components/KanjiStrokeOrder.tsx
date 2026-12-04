@@ -207,13 +207,6 @@ export default function KanjiStrokeOrder({ literal }: Props) {
                         </svg>
                     </div>
 
-                    <p>
-                        Nét {Math.min(
-                            Math.ceil(progress),
-                            strokes.length
-                        )} / {strokes.length}
-                    </p>
-
 
                 </>
             )}

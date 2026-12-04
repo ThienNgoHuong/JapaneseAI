@@ -108,3 +108,7 @@ Tạo/sửa/chuyển bộ thẻ trong popup giữa màn hình; Xem thẻ mở po
 ## Luồng chọn/tạo bộ thẻ trước khi thêm từ
 
 Không còn tạo bộ và lưu thẻ bằng cùng một lần submit. Khi chưa có bộ, nút Lưu thẻ và các trường nội dung bị khóa; người dùng nhấn Tạo bộ thẻ mới để mở đúng popup tên/mô tả dùng chung với trang Flashcards. Khi đã có bộ, vẫn có nút Tạo bộ thẻ mới. Lưu bộ xong quay lại nội dung từ đang thêm, tự chọn bộ mới; chỉ lưu thẻ khi nhấn Lưu thẻ riêng. Hủy hoặc tạo lỗi không lưu thẻ và không mất bản nháp. Icon sidebar đổi thành chồng thẻ kèm tia chớp.
+
+## Reading selection — 2026-12-04
+
+Trích văn bản từ text node gốc thay vì cloneContents để loại rt/rp ngay cả khi range bắt đầu hoặc kết thúc bên trong cách đọc. Bỏ chặn toàn bộ vùng chọn bắt đầu tại rt; vùng chỉ chứa furigana không mở popup và xóa prompt cũ. Giữ nguyên chữ được chọn một phần, không tự mở rộng sang cả từ. Cách tính ngữ cảnh dùng cùng bộ lọc với offset trước Unicode normalization. Nút Reading đổi thành Lưu từ kèm icon chồng thẻ/dấu cộng, giữ selection khi nhấn; nút Flashcard dùng cùng icon. Production build/lint pass; 92 tests toàn bộ pass, thêm 2 regression integration pass (tổng 94).

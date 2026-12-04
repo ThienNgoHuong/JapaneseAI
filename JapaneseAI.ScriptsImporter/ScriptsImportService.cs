@@ -12,7 +12,7 @@ public sealed record ScriptsImportResult(int Inserted,int Updated,int Skipped);
 public static partial class ScriptsImportService
 {
     public static readonly JsonSerializerOptions JsonOptions=new(JsonSerializerDefaults.Web);
-    [GeneratedRegex(@"^(originals/[a-f0-9]{64}\.(ogg|oga)|playback/[a-f0-9]{64}\.mp3)$")]
+    [GeneratedRegex(@"^(originals/[a-f0-9]{64}\.(ogg|oga|mp3)|playback/[a-f0-9]{64}\.mp3)$")]
     private static partial Regex KeyPattern();
     public static string MediaPath(string root,string key)
     {
@@ -33,8 +33,7 @@ public static partial class ScriptsImportService
                 c.Symbol.Length!=1 || c.Column is <0 or >4 || !keys.Contains(c.SoundKey))throw new InvalidDataException("Invalid kana mapping.");
         foreach(var a in manifest.Audios)
         {
-            if(a.License is not ("Public domain" or "CC0") || string.IsNullOrWhiteSpace(a.Author) || a.Duration is <.1 or >12 ||
-                !Uri.TryCreate(a.SourceUrl,UriKind.Absolute,out var uri) || uri.Scheme!="https" || uri.Host!="commons.wikimedia.org")
+            if(!HasAllowedSource(a) || string.IsNullOrWhiteSpace(a.Author) || a.Duration is <.1 or >12)
                 throw new InvalidDataException("Invalid audio license/source metadata.");
             var original=MediaPath(mediaRoot,a.OriginalKey);var playback=MediaPath(mediaRoot,a.PlaybackKey);
             if(!File.Exists(original)||!File.Exists(playback)||new FileInfo(playback).Length!=a.Bytes ||
@@ -43,6 +42,16 @@ public static partial class ScriptsImportService
                 throw new InvalidDataException("Missing/corrupt audio: "+a.Key);
         }
         return manifest;
+    }
+    public static bool HasAllowedSource(ScriptAudio audio)
+    {
+        if(!Uri.TryCreate(audio.SourceUrl,UriKind.Absolute,out var uri) || uri.Scheme!="https" ||
+            !string.IsNullOrEmpty(uri.UserInfo) || !uri.IsDefaultPort || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment))return false;
+        if(uri.Host=="commons.wikimedia.org")return audio.License is "Public domain" or "CC0";
+        if(audio.License!="GPL-3.0 (repository)" || !Regex.IsMatch(audio.SourceRevision,@"\A[a-f0-9]{40}\z") ||
+            !Regex.IsMatch(audio.SourceFile,@"\Aaudio/2/[a-z]+\.mp3\z"))return false;
+        var prefix="https://github.com/Kuuuube/kana-quiz-sounds/blob/"+audio.SourceRevision+"/";
+        return audio.SourceUrl==prefix+audio.SourceFile && audio.LicenseUrl==prefix+"LICENSE";
     }
     public static async Task<ScriptsImportResult> ImportAsync(ScriptsDbContext db,AudioManifest manifest)
     {

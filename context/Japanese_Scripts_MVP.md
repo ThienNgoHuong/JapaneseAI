@@ -1,3 +1,5 @@
+> Cập nhật 2026-12-04: đã thay đủ audio sang kana-quiz-sounds/audio/2. Xem [Kana_Audio_Folder2.md](Kana_Audio_Folder2.md) để biết trạng thái hiện tại; phần dưới là ghi chép lần triển khai ban đầu.
+
 # Japanese Scripts — Hiragana/Katakana audio MVP
 
 ## Phần đã triển khai

@@ -45,7 +45,6 @@ function Player({ data }: { data: KanaStrokeData }) {
       }))}
     </svg>
     </div>
-    <div className="kana-writing-progress">Nét {Math.min(count, Math.ceil(progress))}/{count}</div>
 
   </>
 }

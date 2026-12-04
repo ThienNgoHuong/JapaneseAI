@@ -16,7 +16,7 @@ beforeEach(()=>{
   vi.spyOn(window,'scrollTo').mockImplementation(()=>{})
 })
 afterEach(()=>{cleanup();window.getSelection()?.removeAllRanges();vi.restoreAllMocks();vi.resetAllMocks()})
-function openCustom(){render(<FlashcardProvider><FlashcardButton draft={{front:'知らない言葉',back:''}}/></FlashcardProvider>);fireEvent.click(screen.getByRole('button',{name:'＋ Flashcard'}))}
+function openCustom(){render(<FlashcardProvider><FlashcardButton draft={{front:'知らない言葉',back:''}}/></FlashcardProvider>);fireEvent.click(screen.getByRole('button',{name:'Thêm vào flashcard'}))}
 it('saves a custom word without requiring dictionary lookup',async()=>{
   openCustom();await screen.findByRole('option',{name:'Công ty'})
   fireEvent.change(screen.getByLabelText('Mặt sau'),{target:{value:'Nghĩa riêng'}})
@@ -92,7 +92,7 @@ it('adds a reading selection directly with sentence context, without a dictionar
   expect(readingSelectionContext(range)).toBe('未知語を覚える。')
   window.getSelection()!.addRange(range);fireEvent.pointerUp(word)
   expect(screen.getByRole('button',{name:'Tra từ'})).toBeTruthy()
-  fireEvent.click(screen.getByRole('button',{name:'＋ Flashcard'}))
+  fireEvent.click(screen.getByRole('button',{name:'Thêm vào flashcard'}))
   await screen.findByRole('option',{name:'Công ty'})
   expect((screen.getByLabelText('Ví dụ hoặc ngữ cảnh') as HTMLTextAreaElement).value).toBe('未知語を覚える。')
   fireEvent.change(screen.getByLabelText('Mặt sau'),{target:{value:'Từ chưa biết'}})

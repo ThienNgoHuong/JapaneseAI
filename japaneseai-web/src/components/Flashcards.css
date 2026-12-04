@@ -30,3 +30,6 @@ fieldset.fc-panel-fields{border:0;margin:0;min-width:0}
 
 .fc-deck-choice{padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid var(--line)}.fc-deck-choice p{color:var(--ink-soft);font-size:14px;line-height:1.9}.fc-deck-choice label{margin-bottom:12px}.fc-card-fields{border:0;padding:0;margin:0;min-width:0}.fc-card-fields:disabled{opacity:.45}
 
+
+.fc-add-button.fc-add-icon,.reading-word-toolbar .fc-add-button.fc-add-icon,.grammar-examples .fc-add-button.fc-add-icon{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;gap:0;flex-shrink:0;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}.fc-heading-actions .fc-add-icon{margin-top:0;flex:0 0 44px}
+

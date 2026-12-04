@@ -72,7 +72,7 @@ function KanaChart({ data }: { data: KanaPage }) {
       {error && <p className="kana-audio-error" role="alert">{error}</p>}
       {selected && <KanaStrokeOrder symbol={selected.symbol} />}
       {selected?.note && <p className="kana-note">{selected.note}</p>}
-      {selected?.audio && <details className="kana-audio-credit"><summary>Nguồn audio</summary><p>{selected.audio.author}</p><a href={selected.audio.sourceUrl} target="_blank" rel="noreferrer">Wikimedia Commons ↗</a><a href={selected.audio.licenseUrl} target="_blank" rel="noreferrer">{selected.audio.license}</a></details>}
+      {selected?.audio && <details className="kana-audio-credit"><summary>Nguồn audio</summary><p>{selected.audio.author}</p><a href={selected.audio.sourceUrl} target="_blank" rel="noreferrer">{selected.audio.sourceUrl.startsWith('https://github.com/Kuuuube/kana-quiz-sounds/')?'Kana Quiz Sounds · Folder 2 ↗':'Wikimedia Commons ↗'}</a><a href={selected.audio.licenseUrl} target="_blank" rel="noreferrer">{selected.audio.license}</a></details>}
     </aside></div>
     <section className="kana-next-lesson"><h2>Tiếp theo: âm ghép và nhịp đọc</h2><p>きゃ・しゅ・ちょ, chữ nhỏ っ・ッ và dấu kéo dài ー sẽ có bài riêng, kèm từ minh họa. Không đọc từng chữ rời để thay cho âm ghép.</p></section>
   </>

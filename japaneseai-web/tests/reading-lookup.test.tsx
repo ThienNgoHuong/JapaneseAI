@@ -81,3 +81,22 @@ describe('Reading selection lookup', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 })
+
+it('searches the selected base text even when selection begins inside furigana', async () => {
+  mount()
+  const ruby=screen.getByTestId('japan');const schoolNode=screen.getByTestId('school')
+  const range=document.createRange();range.setStart(ruby.querySelector('rt')!.firstChild!,1);range.setEnd(schoolNode.firstChild!,2)
+  window.getSelection()!.removeAllRanges();window.getSelection()!.addRange(range);fireEvent.pointerUp(schoolNode)
+  fireEvent.click(screen.getByRole('button',{name:'Tra từ'}))
+  await screen.findByRole('dialog',{name:'Nghĩa của 学校'})
+  expect(searchVocabulary).toHaveBeenCalledWith('学校',expect.any(AbortSignal))
+})
+it('clears the previous prompt when a new selection contains only furigana', () => {
+  mount();select()
+  expect(screen.getByRole('button',{name:'Tra từ'})).toBeTruthy()
+  const annotation=screen.getByTestId('japan').querySelector('rt')!
+  const range=document.createRange();range.setStart(annotation.firstChild!,1);range.setEnd(annotation.firstChild!,3)
+  window.getSelection()!.removeAllRanges();window.getSelection()!.addRange(range);fireEvent.pointerUp(annotation)
+  expect(screen.queryByRole('button',{name:'Tra từ'})).toBeNull()
+  expect(searchVocabulary).not.toHaveBeenCalled()
+})

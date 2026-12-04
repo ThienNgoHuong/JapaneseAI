@@ -5,6 +5,7 @@ import LoadingSpinner from './LoadingSpinner'
 import { FlashcardButton } from './FlashcardComposer'
 import { vocabularyDraft, type FlashcardDraft } from '../api/flashcardsApi'
 import './ReadingLookup.css'
+import { selectedReadingText, readingSelectionContext } from './readingSelection'
 
 type LookupView = {
   text: string
@@ -15,25 +16,8 @@ type LookupView = {
   error?: string
 }
 
-function selectedReadingText(range: Range) {
-  const fragment = range.cloneContents()
-  fragment.querySelectorAll('rt, rp, script, style').forEach(node => node.remove())
-  return (fragment.textContent ?? '').trim().normalize('NFC')
-}
-
-// eslint-disable-next-line react-refresh/only-export-components -- Pure selection helper tested independently.
-export function readingSelectionContext(range: Range) {
-  const element=range.startContainer.nodeType===Node.ELEMENT_NODE?range.startContainer as Element:range.startContainer.parentElement
-  const paragraph=element?.closest('p,li,td')
-  if(!paragraph||!paragraph.contains(range.endContainer))return selectedReadingText(range)
-  const clean=(fragment:DocumentFragment)=>{fragment.querySelectorAll('rt,rp,script,style').forEach(node=>node.remove());return (fragment.textContent??'').normalize('NFC')}
-  const prefix=range.cloneRange();prefix.selectNodeContents(paragraph);prefix.setEnd(range.startContainer,range.startOffset)
-  const whole=range.cloneRange();whole.selectNodeContents(paragraph)
-  const content=clean(whole.cloneContents());const startAt=clean(prefix.cloneContents()).length;const endAt=startAt+selectedReadingText(range).length
-  let start=startAt;while(start>0&&!/[。！？\n]/.test(content[start-1]))start--
-  let end=endAt;while(end<content.length&&!/[。！？\n]/.test(content[end]))end++
-  return content.slice(start,Math.min(content.length,end+1)).trim().slice(0,4000)
-}
+// eslint-disable-next-line react-refresh/only-export-components -- Preserve the existing helper import for consumers.
+export { readingSelectionContext } from './readingSelection'
 
 export default function ReadingLookup({ children, articleId, articleTitle }: { children: ReactNode; articleId?:number; articleTitle?:string }) {
   const areaRef = useRef<HTMLDivElement>(null)
@@ -58,8 +42,6 @@ export default function ReadingLookup({ children, articleId, articleTitle }: { c
     }
     const range = selection.getRangeAt(0)
     if (!area.contains(range.startContainer) || !area.contains(range.endContainer)) return
-    const parent = range.startContainer.nodeType === Node.ELEMENT_NODE ? range.startContainer as Element : range.startContainer.parentElement
-    if (parent?.closest('rt, rp')) return
     const text = selectedReadingText(range)
     if (!text || text.length > 80) { dismiss(); return }
     const saved = rangeRef.current
@@ -144,7 +126,7 @@ export default function ReadingLookup({ children, articleId, articleTitle }: { c
     </div>
     {view && createPortal(<div ref={popupRef} className={`reading-word-popup${view.mode === 'prompt' ? ' is-prompt' : ''}`} style={style}
       role={view.mode === 'prompt' ? undefined : 'dialog'} aria-label={view.mode === 'prompt' ? undefined : `Nghĩa của ${view.text}`} tabIndex={-1}>
-      {view.mode === 'prompt' ? <div className="reading-word-toolbar"><button type="button" className="reading-word-trigger" onPointerDown={event => event.preventDefault()} onMouseDown={event => event.preventDefault()} onClick={() => void lookup()}>Tra từ</button><FlashcardButton draft={draft()} onOpened={()=>dismiss(true)}>＋ Flashcard</FlashcardButton></div> : <>
+      {view.mode === 'prompt' ? <div className="reading-word-toolbar"><button type="button" className="reading-word-trigger" onPointerDown={event => event.preventDefault()} onMouseDown={event => event.preventDefault()} onClick={() => void lookup()}>Tra từ</button><FlashcardButton preserveSelection draft={draft()} onOpened={()=>dismiss(true)}>Lưu từ</FlashcardButton></div> : <>
         <header><strong lang="ja">{view.text}</strong><button type="button" className="reading-word-close" aria-label="Đóng nghĩa của từ" onClick={() => { dismiss(true); areaRef.current?.focus({ preventScroll: true }) }}>×</button></header>
         {view.mode === 'loading' && <LoadingSpinner label="Đang tra nghĩa…" />}
         {view.mode === 'error' && <div className="reading-word-message" role="alert"><p>{view.error}</p><button onClick={() => void lookup()}>Thử lại</button></div>}
@@ -152,9 +134,9 @@ export default function ReadingLookup({ children, articleId, articleTitle }: { c
           <div className="reading-word-results">{view.items.map(item => <section key={item.id}>
             {(item.word !== view.text || view.items!.length > 1) && <h3 lang="ja">{item.word}</h3>}
             <div className="reading-word-meanings"><span>Tiếng Việt</span><p lang="vi">{[...new Set(item.senses.flatMap(s => s.vietnameseMeanings))].join('; ') || 'Chưa có nghĩa tiếng Việt.'}</p></div>
-            <div className="reading-word-meanings"><span>English</span><p lang="en">{[...new Set(item.senses.flatMap(s => s.englishMeanings))].join('; ') || 'Chưa có nghĩa tiếng Anh.'}</p></div><FlashcardButton draft={draft(item)} onOpened={()=>dismiss(true)}>Thêm vào flashcard</FlashcardButton>
+            <div className="reading-word-meanings"><span>English</span><p lang="en">{[...new Set(item.senses.flatMap(s => s.englishMeanings))].join('; ') || 'Chưa có nghĩa tiếng Anh.'}</p></div><FlashcardButton preserveSelection draft={draft(item)} onOpened={()=>dismiss(true)}>Thêm vào flashcard</FlashcardButton>
           </section>)}</div>)}
-        {(view.mode==='error'||(view.mode==='result'&&!view.items?.length))&&<FlashcardButton draft={draft()} onOpened={()=>dismiss(true)}>Tạo flashcard riêng</FlashcardButton>}
+        {(view.mode==='error'||(view.mode==='result'&&!view.items?.length))&&<FlashcardButton preserveSelection draft={draft()} onOpened={()=>dismiss(true)}>Tạo flashcard riêng</FlashcardButton>}
       </>}
     </div>, document.body)}
   </>
