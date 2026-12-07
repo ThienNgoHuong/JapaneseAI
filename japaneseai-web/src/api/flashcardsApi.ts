@@ -1,3 +1,4 @@
+import { translate as t } from '../i18n/language'
 import { secureFetch } from './authApi'
 export type FlashcardSource = 'manual' | 'vocabulary' | 'kanji' | 'grammar' | 'reading'
 export interface FlashcardDraft { front: string; back: string; reading?: string; example?: string; notes?: string; sourceKind?: FlashcardSource; sourceId?: string | null; sourceLabel?: string }
@@ -8,7 +9,7 @@ async function raw<T>(url: string, method = 'GET', body?: unknown, signal?: Abor
   const response = await secureFetch(`/api/flashcards/${url}`, { method, signal, credentials: 'same-origin', headers: { 'X-Flashcards-Request': '1', ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) }, body: body === undefined ? undefined : JSON.stringify(body) })
   if (!response.ok) {
     const data = await response.json().catch(() => null)
-    throw new Error(data?.message ?? (response.status === 404 ? 'Flashcards chưa khả dụng. Hãy chạy API ở Development và kiểm tra cấu hình.' : 'Không lưu hoặc tải được flashcard. Hãy thử lại.'))
+    throw new Error(data?.message ?? (response.status === 404 ? t('Flashcards chưa khả dụng. Hãy chạy API ở Development và kiểm tra cấu hình.') : t('Không lưu hoặc tải được flashcard. Hãy thử lại.')))
   }
   return response.status === 204 ? undefined as T : response.json() as Promise<T>
 }

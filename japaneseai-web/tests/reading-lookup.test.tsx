@@ -32,7 +32,7 @@ describe('Reading selection lookup', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Tra từ' }))
     await screen.findByText('Nhật Bản')
-    expect(screen.getByText('Japan')).toBeTruthy()
+    expect(screen.queryByText('Japan')).toBeNull()
     expect(searchVocabulary).toHaveBeenCalledWith('日本', expect.any(AbortSignal))
     expect(screen.getByRole('dialog', { name: 'Nghĩa của 日本' })).toBeTruthy()
     expect(screen.queryByRole('link')).toBeNull()
@@ -54,8 +54,7 @@ describe('Reading selection lookup', () => {
   it('shows missing meanings without inventing a translation', async () => {
     vi.mocked(searchVocabulary).mockResolvedValue([{ ...japan, senses: [] }])
     mount(); select(); fireEvent.click(screen.getByRole('button', { name: 'Tra từ' }))
-    await screen.findByText('Chưa có nghĩa tiếng Việt.')
-    expect(screen.getByText('Chưa có nghĩa tiếng Anh.')).toBeTruthy()
+    await screen.findByText('Chưa có nghĩa')
   })
   it('handles not found and closes with Escape', async () => {
     vi.mocked(searchVocabulary).mockResolvedValue([])

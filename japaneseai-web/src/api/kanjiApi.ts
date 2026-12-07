@@ -1,3 +1,4 @@
+import { translate as t } from '../i18n/language'
 
 import { getCachedJson } from './requestCache'
 
@@ -21,7 +22,7 @@ export async function searchKanji(
 ): Promise<Kanji[]> {
     return getCachedJson<Kanji[]>(
         `/api/kanji/search?q=${encodeURIComponent(keyword)}&limit=20`,
-        'Không thể tìm kiếm Kanji.',
+        t('Không thể tìm kiếm Kanji.'),
         signal,
     )
 }
@@ -32,8 +33,8 @@ export async function getKanjiByLiteral(
 ): Promise<Kanji> {
     return getCachedJson<Kanji>(
         `/api/kanji/${encodeURIComponent(literal)}`,
-        'Không thể tải chi tiết Kanji.',
+        t('Không thể tải chi tiết Kanji.'),
         signal,
-        'Không tìm thấy Kanji.',
+        t('Không tìm thấy Kanji.'),
     )
 }

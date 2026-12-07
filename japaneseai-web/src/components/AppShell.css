@@ -104,3 +104,13 @@
 .sidebar-submenu a:hover { background:var(--surface); color:var(--muted); }
 .sidebar-submenu a[aria-current] { color:var(--accent); background:var(--surface); font-weight:600; }
 @media(prefers-reduced-motion:reduce) { .sidebar-expand svg { transition:none; } }
+
+.meaning-language{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink-soft);flex-shrink:0;margin-left:auto}
+.language-control{position:relative;display:flex;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;transition:border-color .15s}
+.language-control:hover{border-color:var(--accent)}
+.language-flag{position:absolute;left:12px;pointer-events:none;border-radius:2px;object-fit:cover}
+.meaning-language select{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:0;border-radius:8px;padding:10px 26px 10px 46px;min-height:44px;cursor:pointer;width:156px;max-width:none}
+.meaning-language select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:650px){.meaning-language .language-label{display:none}.header-message{display:none}.site-header-inner{gap:12px}.meaning-language select{width:156px}}
+
+.header-location,.header-location>div{min-width:0}.header-section,.header-eyebrow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

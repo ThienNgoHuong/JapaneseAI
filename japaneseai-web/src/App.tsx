@@ -1,3 +1,4 @@
+import { MeaningLanguageProvider } from './components/MeaningLanguage'
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import DictionaryPage from './pages/DIctionaryPage'
 import VocabularyDetailPage from './pages/VocabularyDetailPage'
@@ -19,7 +20,7 @@ import './components/AppShell.css'
 import './JapaneseTheme.css'
 
 export default function App() {
-  return <AuthProvider><Routes>
+  return <MeaningLanguageProvider><AuthProvider><Routes>
       {['login','signup','check-email','confirm-email','forgot-password','reset-password'].map(path=><Route key={path} path={'/'+path} element={<AuthPages/>}/>)}
       <Route element={<RequireAuth/>}><Route element={<LearningLayout/>}>
       <Route path="/" element={<Navigate to="/dictionary" replace />} />
@@ -42,7 +43,7 @@ export default function App() {
       <Route element={<RequireAdmin/>}><Route path="/admin/kanji-reviews" element={<KanjiReviewAdminPage />} /></Route>
       <Route path="*" element={<Navigate to="/dictionary" replace />} />
       </Route></Route>
-    </Routes></AuthProvider>
+    </Routes></AuthProvider></MeaningLanguageProvider>
 }
 
 function LearningLayout(){const {user}=useAuth();return <FlashcardProvider key={user!.id}><AppShell><Outlet/></AppShell></FlashcardProvider>}

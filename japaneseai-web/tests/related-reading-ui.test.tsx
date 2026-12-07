@@ -1,3 +1,4 @@
+import { MeaningLanguageSelect } from '../src/components/MeaningLanguage'
 import { render, screen, fireEvent, cleanup } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -28,4 +29,15 @@ it('uses selected vocabulary readings and keeps the original query while loading
   view.rerender(<MemoryRouter><RelatedSearchCard mode="vocabulary" query={"\u305d\u3053\u305d\u3053"} vocabularyId={82142} sourceLabel={"\u5e95\u9769"} /></MemoryRouter>)
   await vi.waitFor(() => expect(String(fetchMock.mock.calls[2][0])).toBe('/api/vocabularies/82142/related?limit=11&offset=0'))
   await vi.waitFor(() => expect(screen.getAllByRole('link')).toHaveLength(10))
+})
+
+it('switches related meanings without refetching and falls back for untranslated senses', async () => {
+  const fetchMock=vi.fn(async()=>new Response(JSON.stringify([{id:987654,word:'語',readings:['ご'],senses:[{order:1,vietnameseMeanings:['bản Việt'],englishMeanings:['English selected']},{order:2,vietnameseMeanings:['nghĩa duy nhất'],englishMeanings:[]}]}])))
+  vi.stubGlobal('fetch',fetchMock)
+  render(<MemoryRouter><MeaningLanguageSelect/><RelatedSearchCard mode="vocabulary" query="locale-fallback-test"/></MemoryRouter>)
+  await screen.findByText('bản Việt; nghĩa duy nhất')
+  fireEvent.change(screen.getByRole('combobox',{name:'Ngôn ngữ'}),{target:{value:'en'}})
+  expect(screen.getByText('English selected; nghĩa duy nhất')).toBeTruthy()
+  expect(screen.queryByText('bản Việt; nghĩa duy nhất')).toBeNull()
+  expect(fetchMock).toHaveBeenCalledTimes(1)
 })

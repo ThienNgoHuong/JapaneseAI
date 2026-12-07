@@ -1,3 +1,5 @@
+import { translate as t, useUiLanguage } from '../i18n/language'
+import { useMeaningLanguage } from './MeaningLanguage'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import DictionarySearch, { type SearchSuggestion } from './DictionarySearch'
@@ -22,11 +24,14 @@ function searchUrl(mode: SearchMode, query: string, id?: string | number) {
 
 function startExamplePrefetch(value: string) {
     void prefetchExampleSentences(value, 5).catch(err => {
-        console.warn('Không thể prefetch câu ví dụ:', err)
+        console.warn(t('Không thể prefetch câu ví dụ:'), err)
     })
 }
 
 export default function DictionaryLayout() {
+  useUiLanguage();
+
+    const meanings = useMeaningLanguage()
     const navigate = useNavigate()
     const location = useLocation()
     const [searchParams] = useSearchParams()
@@ -114,11 +119,11 @@ export default function DictionaryLayout() {
                         state: { search: query }, replace,
                     })
                 } else if (openFirst) {
-                    setError('Không tìm thấy kết quả phù hợp.')
+                    setError(t('Không tìm thấy kết quả phù hợp.'))
                 }
             } catch (err) {
                 if (!controller.signal.aborted && requestId === requestIdRef.current) {
-                    setError(err instanceof Error ? err.message : 'Không thể tìm kiếm.')
+                    setError(err instanceof Error ? err.message : t('Không thể tìm kiếm.'))
                 }
             } finally {
                 if (!controller.signal.aborted && requestId === requestIdRef.current) {
@@ -188,7 +193,7 @@ export default function DictionaryLayout() {
         : results.map(item => ({
             id: String(item.id), title: item.word, subtitle: item.readings.join('、'),
             description: item.senses.flatMap(sense =>
-                sense.vietnameseMeanings.length ? sense.vietnameseMeanings : sense.englishMeanings,
+                meanings(sense),
             ).slice(0, 2).join('; '),
         }))
 
@@ -219,7 +224,7 @@ export default function DictionaryLayout() {
                 />
             </div>
             <div className="dictionary-layout-content">
-                {error && <p className="error" role="alert">{error}</p>}
+                {error && <p className="error" role="alert">{t(error)}</p>}
                 <Outlet context={{ submitSearch } satisfies DictionaryContext} />
             </div>
         </div>

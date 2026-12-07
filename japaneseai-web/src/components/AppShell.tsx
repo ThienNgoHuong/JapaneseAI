@@ -1,3 +1,5 @@
+import { translate as t, useUiLanguage } from '../i18n/language'
+import { MeaningLanguageSelect } from './MeaningLanguage'
 import { useAuth } from './AuthContext'
 import { DEFAULT_READING_SOURCE, READING_SOURCE_OPTIONS } from '../api/readingApi'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -13,6 +15,8 @@ const sections = [
 ] as const
 
 function Icon({ name }: { name: string }) {
+  useUiLanguage();
+
   const paths: Record<string, ReactNode> = {
     search: <><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.2 4.2" /></>,
     scripts: <text x="12" y="18" textAnchor="middle" fontSize="19" fill="currentColor" stroke="none">あ</text>,
@@ -30,10 +34,12 @@ function Icon({ name }: { name: string }) {
 }
 
 export default function AppShell({ children }: { children: ReactNode }) {
+  useUiLanguage();
+
   const {user,signOut}=useAuth()
   const [logoutError,setLogoutError]=useState('')
   const [loggingOut,setLoggingOut]=useState(false)
-  async function endSession(){if(loggingOut)return;setLoggingOut(true);setLogoutError('');try{await signOut()}catch{setLogoutError('Chưa đăng xuất được. Hãy thử lại.')}finally{setLoggingOut(false)}}
+  async function endSession(){if(loggingOut)return;setLoggingOut(true);setLogoutError('');try{await signOut()}catch{setLogoutError(t('Chưa đăng xuất được. Hãy thử lại.'))}finally{setLoggingOut(false)}}
   const initials=(user?.displayName??'').trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase()
 
   const { pathname, search } = useLocation()
@@ -52,7 +58,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const menuToggleRef = useRef<HTMLButtonElement>(null)
   const isSearch = pathname.startsWith('/dictionary') || pathname.startsWith('/kanji')
   const currentSection = sections.find(item => item.path === '/dictionary'
-    ? isSearch : (pathname === item.path || pathname.startsWith(item.path + '/')))?.label ?? (pathname.startsWith('/admin') ? 'Quản trị' : 'Search')
+    ? isSearch : (pathname === item.path || pathname.startsWith(item.path + '/')))?.label ?? (pathname.startsWith('/admin') ? t('Quản trị') : t('Search'))
 
   useEffect(() => {
     if (!menuOpen) return
@@ -81,32 +87,32 @@ export default function AppShell({ children }: { children: ReactNode }) {
   }, [menuOpen])
 
   return <div className="app-shell">
-    <a className="skip-link" href="#main-content">Đến nội dung chính</a>
-    {menuOpen && <button className="sidebar-backdrop" aria-label="Đóng nền menu" onClick={() => setMenuOpen(false)} tabIndex={-1} />}
+    <a className="skip-link" href="#main-content">{t("Đến nội dung chính")}</a>
+    {menuOpen && <button className="sidebar-backdrop" aria-label={t("Đóng nền menu")} onClick={() => setMenuOpen(false)} tabIndex={-1} />}
     <aside ref={sidebarRef} id="app-sidebar" className={`app-sidebar${menuOpen ? ' is-open' : ''}`}
-      role={menuOpen ? 'dialog' : undefined} aria-modal={menuOpen || undefined} aria-label="Menu điều hướng">
+      role={menuOpen ? 'dialog' : undefined} aria-modal={menuOpen || undefined} aria-label={t("Menu điều hướng")}>
       <div className="sidebar-brand-row">
-        <Link className="site-brand" to="/dictionary" aria-label="OhlaJapa — Trang chủ" onClick={() => setMenuOpen(false)}>
+        <Link className="site-brand" to="/dictionary" aria-label={t("OhlaJapa — Trang chủ")} onClick={() => setMenuOpen(false)}>
           <span className="brand-mark" lang="ja" aria-hidden="true">あ</span>
-          <span>OhlaJapa<span className="brand-subtitle">Học tiếng Nhật mỗi ngày</span></span>
+          <span>OhlaJapa<span className="brand-subtitle">{t("Học tiếng Nhật mỗi ngày")}</span></span>
         </Link>
-        <button className="sidebar-close" aria-label="Đóng menu" onClick={() => setMenuOpen(false)}><Icon name="close" /></button>
+        <button className="sidebar-close" aria-label={t("Đóng menu")} onClick={() => setMenuOpen(false)}><Icon name="close" /></button>
       </div>
-      <nav className="sidebar-nav" aria-label="Điều hướng chính">
-        <p className="sidebar-nav-label">Khám phá</p>
+      <nav className="sidebar-nav" aria-label={t("Điều hướng chính")}>
+        <p className="sidebar-nav-label">{t("Khám phá")}</p>
         {sections.map(item => {
           const active = item.path === '/dictionary' ? isSearch : (pathname === item.path || pathname.startsWith(item.path + '/'))
           if (item.path === '/scripts') return <div key={item.path} className="sidebar-reading-group">
             <div className={`sidebar-reading-row${active ? ' is-active' : ''}`}>
               <Link to="/scripts/hiragana" className={`sidebar-link${active ? ' is-active' : ''}`}
                 aria-current={active ? 'page' : undefined} onClick={() => { setScriptsExpanded(true); setMenuOpen(false) }}>
-                <Icon name={item.icon} /><span>{item.label}</span>
+                <Icon name={item.icon} /><span>{t(item.label)}</span>
               </Link>
-              <button className="sidebar-expand" aria-label="Các hệ chữ Nhật" aria-expanded={scriptsOpen} aria-controls="scripts-submenu" onClick={() => setScriptsExpanded(!scriptsOpen)}>
+              <button className="sidebar-expand" aria-label={t("Các hệ chữ Nhật")} aria-expanded={scriptsOpen} aria-controls="scripts-submenu" onClick={() => setScriptsExpanded(!scriptsOpen)}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
               </button>
             </div>
-            {scriptsOpen && <ul id="scripts-submenu" className="sidebar-submenu" aria-label="Các hệ chữ Nhật">
+            {scriptsOpen && <ul id="scripts-submenu" className="sidebar-submenu" aria-label={t("Các hệ chữ Nhật")}>
               {scriptItems.map(script => <li key={script}><Link to={`/scripts/${script}`} aria-current={pathname === `/scripts/${script}` ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{script[0].toUpperCase() + script.slice(1)}</Link></li>)}
             </ul>}
           </div>
@@ -114,58 +120,58 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <div className={`sidebar-reading-row${active ? ' is-active' : ''}`}>
               <Link to={`/readings?source=${DEFAULT_READING_SOURCE}`} className={`sidebar-link${active ? ' is-active' : ''}`}
                 aria-current={active ? 'page' : undefined} onClick={() => { setReadingExpanded(true); setMenuOpen(false) }}>
-                <Icon name={item.icon} /><span>{item.label}</span>
+                <Icon name={item.icon} /><span>{t(item.label)}</span>
               </Link>
-              <button className="sidebar-expand" aria-label="Nguồn bài đọc" aria-expanded={readingOpen}
+              <button className="sidebar-expand" aria-label={t("Nguồn bài đọc")} aria-expanded={readingOpen}
                 aria-controls="reading-submenu" onClick={() => setReadingExpanded(!readingOpen)}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
               </button>
             </div>
-            {readingOpen && <ul id="reading-submenu" className="sidebar-submenu" aria-label="Các nguồn bài đọc">
+            {readingOpen && <ul id="reading-submenu" className="sidebar-submenu" aria-label={t("Các nguồn bài đọc")}>
               {readingItems.map(child => {
                 const selected = isReading && readingSource === child.source
                 return <li key={child.source}><Link to={`/readings?source=${child.source}`}
-                  aria-current={selected ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{child.label}</Link></li>
+                  aria-current={selected ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{t(child.label)}</Link></li>
               })}
             </ul>}
           </div>
           return <Link key={item.path} to={item.path} className={`sidebar-link${active ? ' is-active' : ''}`}
             aria-current={active ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
-            <Icon name={item.icon} /><span>{item.label}</span>
+            <Icon name={item.icon} /><span>{t(item.label)}</span>
           </Link>
         })}
       </nav>
       <div className="sidebar-bottom">
-        <Link className="sidebar-study card" to="/scripts/hiragana" onClick={() => setMenuOpen(false)} aria-label="Mở bảng chữ cái">
+        <Link className="sidebar-study card" to="/scripts/hiragana" onClick={() => setMenuOpen(false)} aria-label={t("Mở bảng chữ cái")}>
           <img src="/study-neko.svg" alt="" width="150" height="112" aria-hidden="true" />
-          <span>Bắt đầu từ bảng chữ <span aria-hidden="true">↗</span></span>
+          <span>{t("Bắt đầu từ bảng chữ")} <span aria-hidden="true">↗</span></span>
           <small lang="ja">ひとつずつ、覚えよう。</small>
         </Link>
-        <div className="sidebar-user" aria-label="Tài khoản đang đăng nhập">
-          <span className="user-avatar" role="img" aria-label={`Ảnh đại diện ${user?.displayName}`}>{initials}</span>
-          <span className="user-details"><strong>{user?.displayName}</strong><span>{user?.roles.includes('Admin')?'Admin':'Học viên'}</span></span>
+        <div className="sidebar-user" aria-label={t("Tài khoản đang đăng nhập")}>
+          <span className="user-avatar" role="img" aria-label={t("Ảnh đại diện {0}", [user?.displayName])}>{initials}</span>
+          <span className="user-details"><strong>{user?.displayName}</strong><span>{user?.roles.includes('Admin')?t('Admin'):t('Học viên')}</span></span>
         </div>
-        {user?.roles.includes('Admin')&&<Link className="sidebar-admin" to="/admin/kanji-reviews">Duyệt bản dịch Kanji</Link>}
-        <button className="sidebar-logout" disabled={loggingOut} onClick={()=>void endSession()}>{loggingOut?'Đang đăng xuất…':'Đăng xuất'}</button>{logoutError&&<p className="sidebar-session-error" role="alert">{logoutError}</p>}
-        <p className="sidebar-note">Mỗi ngày, thêm một điều mới.</p>
+        {user?.roles.includes('Admin')&&<Link className="sidebar-admin" to="/admin/kanji-reviews">{t("Duyệt bản dịch Kanji")}</Link>}
+        <button className="sidebar-logout" disabled={loggingOut} onClick={()=>void endSession()}>{loggingOut?t('Đang đăng xuất…'):t('Đăng xuất')}</button>{logoutError&&<p className="sidebar-session-error" role="alert">{t(logoutError)}</p>}
+        <p className="sidebar-note">{t("Mỗi ngày, thêm một điều mới.")}</p>
       </div>
     </aside>
     <div className="app-main" inert={menuOpen}>
       <header className="site-header">
         <div className="site-header-inner">
           <div className="header-location">
-            <button ref={menuToggleRef} className="sidebar-toggle" aria-label="Mở menu" aria-controls="app-sidebar" aria-expanded={menuOpen}
+            <button ref={menuToggleRef} className="sidebar-toggle" aria-label={t("Mở menu")} aria-controls="app-sidebar" aria-expanded={menuOpen}
               onClick={() => setMenuOpen(true)}><Icon name="menu" /></button>
-            <div><span className="header-eyebrow">Không gian học tập</span><span className="header-section">{currentSection}</span></div>
+            <div><span className="header-eyebrow">{t("Không gian học tập")}</span><span className="header-section">{t(currentSection)}</span></div>
           </div>
-          <div className="header-message"><span className="header-japanese" lang="ja">一歩ずつ</span><span>Mỗi ngày một bước tiến</span></div>
+          <div className="header-message"><span className="header-japanese" lang="ja">一歩ずつ</span><span>{t("Mỗi ngày một bước tiến")}</span></div><MeaningLanguageSelect />
         </div>
       </header>
       <div className="app-content">{children}</div>
       <footer className="site-footer">
         <div className="site-footer-inner">
           <div className="footer-identity"><Link className="footer-brand" to="/dictionary">OhlaJapa<span className="footer-brand-dot">.</span></Link>
-            <span className="footer-description">Từ điển · Ngữ pháp · Luyện đọc</span></div>
+            <span className="footer-description">{t("Từ điển · Ngữ pháp · Luyện đọc")}</span></div>
           <span className="footer-copyright">© {new Date().getFullYear()} OhlaJapa</span>
         </div>
       </footer>

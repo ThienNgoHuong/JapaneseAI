@@ -1,3 +1,4 @@
+import { translate as t, useUiLanguage } from '../i18n/language'
 import { secureFetch } from '../api/authApi'
 import LoadingSpinner from '../components/LoadingSpinner'
 import { useEffect, useState, type FormEvent } from 'react'
@@ -18,6 +19,8 @@ type Review = {
 }
 
 export default function KanjiReviewAdminPage() {
+  useUiLanguage();
+
   const [page, setPage] = useState<QueuePage>()
   const [cursor, setCursor] = useState(0)
   const [needsReviewOnly, setNeedsReviewOnly] = useState(false)
@@ -40,10 +43,10 @@ export default function KanjiReviewAdminPage() {
           const next: QueuePage = await response.json()
           if (!request.signal.aborted) setPage(next)
         }
-        else if (response.status !== 404) setNotice('Không tải được hàng chờ.')
+        else if (response.status !== 404) setNotice(t('Không tải được hàng chờ.'))
       })
       .catch(() => {
-        if (!request.signal.aborted) setNotice('Không kết nối được API.')
+        if (!request.signal.aborted) setNotice(t('Không kết nối được API.'))
       })
     return () => request.abort()
   }, [cursor, needsReviewOnly])
@@ -58,7 +61,7 @@ export default function KanjiReviewAdminPage() {
         if (!request.signal.aborted) setReview(detail)
       })
       .catch(() => {
-        if (!request.signal.aborted) setNotice('Không tải được hồ sơ. Hãy tải lại hàng chờ.')
+        if (!request.signal.aborted) setNotice(t('Không tải được hồ sơ. Hãy tải lại hàng chờ.'))
       })
     return () => request.abort()
   }, [selected])
@@ -100,10 +103,10 @@ export default function KanjiReviewAdminPage() {
       const result = await response.json().catch(() => null)
       if (response.ok && result?.isAccepted && review.canSave) setPreviewBody(serialized)
       setNotice(response.ok && result?.isAccepted
-        ? 'Quyết định hợp lệ ở chế độ xem trước.'
-        : result?.errors?.join(' ') || 'Không thể xem trước quyết định. Hãy tải lại hồ sơ.')
+        ? t('Quyết định hợp lệ ở chế độ xem trước.')
+        : result?.errors?.join(' ') || t('Không thể xem trước quyết định. Hãy tải lại hồ sơ.'))
     } catch {
-      setNotice('Không kết nối được API để xem trước quyết định.')
+      setNotice(t('Không kết nối được API để xem trước quyết định.'))
     } finally {
       setSubmitting(false)
     }
@@ -122,16 +125,16 @@ export default function KanjiReviewAdminPage() {
       })
       const result = await response.json().catch(() => null)
       if (!response.ok || !result?.databaseWritten) {
-        setNotice(result?.errors?.join(' ') || 'Không thể xác nhận đã lưu. Hãy tải lại hàng chờ.')
+        setNotice(result?.errors?.join(' ') || t('Không thể xác nhận đã lưu. Hãy tải lại hàng chờ.'))
         return
       }
       setPage(current => current && { ...current, items: current.items.filter(item => item.id !== review.kanjiId) })
       setSelected(undefined)
       setReview(undefined)
       setDecision('')
-      setNotice('Đã lưu quyết định vào database test.')
+      setNotice(t('Đã lưu quyết định vào database test.'))
     } catch {
-      setNotice('Mất kết nối khi lưu. Hãy tải lại hàng chờ để kiểm tra trạng thái.')
+      setNotice(t('Mất kết nối khi lưu. Hãy tải lại hàng chờ để kiểm tra trạng thái.'))
     } finally {
       setPreviewBody('')
       setSubmitting(false)
@@ -149,20 +152,20 @@ export default function KanjiReviewAdminPage() {
   return (
     <main className="review-admin" id="main-content">
       <header className="review-admin-heading">
-        <h1>Duyệt bản dịch Kanji</h1>
-        <p>Đối chiếu nghĩa tiếng Anh, bản dịch tiếng Việt và nhận xét AI trước khi quyết định.</p>
+        <h1>{t("Duyệt bản dịch Kanji")}</h1>
+        <p>{t("Đối chiếu nghĩa tiếng Anh, bản dịch tiếng Việt và nhận xét AI trước khi quyết định.")}</p>
       </header>
-      {access === 404 && <p>Trang thử nghiệm chỉ có khi chạy API ở chế độ Development trên máy local.</p>}
-      {!access && !notice && <p><LoadingSpinner label="Đang tải hàng chờ…" /></p>}
+      {access === 404 && <p>{t("Trang thử nghiệm chỉ có khi chạy API ở chế độ Development trên máy local.")}</p>}
+      {!access && !notice && <p><LoadingSpinner label={t("Đang tải hàng chờ…")} /></p>}
       {access !== 404 && <div className="review-admin-grid">
         <section className="review-admin-card review-admin-queue" aria-labelledby="review-queue-title">
-          <h2 id="review-queue-title">Hàng chờ duyệt</h2>
+          <h2 id="review-queue-title">{t("Hàng chờ duyệt")}</h2>
           <label className="review-admin-filter"><input type="checkbox" checked={needsReviewOnly} disabled={submitting}
             onChange={event => {
               setNeedsReviewOnly(event.target.checked)
               setPage(undefined)
               changePage(0)
-            }} /> Chỉ hiện Kanji cần xem lại</label>
+            }} /> {t("Chỉ hiện Kanji cần xem lại")}</label>
           <ul className="review-admin-list">
             {page?.items.map(item => (
               <li key={item.id}>
@@ -171,7 +174,7 @@ export default function KanjiReviewAdminPage() {
                   <span className="review-admin-glyph" lang="ja">{item.literal}</span>
                   <span>
                     <span className={item.aiQualityStatus === 'NeedsReview' ? 'review-admin-flag' : ''}>
-                      {item.aiQualityStatus === 'NeedsReview' ? 'AI đề nghị xem lại' : 'AI đánh giá đạt'}
+                      {item.aiQualityStatus === 'NeedsReview' ? t('AI đề nghị xem lại') : t('AI đánh giá đạt')}
                     </span>
                     <small>ID {item.id}</small>
                   </span>
@@ -179,57 +182,53 @@ export default function KanjiReviewAdminPage() {
               </li>
             ))}
           </ul>
-          {page?.items.length === 0 && <p className="review-admin-muted">Chưa có hồ sơ trong hàng chờ này.</p>}
-          {cursor > 0 && <button type="button" disabled={submitting} onClick={() => changePage(0)}>Trang đầu</button>}
+          {page?.items.length === 0 && <p className="review-admin-muted">{t("Chưa có hồ sơ trong hàng chờ này.")}</p>}
+          {cursor > 0 && <button type="button" disabled={submitting} onClick={() => changePage(0)}>{t("Trang đầu")}</button>}
           {page && page.nextAfterKanjiId !== null &&
-            <button type="button" disabled={submitting} onClick={() => changePage(page.nextAfterKanjiId!)}>Trang tiếp</button>}
+            <button type="button" disabled={submitting} onClick={() => changePage(page.nextAfterKanjiId!)}>{t("Trang tiếp")}</button>}
           <button className="review-admin-sample" type="button" aria-pressed={selected === 'sample'}
-            disabled={submitting} onClick={() => { if (selected !== 'sample') selectReview('sample') }}>
-            Thử Kanji mẫu 亜
-          </button>
+            disabled={submitting} onClick={() => { if (selected !== 'sample') selectReview('sample') }}>{t("Thử Kanji mẫu 亜")} </button>
         </section>
-        {review ? <section className="review-admin-card review-admin-detail" aria-label="Hồ sơ bản dịch">
+        {review ? <section className="review-admin-card review-admin-detail" aria-label={t("Hồ sơ bản dịch")}>
           <header className="review-admin-detail-heading">
             <h2 className="review-admin-glyph" lang="ja">{review.literal}</h2>
             <div>
-              <strong>{selected === 'sample' ? 'Hồ sơ mẫu' : `Kanji ID ${review.kanjiId}`}</strong>
-              <p className="review-admin-muted">{selected === 'sample' ? 'Xem trước quyết định' : review.canSave ? 'Có thể lưu vào database test' : 'Chế độ xem trước'}</p>
+              <strong>{selected === 'sample' ? t('Hồ sơ mẫu') : `Kanji ID ${review.kanjiId}`}</strong>
+              <p className="review-admin-muted">{selected === 'sample' ? t('Xem trước quyết định') : review.canSave ? t('Có thể lưu vào database test') : t('Chế độ xem trước')}</p>
             </div>
           </header>
           <div className="review-admin-meanings">
-            <section><h3>Nghĩa tiếng Anh</h3><ul>{review.englishMeanings.map((value, index) => <li key={index}>{value}</li>)}</ul></section>
-            <section><h3>Bản dịch tiếng Việt</h3><ul>{review.vietnameseMeanings.map((value, index) => <li key={index}>{value}</li>)}</ul></section>
+            <section><h3>{t("Nghĩa tiếng Anh")}</h3><ul>{review.englishMeanings.map((value, index) => <li key={index}>{value}</li>)}</ul></section>
+            <section><h3>{t("Bản dịch tiếng Việt")}</h3><ul>{review.vietnameseMeanings.map((value, index) => <li key={index}>{value}</li>)}</ul></section>
           </div>
           <section className="review-admin-evidence">
-            <h3>Nhận xét AI</h3>
-            <p>{review.evidence?.ReviewReason || 'Chưa có nhận xét.'}</p>
-            {!!review.evidence?.SuggestedMeanings?.length && <><h4>Nghĩa đề xuất</h4><ul>{review.evidence.SuggestedMeanings.map((value, index) => <li key={index}>{value}</li>)}</ul></>}
-            {!!review.evidence?.QualityWarnings?.length && <div className="review-admin-warnings"><h4>Cần xem lại</h4><ul>{review.evidence.QualityWarnings.map((value, index) => <li key={index}>{value}</li>)}</ul></div>}
+            <h3>{t("Nhận xét AI")}</h3>
+            <p>{review.evidence?.ReviewReason || t('Chưa có nhận xét.')}</p>
+            {!!review.evidence?.SuggestedMeanings?.length && <><h4>{t("Nghĩa đề xuất")}</h4><ul>{review.evidence.SuggestedMeanings.map((value, index) => <li key={index}>{value}</li>)}</ul></>}
+            {!!review.evidence?.QualityWarnings?.length && <div className="review-admin-warnings"><h4>{t("Cần xem lại")}</h4><ul>{review.evidence.QualityWarnings.map((value, index) => <li key={index}>{value}</li>)}</ul></div>}
           </section>
-          <h3>Quyết định của người duyệt</h3>
+          <h3>{t("Quyết định của người duyệt")}</h3>
           <form key={selected} onSubmit={preview} onChange={() => setPreviewBody('')}>
             <fieldset disabled={submitting}>
-            <label>Quyết định <select value={decision} onChange={event => setDecision(event.target.value)} required>
-              <option value="">Chọn quyết định</option>
-              <option value="Approved">Duyệt</option>
-              <option value="Rejected">Từ chối</option>
-              <option value="NeedsCorrection">Cần sửa</option>
+            <label>{t("Quyết định")} <select value={decision} onChange={event => setDecision(event.target.value)} required>
+              <option value="">{t("Chọn quyết định")}</option>
+              <option value="Approved">{t("Duyệt")}</option>
+              <option value="Rejected">{t("Từ chối")}</option>
+              <option value="NeedsCorrection">{t("Cần sửa")}</option>
             </select></label>
-            <label>Ghi chú <textarea name="note" required={decision === 'Rejected' || decision === 'NeedsCorrection'} /></label>
-            {decision === 'NeedsCorrection' && <label>Nghĩa sửa, mỗi dòng một nghĩa <textarea name="meanings" required /></label>}
-            <button className="review-admin-primary" type="submit">{submitting ? 'Đang xử lý…' : 'Xem trước quyết định'}</button>
+            <label>{t("Ghi chú")} <textarea name="note" required={decision === 'Rejected' || decision === 'NeedsCorrection'} /></label>
+            {decision === 'NeedsCorrection' && <label>{t("Nghĩa sửa, mỗi dòng một nghĩa")} <textarea name="meanings" required /></label>}
+            <button className="review-admin-primary" type="submit">{submitting ? t('Đang xử lý…') : t('Xem trước quyết định')}</button>
             </fieldset>
           </form>
           {notice && <p className="review-admin-notice" role="status">{notice}</p>}
           {review.canSave && previewBody && <form onSubmit={saveDecision}>
-            <label>Tên người duyệt <input value={reviewerName}
+            <label>{t("Tên người duyệt")} <input value={reviewerName}
               onChange={event => setReviewerName(event.target.value)} maxLength={100} required /></label>
-            <button className="review-admin-primary" type="submit" disabled={submitting || !reviewerName.trim()}>
-              Xác nhận lưu vào database test
-            </button>
+            <button className="review-admin-primary" type="submit" disabled={submitting || !reviewerName.trim()}>{t("Xác nhận lưu vào database test")} </button>
           </form>}
         </section> : <section className="review-admin-card review-admin-placeholder">
-          <p>{selected && !notice ? <LoadingSpinner label="Đang tải hồ sơ…" /> : 'Chọn một Kanji trong hàng chờ để xem bản dịch.'}</p>
+          <p>{selected && !notice ? <LoadingSpinner label={t("Đang tải hồ sơ…")} /> : t('Chọn một Kanji trong hàng chờ để xem bản dịch.')}</p>
           {notice && <p className="review-admin-notice" role="status">{notice}</p>}
         </section>}
       </div>}

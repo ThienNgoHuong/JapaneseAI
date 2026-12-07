@@ -33,10 +33,10 @@ it('retries a failed page and renders missing canonical data without a broken li
   fireEvent.click(screen.getByRole('button', { name: 'Thử lại Kanji' })); await screen.findByText('Chưa có trong từ điển')
   expect(screen.queryByRole('link', { name: 'Học chữ 日' })).toBeNull()
 })
-it('loads vocabulary in groups of ten and shows both languages and matching written forms', async () => {
+it('loads vocabulary in groups of ten and shows the preferred language and matching written forms', async () => {
   const word = { id: 1, word: 'ひ', kanjiForms: ['日'], readings: ['ひ'], vietnameseMeanings: ['ngày'], englishMeanings: ['day'], jlptLevel: 5 }
   vi.mocked(kanjiStudyWords).mockResolvedValueOnce({ offset: 0, hasMore: true, items: [word] })
-  render(<MemoryRouter><KanjiVocabulary literal="日" /></MemoryRouter>); await screen.findByText('ngày'); expect(screen.getByText('day')).toBeTruthy()
+  render(<MemoryRouter><KanjiVocabulary literal="日" /></MemoryRouter>); await screen.findByText('ngày'); expect(screen.queryByText('day')).toBeNull()
   expect(screen.getByRole('link', { name: /日/ }).getAttribute('href')).toBe('/dictionary/1')
   vi.mocked(kanjiStudyWords).mockResolvedValueOnce({ offset: 1, hasMore: false, items: [{ ...word, id: 2, word: '日本', kanjiForms: ['日本'] }] })
   fireEvent.click(screen.getByRole('button', { name: 'Xem thêm từ vựng' })); await screen.findByText('日本')

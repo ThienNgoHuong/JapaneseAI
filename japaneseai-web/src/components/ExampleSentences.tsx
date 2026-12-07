@@ -1,3 +1,4 @@
+import { translate as t, useUiLanguage } from '../i18n/language'
 import LoadingSpinner from './LoadingSpinner'
 import { useEffect, useState } from 'react'
 import type {
@@ -100,6 +101,8 @@ export default function ExampleSentences({
     keyword,
     limit = 5,
 }: ExampleSentencesProps) {
+  useUiLanguage();
+
     const [sentences, setSentences] = useState<ExampleSentence[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
@@ -133,7 +136,7 @@ export default function ExampleSentences({
                     setError(
                         err instanceof Error
                             ? err.message
-                            : 'Không thể tải câu ví dụ.'
+                            : t('Không thể tải câu ví dụ.')
                     )
                 }
             } finally {
@@ -154,7 +157,7 @@ export default function ExampleSentences({
     return (
         <section className="example-sentences">
             <div className="example-sentences-header">
-                <h2>Câu ví dụ</h2>
+                <h2>{t("Câu ví dụ")}</h2>
 
                 <span>例文</span>
 
@@ -162,19 +165,17 @@ export default function ExampleSentences({
             </div>
 
             {loading && (
-                <p className="example-sentences-status"><LoadingSpinner label="Đang tải câu ví dụ..." /></p>
+                <p className="example-sentences-status"><LoadingSpinner label={t("Đang tải câu ví dụ...")} /></p>
             )}
 
             {!loading && error && (
                 <p className="example-sentences-error">
-                    {error}
+                    {t(error)}
                 </p>
             )}
 
             {!loading && !error && sentences.length === 0 && (
-                <p className="example-sentences-status">
-                    Chưa có câu ví dụ Nhật–Việt cho mục này.
-                </p>
+                <p className="example-sentences-status">{t("Chưa có câu ví dụ Nhật–Việt cho mục này.")} </p>
             )}
 
             {!loading && !error && sentences.length > 0 && (
@@ -215,9 +216,7 @@ export default function ExampleSentences({
                                 href={`https://tatoeba.org/en/sentences/show/${sentence.tatoebaId}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                            >
-                                Nguồn: Tatoeba ↗
-                            </a>
+                            >{t("Nguồn: Tatoeba ↗")} </a>
                         </article>
                     ))}
                 </div>

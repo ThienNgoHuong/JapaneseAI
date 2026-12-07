@@ -1,7 +1,10 @@
+import { translate as t, useUiLanguage } from '../i18n/language'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 export default function FlashcardModal({title,children,onClose,busy=false,alert=false}:{title:string;children:ReactNode;onClose:()=>void;busy?:boolean;alert?:boolean}) {
+  useUiLanguage();
+
   const titleId=useId()
   const panel=useRef<HTMLDivElement>(null)
   const closeRef=useRef(onClose)
@@ -24,5 +27,5 @@ export default function FlashcardModal({title,children,onClose,busy=false,alert=
     document.addEventListener('keydown',key)
     return()=>{document.body.style.overflow=overflow;document.removeEventListener('keydown',key);if(previous?.isConnected)previous.focus({preventScroll:true});else document.querySelector<HTMLElement>('#main-content')?.focus({preventScroll:true})}
   },[])
-  return createPortal(<div className="fc-overlay fc-centered" onPointerDown={event=>{if(event.target===event.currentTarget&&!busy)onClose()}}><div ref={panel} className="fc-modal" role={alert?'alertdialog':'dialog'} aria-modal="true" aria-labelledby={titleId} tabIndex={-1}><header className="fc-panel-heading"><h2 id={titleId}>{title}</h2><button className="fc-close" disabled={busy} onClick={onClose} aria-label="Đóng popup">×</button></header>{children}</div></div>,document.body)
+  return createPortal(<div className="fc-overlay fc-centered" onPointerDown={event=>{if(event.target===event.currentTarget&&!busy)onClose()}}><div ref={panel} className="fc-modal" role={alert?'alertdialog':'dialog'} aria-modal="true" aria-labelledby={titleId} tabIndex={-1}><header className="fc-panel-heading"><h2 id={titleId}>{t(title)}</h2><button className="fc-close" disabled={busy} onClick={onClose} aria-label={t("Đóng popup")}>×</button></header>{children}</div></div>,document.body)
 }

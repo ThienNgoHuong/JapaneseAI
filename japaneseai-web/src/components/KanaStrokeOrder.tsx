@@ -1,9 +1,12 @@
+import { translate as t, useUiLanguage } from '../i18n/language'
 import { useEffect, useId, useRef, useState } from 'react'
 import { getKanaStrokes, type KanaStrokeData } from '../api/kanaStrokeApi'
 import LoadingSpinner from './LoadingSpinner'
 import './KanaStrokeOrder.css'
 
 function Player({ data }: { data: KanaStrokeData }) {
+  useUiLanguage();
+
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const count = data.strokes.length
   const [reducedMotion] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
@@ -32,10 +35,10 @@ function Player({ data }: { data: KanaStrokeData }) {
   }
   return <>
     <div className="kana-writing-frame">
-      <button className="kana-writing-replay" onClick={replay} aria-label="Viết lại thứ tự nét" title="Viết lại">
+      <button className="kana-writing-replay" onClick={replay} aria-label={t("Viết lại thứ tự nét")} title={t("Viết lại")}>
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 3v6h6" /></svg>
       </button>
-    <svg className="kana-writing-board" viewBox={data.viewBox} role="img" aria-label={`Thứ tự viết ${data.symbol}: ${count} nét`}>
+    <svg className="kana-writing-board" viewBox={data.viewBox} role="img" aria-label={t("Thứ tự viết {0}: {1} nét", [data.symbol, count])}>
       <path className="kana-writing-guide" d="M512 0V1024M0 512H1024M0 0L1024 1024M0 1024L1024 0" />
       <defs>{data.strokes.flatMap((stroke, i) => stroke.segments.map((segment, j) => <clipPath key={`${i}-${j}`} id={`${id}-${i}-${j}`}><path d={segment.outline} /></clipPath>))}</defs>
       {data.strokes.flatMap((stroke, i) => stroke.segments.map((segment, j) => {
@@ -50,6 +53,8 @@ function Player({ data }: { data: KanaStrokeData }) {
 }
 
 function Writing({ symbol }: { symbol: string }) {
+  useUiLanguage();
+
   const [retry, setRetry] = useState(0)
   const [result, setResult] = useState<{ retry: number; data?: KanaStrokeData; error?: string }>({ retry: -1 })
   useEffect(() => {
@@ -57,18 +62,20 @@ function Writing({ symbol }: { symbol: string }) {
     void getKanaStrokes(symbol, controller.signal).then(data => {
       if (!controller.signal.aborted) setResult({ retry, data })
     }).catch(error => {
-      if (!controller.signal.aborted) setResult({ retry, error: error instanceof Error ? error.message : 'Không tải được cách viết.' })
+      if (!controller.signal.aborted) setResult({ retry, error: error instanceof Error ? error.message : t('Không tải được cách viết.') })
     })
     return () => controller.abort()
   }, [symbol, retry])
   const pending = result.retry !== retry
-  return <section className="kana-writing" aria-label={`Cách viết ${symbol}`} aria-busy={pending}>
-    <h3>Cách viết · 書き順</h3>
-    {pending && <LoadingSpinner label="Đang tải nét viết…" />}
-    {!pending && result.error && <div role="alert"><p>{result.error}</p><button onClick={() => setRetry(value => value + 1)}>Tải lại cách viết</button></div>}
+  return <section className="kana-writing" aria-label={t("Cách viết {0}", [symbol])} aria-busy={pending}>
+    <h3>{t("Cách viết · 書き順")}</h3>
+    {pending && <LoadingSpinner label={t("Đang tải nét viết…")} />}
+    {!pending && result.error && <div role="alert"><p>{t(result.error)}</p><button onClick={() => setRetry(value => value + 1)}>{t("Tải lại cách viết")}</button></div>}
     {!pending && result.data && <Player key={symbol} data={result.data} />}
-    <details className="kana-writing-source"><summary>Nguồn nét viết</summary><a href="https://github.com/parsimonhi/animCJK" target="_blank" rel="noreferrer">AnimCJK · FM-SH ↗</a><a href="/kana-strokes/LGPL-3.0.txt" target="_blank" rel="noreferrer">LGPL 3.0+</a><a href={`/kana-strokes/original/${symbol.codePointAt(0)}.svg`} target="_blank" rel="noreferrer">SVG nguồn ↗</a></details>
+    <details className="kana-writing-source"><summary>{t("Nguồn nét viết")}</summary><a href="https://github.com/parsimonhi/animCJK" target="_blank" rel="noreferrer">AnimCJK · FM-SH ↗</a><a href="/kana-strokes/LGPL-3.0.txt" target="_blank" rel="noreferrer">LGPL 3.0+</a><a href={`/kana-strokes/original/${symbol.codePointAt(0)}.svg`} target="_blank" rel="noreferrer">{t("SVG nguồn ↗")}</a></details>
   </section>
 }
 
-export default function KanaStrokeOrder({ symbol }: { symbol: string }) { return <Writing key={symbol} symbol={symbol} /> }
+export default function KanaStrokeOrder({ symbol }: { symbol: string }) {
+  useUiLanguage();
+ return <Writing key={symbol} symbol={symbol} /> }

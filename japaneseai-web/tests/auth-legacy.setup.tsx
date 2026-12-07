@@ -1,3 +1,6 @@
+import { beforeEach } from 'vitest'
+import { setLanguage } from '../src/i18n/language'
+beforeEach(() => { setLanguage('vi'); localStorage.clear() })
 // Existing feature tests exercise authenticated screens; auth behavior has its
 // own tests using the real provider and guards.
 import { vi } from 'vitest'

@@ -1,3 +1,4 @@
+import { translate as t } from '../i18n/language'
 
 import { getCachedJson } from './requestCache'
 
@@ -23,7 +24,7 @@ export async function searchVocabulary(
 ): Promise<Vocabulary[]> {
     return getCachedJson<Vocabulary[]>(
         `/api/vocabularies/search/v2?q=${encodeURIComponent(keyword)}&limit=20`,
-        'Không thể tìm kiếm từ vựng.',
+        t('Không thể tìm kiếm từ vựng.'),
         signal,
     )
 }
@@ -35,8 +36,8 @@ export async function getVocabularyById(
 ): Promise<Vocabulary> {
     return getCachedJson<Vocabulary>(
         `/api/vocabularies/${id}`,
-        'Không thể tải chi tiết từ vựng.',
+        t('Không thể tải chi tiết từ vựng.'),
         signal,
-        'Không tìm thấy từ vựng.',
+        t('Không tìm thấy từ vựng.'),
     )
 }

@@ -1,3 +1,4 @@
+import { translate as t, useUiLanguage } from '../i18n/language'
 import LoadingSpinner from './LoadingSpinner'
 
 import { useEffect, useRef, useState } from 'react'
@@ -10,6 +11,8 @@ interface Props {
 const STROKE_DURATION = 900
 
 export default function KanjiStrokeOrder({ literal }: Props) {
+  useUiLanguage();
+
     const [strokes, setStrokes] = useState<Stroke[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
@@ -46,7 +49,7 @@ export default function KanjiStrokeOrder({ literal }: Props) {
                     setError(
                         err instanceof Error
                             ? err.message
-                            : 'Không thể tải KanjiVG.'
+                            : t('Không thể tải KanjiVG.')
                     )
                 }
             } finally {
@@ -137,10 +140,10 @@ export default function KanjiStrokeOrder({ literal }: Props) {
 
     return (
         <section className="kanji-stroke-order">
-            <h2>Thứ tự viết nét — 書き順</h2>
+            <h2>{t("Thứ tự viết nét — 書き順")}</h2>
 
-            {loading && <p><LoadingSpinner label="Đang tải KanjiVG..." /></p>}
-            {error && <p className="error">{error}</p>}
+            {loading && <p><LoadingSpinner label={t("Đang tải KanjiVG...")} /></p>}
+            {error && <p className="error">{t(error)}</p>}
 
             {!loading && !error && strokes.length > 0 && (
                 <>
@@ -149,8 +152,8 @@ export default function KanjiStrokeOrder({ literal }: Props) {
                             type="button"
                             className="kanji-replay-button"
                             onClick={replay}
-                            title="Viết lại"
-                            aria-label="Viết lại thứ tự nét"
+                            title={t("Viết lại")}
+                            aria-label={t("Viết lại thứ tự nét")}
                         >
                             <svg
                                 width="20"
@@ -174,7 +177,7 @@ export default function KanjiStrokeOrder({ literal }: Props) {
                             viewBox="0 0 109 109"
                             className="kanji-stroke-svg"
                             role="img"
-                            aria-label={`Thứ tự viết nét chữ ${literal}`}
+                            aria-label={t("Thứ tự viết nét chữ {0}", [literal])}
                         >
                             {strokes.map(stroke => (
                                 <path

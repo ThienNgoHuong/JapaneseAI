@@ -1,3 +1,4 @@
+import { translate as t } from '../i18n/language'
 import { secureFetch } from './authApi'
 export interface ExampleSentence {
     tatoebaId: number
@@ -27,7 +28,7 @@ export async function searchExampleSentences(
     )
 
     if (!response.ok) {
-        throw new Error('Không thể tải câu ví dụ.')
+        throw new Error(t('Không thể tải câu ví dụ.'))
     }
 
     return (await response.json()) as ExampleSentence[]

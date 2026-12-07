@@ -1,3 +1,4 @@
+import { translate as t } from '../i18n/language'
 import { getCachedJson } from './requestCache'
 
 export interface ReadingSource { key: string; name: string; count: number }
@@ -16,9 +17,9 @@ export interface ReadingDetail {
   sections: { id: number; heading: string; blocks: ReadingBlock[] }[]; media: ReadingMedia[]
 }
 export const readingImageUrl = (id: number, thumbnail = false) => `/api/readings/media/${id}/${thumbnail ? 'thumbnail' : 'original'}`
-export const readingSources = (signal: AbortSignal) => getCachedJson<ReadingSource[]>('/api/readings/sources', 'Không tải được các nguồn đọc.', signal)
-export const searchReadings = (params: URLSearchParams, signal: AbortSignal) => getCachedJson<ReadingPage>(`/api/readings?${params}`, 'Không tải được danh sách bài đọc.', signal)
-export const readingDetail = (id: string, signal: AbortSignal) => getCachedJson<ReadingDetail>(`/api/readings/${id}`, 'Không tải được bài đọc.', signal, 'Không tìm thấy bài đọc này.')
+export const readingSources = (signal: AbortSignal) => getCachedJson<ReadingSource[]>('/api/readings/sources', t('Không tải được các nguồn đọc.'), signal)
+export const searchReadings = (params: URLSearchParams, signal: AbortSignal) => getCachedJson<ReadingPage>(`/api/readings?${params}`, t('Không tải được danh sách bài đọc.'), signal)
+export const readingDetail = (id: string, signal: AbortSignal) => getCachedJson<ReadingDetail>(`/api/readings/${id}`, t('Không tải được bài đọc.'), signal, t('Không tìm thấy bài đọc này.'))
 
 export const DEFAULT_READING_SOURCE = 'aozora'
 export const READING_SOURCE_OPTIONS = [

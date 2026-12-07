@@ -1,3 +1,5 @@
+import { translate as t, useUiLanguage } from '../i18n/language'
+import { useMeaningLanguage } from './MeaningLanguage'
 import LoadingSpinner from './LoadingSpinner'
 import KanjiStrokeOrder from './KanjiStrokeOrder'
 import { useEffect, useState } from 'react'
@@ -26,10 +28,13 @@ function extractKanji(word: string): string[] {
 
 export default function RelatedKanji({
     word,
-    title = 'Kanji trong từ',
+    title = t('Kanji trong từ'),
     showStrokeOrder = false,
     selectedLiteral,
 }: RelatedKanjiProps) {
+  useUiLanguage();
+
+    const meanings = useMeaningLanguage()
     const [kanjiList, setKanjiList] = useState<Kanji[]>([])
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
@@ -79,7 +84,7 @@ export default function RelatedKanji({
                     setError(
                         err instanceof Error
                             ? err.message
-                            : 'Không thể tải Kanji liên quan.'
+                            : t('Không thể tải Kanji liên quan.')
                     )
                 }
             } finally {
@@ -102,15 +107,15 @@ export default function RelatedKanji({
 
     return (
         <aside className="related-kanji">
-            <h2>{title}</h2>
+            <h2>{t(title)}</h2>
 
             {loading && (
-                <p className="related-kanji-status"><LoadingSpinner label="Đang tải Kanji..." /></p>
+                <p className="related-kanji-status"><LoadingSpinner label={t("Đang tải Kanji...")} /></p>
             )}
 
             {error && (
                 <p className="related-kanji-error">
-                    {error}
+                    {t(error)}
                 </p>
             )}
 
@@ -132,7 +137,7 @@ export default function RelatedKanji({
                                         q: searchQuery
                                     }).toString()}`}
                                     state={{ search: searchQuery }}
-                                    title={`Xem chi tiết Kanji ${kanji.literal}`}
+                                    title={t("Xem chi tiết Kanji {0}", [kanji.literal])}
                                 >
                                     {kanji.literal}
                                 </Link>
@@ -140,12 +145,10 @@ export default function RelatedKanji({
                                 <div className="related-kanji-info">
                                     <strong>
                                         {kanji.sinoVietnameseReadings.join(', ') ||
-                                            'Chưa có âm Hán Việt'}
+                                            t('Chưa có âm Hán Việt')}
                                     </strong>
                                     {selectedLiteral === kanji.literal && (
-                                        <span className="related-kanji-selected">
-                                            ● Đang xem
-                                        </span>
+                                        <span className="related-kanji-selected">{t("● Đang xem")} </span>
                                     )}
 
                                     <span>
@@ -157,9 +160,8 @@ export default function RelatedKanji({
                                     </span>
 
                                     <span>
-                                        {kanji.vietnameseMeanings.join('; ') ||
-                                            kanji.englishMeanings.join('; ') ||
-                                            'Chưa có nghĩa'}
+                                        {meanings(kanji).join('; ') ||
+                                            t('Chưa có nghĩa')}
                                     </span>
 
                                     {showStrokeOrder && (
@@ -170,8 +172,8 @@ export default function RelatedKanji({
                                             onClick={() => toggleKanji(kanji.literal)}
                                         >
                                             {expandedKanji === kanji.literal
-                                                ? 'Ẩn thứ tự nét ▲'
-                                                : 'Xem thứ tự nét ▼'}
+                                                ? t('Ẩn thứ tự nét ▲')
+                                                : t('Xem thứ tự nét ▼')}
                                         </button>
                                     )}
                                 </div>

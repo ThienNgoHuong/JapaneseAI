@@ -1,3 +1,4 @@
+import { translate as t, useUiLanguage } from '../i18n/language'
 import LoadingSpinner from './LoadingSpinner'
 
 import { useEffect, useRef, useState } from 'react'
@@ -33,6 +34,8 @@ export default function DictionarySearch({
     onSearch,
     onSelectSuggestion,
 }: DictionarySearchProps) {
+  useUiLanguage();
+
     const inputRef = useRef<HTMLInputElement>(null)
     const composingRef = useRef(false)
 
@@ -77,12 +80,12 @@ export default function DictionarySearch({
         <section className="dictionary-search" aria-labelledby="search-heading">
             <div className="search-heading">
                 <h1 id="search-heading">
-                    {isKanji ? 'Tra cứu Kanji' : 'Tra cứu từ vựng'}
+                    {isKanji ? t('Tra cứu Kanji') : t('Tra cứu từ vựng')}
                 </h1>
                 <p>
                     {isKanji
-                        ? 'Khám phá ý nghĩa, âm đọc và cách viết chữ Hán.'
-                        : 'Tìm nghĩa, cách đọc và ví dụ sử dụng từ tiếng Nhật.'}
+                        ? t('Khám phá ý nghĩa, âm đọc và cách viết chữ Hán.')
+                        : t('Tìm nghĩa, cách đọc và ví dụ sử dụng từ tiếng Nhật.')}
                 </p>
             </div>
 
@@ -119,12 +122,12 @@ export default function DictionarySearch({
                             spellCheck={false}
                             placeholder={
                                 isKanji
-                                    ? 'Nhập Kanji hoặc âm Hán Việt...'
-                                    : 'Nhập từ tiếng Nhật cần tra cứu...'
+                                    ? t('Nhập Kanji hoặc âm Hán Việt...')
+                                    : t('Nhập từ tiếng Nhật cần tra cứu...')
                             }
                             defaultValue={value}
                             maxLength={100}
-                            aria-label="Nhập từ cần tra cứu"
+                            aria-label={t("Nhập từ cần tra cứu")}
                             aria-autocomplete="list"
                             aria-expanded={open && suggestions.length > 0}
                             aria-controls="dictionary-suggestions"
@@ -201,7 +204,7 @@ export default function DictionarySearch({
                             <button
                                 className="search-clear"
                                 type="button"
-                                aria-label="Xóa từ tìm kiếm"
+                                aria-label={t("Xóa từ tìm kiếm")}
                                 onClick={() => {
                                     inputRef.current!.value = ''
                                     updateInput('')
@@ -218,16 +221,14 @@ export default function DictionarySearch({
                             id="dictionary-suggestions"
                             className="search-suggestions"
                             role="listbox"
-                            aria-label="Gợi ý tìm kiếm"
+                            aria-label={t("Gợi ý tìm kiếm")}
                         >
                             {loading && (
-                                <div className="search-suggestion-status"><LoadingSpinner label="Đang tìm gợi ý..." /></div>
+                                <div className="search-suggestion-status"><LoadingSpinner label={t("Đang tìm gợi ý...")} /></div>
                             )}
 
                             {!loading && suggestions.length === 0 && (
-                                <div className="search-suggestion-status">
-                                    Không tìm thấy kết quả phù hợp.
-                                </div>
+                                <div className="search-suggestion-status">{t("Không tìm thấy kết quả phù hợp.")} </div>
                             )}
 
                             {!loading && suggestions.map((suggestion, index) => (
@@ -286,12 +287,10 @@ export default function DictionarySearch({
                     )}
                 </div>
 
-                <button className="search-submit btn btn--primary" type="submit">
-                    Tra cứu
-                </button>
+                <button className="search-submit btn btn--primary" type="submit">{t("Tra cứu")} </button>
             </form>
 
-            <nav className="search-tabs" aria-label="Loại từ điển">
+            <nav className="search-tabs" aria-label={t("Loại từ điển")}>
                 <NavLink
                     to={`/dictionary${query}`}
                     className={`search-tab${mode === 'vocabulary' ? ' is-active' : ''}`}
@@ -301,9 +300,7 @@ export default function DictionarySearch({
                         setOpen(false)
                         onModeChange('vocabulary', inputRef.current?.value ?? '')
                     }}
-                >
-                    あ Từ vựng
-                </NavLink>
+                >{t("あ Từ vựng")} </NavLink>
                 <NavLink
                     to={`/kanji${query}`}
                     className={`search-tab${mode === 'kanji' ? ' is-active' : ''}`}
@@ -328,6 +325,8 @@ export function SearchEmptyState({
     mode: 'vocabulary' | 'kanji'
     onSearch: (value: string) => void
 }) {
+  useUiLanguage();
+
     const isKanji = mode === 'kanji'
     const examples = isKanji
         ? ['学', '日', '水']
@@ -338,12 +337,12 @@ export function SearchEmptyState({
             <span className="empty-symbol" lang="ja">
                 {isKanji ? '漢' : 'あ'}
             </span>
-            <h1>{isKanji ? 'Từ điển Kanji' : 'Từ điển tiếng Nhật'}</h1>
+            <h1>{isKanji ? t('Từ điển Kanji') : t('Từ điển tiếng Nhật')}</h1>
             <img className="study-neko-hero" src="/study-neko.svg" alt="" width="240" height="180" aria-hidden="true" />
-            <p>Nhập từ vào ô tìm kiếm hoặc chọn một gợi ý bên dưới.</p>
+            <p>{t("Nhập từ vào ô tìm kiếm hoặc chọn một gợi ý bên dưới.")}</p>
 
             <div className="search-examples">
-                <span>Thử tra:</span>
+                <span>{t("Thử tra:")}</span>
                 {examples.map(example => (
                     <button
                         key={example}
@@ -355,10 +354,10 @@ export function SearchEmptyState({
                 ))}
             </div>
         </section>
-        <nav className="study-start-links" aria-label="Các mục học tiếng Nhật">
-            <Link className="study-start-link card" to="/scripts/hiragana"><span className="study-start-glyph" lang="ja" aria-hidden="true">あ</span><span><strong>Bảng chữ cái</strong><small>Nghe âm và xem cách viết</small></span><span className="study-start-arrow" aria-hidden="true">↗</span></Link>
-            <Link className="study-start-link card" to="/grammars"><span className="study-start-glyph" lang="ja" aria-hidden="true">文</span><span><strong>Ngữ pháp JLPT</strong><small>Học từ cấp N5 đến N1</small></span><span className="study-start-arrow" aria-hidden="true">↗</span></Link>
-            <Link className="study-start-link card" to="/readings?source=aozora"><span className="study-start-glyph" lang="ja" aria-hidden="true">読</span><span><strong>Luyện đọc</strong><small>Đọc bài và tra từ tại chỗ</small></span><span className="study-start-arrow" aria-hidden="true">↗</span></Link>
+        <nav className="study-start-links" aria-label={t("Các mục học tiếng Nhật")}>
+            <Link className="study-start-link card" to="/scripts/hiragana"><span className="study-start-glyph" lang="ja" aria-hidden="true">あ</span><span><strong>{t("Bảng chữ cái")}</strong><small>{t("Nghe âm và xem cách viết")}</small></span><span className="study-start-arrow" aria-hidden="true">↗</span></Link>
+            <Link className="study-start-link card" to="/grammars"><span className="study-start-glyph" lang="ja" aria-hidden="true">文</span><span><strong>{t("Ngữ pháp JLPT")}</strong><small>{t("Học từ cấp N5 đến N1")}</small></span><span className="study-start-arrow" aria-hidden="true">↗</span></Link>
+            <Link className="study-start-link card" to="/readings?source=aozora"><span className="study-start-glyph" lang="ja" aria-hidden="true">読</span><span><strong>{t("Luyện đọc")}</strong><small>{t("Đọc bài và tra từ tại chỗ")}</small></span><span className="study-start-arrow" aria-hidden="true">↗</span></Link>
         </nav></>
     )
 }

@@ -1,3 +1,5 @@
+import { translate as t, useUiLanguage } from '../i18n/language'
+import { useMeaningLanguage } from '../components/MeaningLanguage'
 import LoadingSpinner from '../components/LoadingSpinner'
 import { FlashcardButton } from '../components/FlashcardComposer'
 
@@ -11,6 +13,9 @@ import RelatedKanji from '../components/RelatedKanji'
 import RelatedSearchCard from '../components/RelatedSearchCard'
 
 export default function KanjiDetailPage() {
+  useUiLanguage();
+
+    const meanings = useMeaningLanguage()
     const { literal } = useParams<{ literal: string }>()
     const location = useLocation()
 
@@ -25,7 +30,7 @@ export default function KanjiDetailPage() {
     useEffect(() => {
         if (!literal) {
             setLoading(false)
-            setError('Không tìm thấy Kanji.')
+            setError(t('Không tìm thấy Kanji.'))
             return
         }
 
@@ -45,7 +50,7 @@ export default function KanjiDetailPage() {
                     setError(
                         err instanceof Error
                             ? err.message
-                            : 'Không thể tải chi tiết Kanji.'
+                            : t('Không thể tải chi tiết Kanji.')
                     )
                 }
             })
@@ -65,9 +70,9 @@ export default function KanjiDetailPage() {
             <div className="kanji-page-layout">
                 <div className="kanji-page-main" aria-busy={pending}>
                     {pending && (
-                        <div className={`kanji-info-card kanji-detail-loading${kanji ? ' is-overlay' : ''}`}><LoadingSpinner label="Đang tải Kanji..." /></div>
+                        <div className={`kanji-info-card kanji-detail-loading${kanji ? ' is-overlay' : ''}`}><LoadingSpinner label={t("Đang tải Kanji...")} /></div>
                     )}
-                    {error && <p className="error" role="alert">{error}</p>}
+                    {error && <p className="error" role="alert">{t(error)}</p>}
                     {kanji && !error && (
                     <div className="kanji-detail-content" aria-hidden={pending} inert={pending}>
                         <header className="kanji-hero">
@@ -76,26 +81,22 @@ export default function KanjiDetailPage() {
                             </div>
 
                             <div className="kanji-hero-info">
-                                <span className="kanji-eyebrow">
-                                    KANJI DICTIONARY
-                                </span>
+                                <span className="kanji-eyebrow">{t("KANJI DICTIONARY")} </span>
 
                                 <h1>
                                     {kanji.sinoVietnameseReadings.join(', ') ||
-                                        'Chưa có âm Hán Việt'}
+                                        t('Chưa có âm Hán Việt')}
                                 </h1>
 
                                 <p className="kanji-hero-meaning">
-                                    {kanji.englishMeanings.join('; ') ||
-                                        'Chưa có nghĩa tiếng Anh'}
+                                    {meanings(kanji).join('; ') ||
+                                        t('Chưa có nghĩa')}
                                 </p>
 
                                 <FlashcardButton draft={{front:kanji.literal,back:[kanji.vietnameseMeanings.join('; '),kanji.englishMeanings.join('; '),kanji.onReadings.length?`On: ${kanji.onReadings.join('・')}`:'',kanji.kunReadings.length?`Kun: ${kanji.kunReadings.join('・')}`:'',kanji.nanoriReadings.length?`Nanori: ${kanji.nanoriReadings.join('・')}`:''].filter(Boolean).join('\n'),reading:kanji.sinoVietnameseReadings.join(' · '),sourceKind:'kanji',sourceId:kanji.literal,sourceLabel:kanji.literal}} />
                                 <div className="kanji-meta">
                                     <span>
-                                        <strong>{kanji.strokeCount || '—'}</strong>
-                                        Số nét
-                                    </span>
+                                        <strong>{kanji.strokeCount || '—'}</strong>{t("Số nét")} </span>
                                     <span>
                                         <strong>
                                             {kanji.jlptLevel
@@ -105,13 +106,9 @@ export default function KanjiDetailPage() {
                                         JLPT
                                     </span>
                                     <span>
-                                        <strong>{kanji.grade ?? '—'}</strong>
-                                        Grade
-                                    </span>
+                                        <strong>{kanji.grade ?? '—'}</strong>{t("Grade")} </span>
                                     <span>
-                                        <strong>{kanji.frequency ?? '—'}</strong>
-                                        Frequency
-                                    </span>
+                                        <strong>{kanji.frequency ?? '—'}</strong>{t("Frequency")} </span>
                                 </div>
                             </div>
                         </header>
@@ -125,21 +122,21 @@ export default function KanjiDetailPage() {
                             </section>
 
                             <section className="kanji-info-card">
-                                <h2>Âm đọc tiếng Nhật</h2>
+                                <h2>{t("Âm đọc tiếng Nhật")}</h2>
 
                                 <div className="kanji-reading-group">
-                                    <h3>音読み — Âm On</h3>
+                                    <h3>{t("音読み — Âm On")}</h3>
                                     <p>
                                         {kanji.onReadings.join('、') ||
-                                            'Chưa có dữ liệu'}
+                                            t('Chưa có dữ liệu')}
                                     </p>
                                 </div>
 
                                 <div className="kanji-reading-group">
-                                    <h3>訓読み — Âm Kun</h3>
+                                    <h3>{t("訓読み — Âm Kun")}</h3>
                                     <p>
                                         {kanji.kunReadings.join('、') ||
-                                            'Chưa có dữ liệu'}
+                                            t('Chưa có dữ liệu')}
                                     </p>
                                 </div>
 
@@ -147,30 +144,16 @@ export default function KanjiDetailPage() {
                                     <h3>名乗り — Nanori</h3>
                                     <p>
                                         {kanji.nanoriReadings.join('、') ||
-                                            'Chưa có dữ liệu'}
+                                            t('Chưa có dữ liệu')}
                                     </p>
                                 </div>
                             </section>
                         </div>
 
                         <section className="kanji-info-card kanji-meaning-card">
-                            <h2>Nghĩa của Kanji</h2>
+                            <h2>{t("Nghĩa của Kanji")}</h2>
 
-                            <div className="kanji-meaning-section">
-                                <h3>Tiếng Việt</h3>
-                                <p>
-                                    {kanji.vietnameseMeanings.join('; ') ||
-                                        'Chưa có dữ liệu tiếng Việt'}
-                                </p>
-                            </div>
-
-                            <div className="kanji-meaning-section">
-                                <h3>English</h3>
-                                <p>
-                                    {kanji.englishMeanings.join('; ') ||
-                                        'Chưa có dữ liệu'}
-                                </p>
-                            </div>
+                            <div className="kanji-meaning-section"><p>{meanings(kanji).join('; ') || t('Chưa có nghĩa')}</p></div>
 
                         </section>
                         <KanjiVocabulary literal={kanji.literal} />
@@ -183,7 +166,7 @@ export default function KanjiDetailPage() {
                 <div className="kanji-page-sidebar">
                     <RelatedKanji
                         word={search || literal || ''}
-                        title="Kanji liên quan"
+                        title={t("Kanji liên quan")}
                         selectedLiteral={literal}
                     />
                     {search.trim() && <RelatedSearchCard mode="kanji" query={search.trim()} />}
