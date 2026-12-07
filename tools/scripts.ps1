@@ -11,9 +11,10 @@ try {
         return
     }
     if ($Action -in @('Migrate','Import','Test')) {
-        $settings=Get-Content (Join-Path $env:APPDATA 'Microsoft\UserSecrets\c2f6b6cf-9e0f-4276-ada8-43fd82ae3927\secrets.json') -Raw | ConvertFrom-Json
-        $env:SCRIPTS_TEST_CONNECTION=$settings.'ConnectionStrings:ScriptsConnection'
-        if (-not $env:SCRIPTS_TEST_CONNECTION) { throw 'Configure ScriptsConnection in API User Secrets.' }
+        . (Join-Path $PSScriptRoot 'configuration.ps1')
+        $settings=Get-JapaneseAISettings
+        $env:JAPANESEAI_TEST_CONNECTION=$settings.'ConnectionStrings:TestConnection'
+        if (-not $env:JAPANESEAI_TEST_CONNECTION) { throw 'Configure ScriptsConnection in JapaneseAI.Api/appsettings.json.' }
         $env:SCRIPTS_REPO_ROOT=$repoRoot
     }
     switch ($Action) {
@@ -29,14 +30,14 @@ try {
         'Migrate' {
             dotnet tool restore
             if ($LASTEXITCODE -ne 0) { throw 'EF tool restore failed.' }
-            dotnet tool run dotnet-ef database update --project JapaneseAI.DAL --startup-project JapaneseAI.ScriptsImporter --context ScriptsDbContext
+            dotnet tool run dotnet-ef database update --project JapaneseAI.DAL --startup-project JapaneseAI.ScriptsImporter --context JapaneseAIDbContext
         }
         'Validate' { dotnet run --project JapaneseAI.ScriptsImporter -- data/script-audio/manifest.json data/script-audio }
         'Import' { dotnet run --project JapaneseAI.ScriptsImporter -- data/script-audio/manifest.json data/script-audio --apply }
         'Test' {
             & $python -X utf8 -m unittest discover -s tools/scripts -p 'test_*.py' -v
             if ($LASTEXITCODE -ne 0) { throw 'Scripts Python tests failed.' }
-            dotnet test JapaneseAI.Scripts.Tests/JapaneseAI.Scripts.Tests.csproj
+            dotnet test JapaneseAI.Tests/JapaneseAI.Tests.csproj --filter FullyQualifiedName~JapaneseAI.Scripts.Tests
         }
     }
     if ($LASTEXITCODE -ne 0) { throw "Scripts $Action failed (exit $LASTEXITCODE)." }

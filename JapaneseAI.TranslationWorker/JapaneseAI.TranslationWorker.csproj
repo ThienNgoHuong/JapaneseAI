@@ -2,7 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\JapaneseAI.DAL\JapaneseAI.DAL.csproj" />
-    <InternalsVisibleTo Include="JapaneseAI.TranslationWorker.Tests" />
+    <InternalsVisibleTo Include="JapaneseAI.Tests" />
   </ItemGroup>
 
   <ItemGroup>
@@ -13,6 +13,10 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.14" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.14" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.14" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\JapaneseAI.BLL\JapaneseAI.BLL.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

@@ -54,7 +54,7 @@ public static class GrammarImportService
         return new(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(fingerprint))), files.ToArray());
     }
 
-    public static async Task<GrammarImportResult> ImportAsync(GrammarDbContext db, GrammarSnapshot snapshot,
+    public static async Task<GrammarImportResult> ImportAsync(JapaneseAIDbContext db, GrammarSnapshot snapshot,
         CancellationToken token = default)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, token);

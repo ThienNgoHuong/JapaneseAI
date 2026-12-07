@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 ﻿using JapaneseAI.DAL.Context;
 using JapaneseAI.DAL.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -7,7 +9,7 @@ using System.Text;
 
 namespace JapaneseAI.DAL.Context
 {
-    public class JapaneseAIDbContext : DbContext
+    public class JapaneseAIDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
     {
         public JapaneseAIDbContext(DbContextOptions<JapaneseAIDbContext> options) : base(options)
         {
@@ -28,9 +30,196 @@ namespace JapaneseAI.DAL.Context
         public DbSet<AITranslationRecord> AITranslationRecords { get; set; }
 
 
+    public DbSet<GrammarPoint> GrammarPoints => Set<GrammarPoint>();
+    public DbSet<GrammarExample> GrammarExamples => Set<GrammarExample>();
+    public DbSet<GrammarImportRun> GrammarImportRuns => Set<GrammarImportRun>();
+    public DbSet<ReadingSource> ReadingSources => Set<ReadingSource>();
+    public DbSet<ReadingArticle> ReadingArticles => Set<ReadingArticle>();
+    public DbSet<ReadingSection> ReadingSections => Set<ReadingSection>();
+    public DbSet<ReadingMedia> ReadingMedia => Set<ReadingMedia>();
+    public DbSet<ReadingImportRun> ReadingImportRuns => Set<ReadingImportRun>();
+    public DbSet<ScriptAudio> ScriptAudios => Set<ScriptAudio>();
+    public DbSet<KanaCharacter> KanaCharacters => Set<KanaCharacter>();
+    public DbSet<ScriptImportRun> ScriptImportRuns => Set<ScriptImportRun>();
+    public DbSet<FlashcardDeck> FlashcardDecks => Set<FlashcardDeck>();
+    public DbSet<Flashcard> Flashcards => Set<Flashcard>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+            modelBuilder.Entity<ApplicationUser>().ToTable("AspNetUsers","auth");
+            modelBuilder.Entity<IdentityRole<Guid>>().ToTable("AspNetRoles","auth");
+            modelBuilder.Entity<IdentityUserClaim<Guid>>().ToTable("AspNetUserClaims","auth");
+            modelBuilder.Entity<IdentityUserLogin<Guid>>().ToTable("AspNetUserLogins","auth");
+            modelBuilder.Entity<IdentityUserToken<Guid>>().ToTable("AspNetUserTokens","auth");
+            modelBuilder.Entity<IdentityUserRole<Guid>>().ToTable("AspNetUserRoles","auth");
+            modelBuilder.Entity<IdentityRoleClaim<Guid>>().ToTable("AspNetRoleClaims","auth");
+            modelBuilder.Entity<ApplicationUser>().Property(x=>x.DisplayName).HasMaxLength(80);
+            modelBuilder.Entity<ApplicationUser>().HasIndex(x=>x.NormalizedEmail).IsUnique().HasDatabaseName("UniqueEmail");
+
+            modelBuilder.Entity<GrammarPoint>(entity =>
+            {
+                entity.ToTable("GrammarPoints");
+
+                entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.Title)
+                    .IsRequired()
+                    .HasMaxLength(500);
+
+                entity.Property(x => x.ShortExplanation)
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                entity.Property(x => x.LongExplanation)
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                entity.Property(x => x.Formation)
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                entity.Property(x => x.Language)
+                    .IsRequired()
+                    .HasMaxLength(10);
+
+                entity.Property(x => x.SourceName)
+                    .IsRequired()
+                    .HasMaxLength(50);
+
+                entity.Property(x => x.SourceKey)
+                    .IsRequired()
+                    .HasMaxLength(200);
+
+                entity.Property(x => x.SourceRevision)
+                    .IsRequired()
+                    .HasMaxLength(64);
+
+                entity.Property(x => x.SourceUrl)
+                    .IsRequired()
+                    .HasMaxLength(1000);
+
+                entity.HasIndex(x => x.SourceKey).IsUnique();
+
+                entity.HasIndex(x => new
+                {
+                    x.JlptLevel,
+                    x.SortOrder
+                });
+            });
+
+            modelBuilder.Entity<GrammarExample>(entity =>
+            {
+                entity.ToTable("GrammarExamples");
+
+                entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.Japanese)
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                entity.Property(x => x.Romaji)
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                entity.Property(x => x.EnglishTranslation)
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                entity.HasOne(x => x.GrammarPoint)
+                    .WithMany(x => x.Examples)
+                    .HasForeignKey(x => x.GrammarPointId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasIndex(x => new
+                {
+                    x.GrammarPointId,
+                    x.SortOrder
+                }).IsUnique();
+            });
+
+        modelBuilder.Entity<GrammarPoint>().ToTable(t => t.HasCheckConstraint("CK_GrammarPoints_JlptLevel", "\"JlptLevel\" BETWEEN 1 AND 5"));
+        modelBuilder.Entity<GrammarImportRun>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.SourceName).HasMaxLength(50);
+            entity.Property(x => x.SourceRevision).HasMaxLength(64);
+            entity.Property(x => x.Status).HasMaxLength(30);
+            entity.HasIndex(x => x.SourceRevision);
+        });
+
+
+        modelBuilder.Entity<ReadingSource>(e => {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => x.Key).IsUnique();
+            e.Property(x => x.Key).HasMaxLength(40);
+        });
+        modelBuilder.Entity<ReadingArticle>(e => {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => new { x.ReadingSourceId, x.SourceKey }).IsUnique();
+            e.HasIndex(x => new { x.ReadingSourceId, x.Id });
+            e.Property(x => x.SourceKey).HasMaxLength(500);
+            e.Property(x => x.Title).HasMaxLength(1000);
+            e.Property(x => x.ContentHash).HasMaxLength(64);
+            e.HasOne(x => x.Source).WithMany().HasForeignKey(x => x.ReadingSourceId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.Sections).WithOne().HasForeignKey(x => x.ReadingArticleId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.Media).WithOne().HasForeignKey(x => x.ReadingArticleId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<ReadingSection>(e => {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => new { x.ReadingArticleId, x.SortOrder }).IsUnique();
+            e.Property(x => x.BlocksJson).HasColumnType("jsonb");
+        });
+        modelBuilder.Entity<ReadingMedia>(e => {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => new { x.ReadingArticleId, x.Key }).IsUnique();
+            e.Property(x => x.Key).HasMaxLength(64);
+            e.Property(x => x.StorageKey).HasMaxLength(250);
+            e.Property(x => x.ThumbnailKey).HasMaxLength(250);
+            e.Property(x => x.Hash).HasMaxLength(64);
+        });
+        modelBuilder.Entity<ReadingImportRun>(e => {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.ManifestJson).HasColumnType("jsonb");
+        });
+
+
+        modelBuilder.Entity<ScriptAudio>(e => {
+            e.HasKey(x => x.Id); e.HasIndex(x => x.Key).IsUnique();
+            e.Property(x => x.Key).HasMaxLength(20);
+            e.Property(x => x.OriginalKey).HasMaxLength(150); e.Property(x => x.PlaybackKey).HasMaxLength(150);
+            e.Property(x => x.OriginalHash).HasMaxLength(64); e.Property(x => x.PlaybackHash).HasMaxLength(64);
+        });
+        modelBuilder.Entity<KanaCharacter>(e => {
+            e.HasKey(x => x.Id); e.HasIndex(x => new { x.Script, x.Symbol }).IsUnique();
+            e.HasIndex(x => new { x.Script, x.Group, x.SortOrder });
+            e.Property(x => x.Script).HasMaxLength(20); e.Property(x => x.Symbol).HasMaxLength(8);
+            e.Property(x => x.SoundKey).HasMaxLength(20); e.Property(x => x.Group).HasMaxLength(20);
+            e.HasOne(x => x.Audio).WithMany().HasForeignKey(x => x.AudioId).OnDelete(DeleteBehavior.Restrict);
+            e.ToTable(t => {
+                t.HasCheckConstraint("CK_KanaCharacters_Script", "\"Script\" IN ('hiragana','katakana')");
+                t.HasCheckConstraint("CK_KanaCharacters_Column", "\"Column\" BETWEEN 0 AND 4");
+            });
+        });
+        modelBuilder.Entity<ScriptImportRun>().HasKey(x => x.Id);
+
+
+        modelBuilder.Entity<FlashcardDeck>(e => {
+            e.HasKey(x=>x.Id); e.HasIndex(x=>new{x.OwnerId,x.UpdatedAt});
+            e.Property(x=>x.Name).HasMaxLength(120);e.Property(x=>x.Description).HasMaxLength(600);
+            e.Property(x=>x.Version).IsConcurrencyToken();
+        });
+        modelBuilder.Entity<Flashcard>(e=>{
+            e.HasKey(x=>x.Id);e.HasIndex(x=>new{x.DeckId,x.Fingerprint}).IsUnique();
+            e.HasIndex(x=>new{x.DeckId,x.CreatedAt,x.Id});
+            e.Property(x=>x.Front).HasMaxLength(500);e.Property(x=>x.Back).HasMaxLength(8000);
+            e.Property(x=>x.Reading).HasMaxLength(500);e.Property(x=>x.Example).HasMaxLength(4000);e.Property(x=>x.Notes).HasMaxLength(4000);
+            e.Property(x=>x.SourceKind).HasMaxLength(20);e.Property(x=>x.SourceId).HasMaxLength(20);
+            e.Property(x=>x.SourceLabel).HasMaxLength(200);e.Property(x=>x.Fingerprint).HasMaxLength(64);
+            e.Property(x=>x.Version).IsConcurrencyToken();
+            e.HasOne(x=>x.Deck).WithMany(x=>x.Cards).HasForeignKey(x=>x.DeckId).OnDelete(DeleteBehavior.Cascade);
+        });
+
             modelBuilder.Entity<Vocabulary>(entity =>
             {
                 entity.HasKey(x => x.Id);
@@ -173,6 +362,7 @@ namespace JapaneseAI.DAL.Context
             modelBuilder.Entity<AITranslationRecord>(entity =>
             {
                 entity.ToTable("AITranslationRecords");
+                entity.Property<string>("HumanReviewJson").HasColumnType("text").IsRequired(false);
 
                 entity.HasKey(e => e.Id);
 

@@ -4,11 +4,11 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UserSecretsId>c2f6b6cf-9e0f-4276-ada8-43fd82ae3927</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    <PackageReference Include="MailKit" Version="5.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
@@ -22,7 +22,6 @@
   <ItemGroup>
     <ProjectReference Include="..\JapaneseAI.BLL\JapaneseAI.BLL.csproj" />
     <ProjectReference Include="..\JapaneseAI.DAL\JapaneseAI.DAL.csproj" />
-    <ProjectReference Include="..\JapaneseAI.TranslationWorker\JapaneseAI.TranslationWorker.csproj" />
   </ItemGroup>
 
 </Project>

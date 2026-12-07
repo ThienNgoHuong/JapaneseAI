@@ -1,3 +1,4 @@
+import { secureFetch } from './authApi'
 export interface ExampleSentence {
     tatoebaId: number
     japaneseText: string
@@ -20,7 +21,7 @@ export async function searchExampleSentences(
         limit: String(limit),
     })
 
-    const response = await fetch(
+    const response = await secureFetch(
         `/api/example-sentences/search?${params.toString()}`,
         { signal }
     )

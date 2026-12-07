@@ -583,3 +583,8 @@ japaneseai-web/dist/
 
 # Local UI design checks, screenshots and temporary Chrome profiles
 /japaneseai-web/.taste-skill/
+
+# Backend runtime configuration (contains local secrets)
+/JapaneseAI.Api/appsettings.json
+/JapaneseAI.Api/appsettings.*.json
+!/JapaneseAI.Api/appsettings.example.json

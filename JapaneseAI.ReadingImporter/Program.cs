@@ -1,3 +1,4 @@
+using JapaneseAI.DAL.Context;
 using JapaneseAI.ReadingImporter;
 
 try
@@ -8,7 +9,7 @@ try
     var manifest = await ReadingImportService.ReadAsync(positional[0], positional[1]);
     Console.WriteLine($"Validated {manifest.Articles.Count} articles, {manifest.Articles.Sum(a => a.Media.Count(m => m.Status == "Downloaded"))} local images.");
     if (!args.Contains("--apply")) { Console.WriteLine("DRY RUN: no database connection or writes."); return; }
-    await using var db = new ReadingDbContextFactory().CreateDbContext([]);
+    await using var db = new JapaneseAIDbContextFactory().CreateDbContext([]);
     var result = await ReadingImportService.ImportAsync(db, manifest);
     Console.WriteLine($"Test DB: inserted={result.Inserted}, updated={result.Updated}, skipped={result.Skipped}");
 }

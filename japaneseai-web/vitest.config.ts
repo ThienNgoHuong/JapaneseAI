@@ -5,6 +5,7 @@ export default defineConfig({
     plugins: [react()],
     test: {
         environment: 'jsdom',
+        setupFiles: ['./tests/auth-legacy.setup.tsx'],
         restoreMocks: true,
     },
 })

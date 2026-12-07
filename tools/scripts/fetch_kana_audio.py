@@ -118,7 +118,7 @@ def main():
         write_json(media/'manifest.json',dict(version=1,characters=characters,audios=[available[s['key']] for s in sounds if s['key'] in available]))
     def apply():
         if not args.apply or not audios:return
-        if not os.environ.get('SCRIPTS_TEST_CONNECTION'):raise RuntimeError('Missing SCRIPTS_TEST_CONNECTION')
+        if not os.environ.get('JAPANESEAI_TEST_CONNECTION'):raise RuntimeError('Missing JAPANESEAI_TEST_CONNECTION')
         result=subprocess.run(['dotnet',str(root/'context/scripts-importer-build/JapaneseAI.ScriptsImporter.dll'),str(media/'manifest.json'),str(media),'--apply'],cwd=str(root),capture_output=True,encoding='utf-8',errors='replace')
         print(result.stdout,flush=True)
         if result.returncode:raise RuntimeError('Audio test-database import failed: '+result.stderr[:300])

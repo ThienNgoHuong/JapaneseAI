@@ -60,7 +60,7 @@ class LibraryTests(unittest.TestCase):
             def slow_import(*args,**kwargs):
                 time.sleep(.08)
                 return SimpleNamespace(returncode=0,stdout='accepted')
-            with patch.dict('os.environ',{'READING_TEST_CONNECTION':'fake-test-only'}),patch('reading_library.LocalFurigana',return_value=SimpleNamespace(article=lambda a:a)),patch('reading_library.aozora_catalog',return_value=[]),patch('reading_library.HEARTBEAT_SECONDS',.01),patch('reading_library.atomic_json',side_effect=write),patch('reading_library.subprocess.run',side_effect=slow_import):
+            with patch.dict('os.environ',{'JAPANESEAI_TEST_CONNECTION':'fake-test-only'}),patch('reading_library.LocalFurigana',return_value=SimpleNamespace(article=lambda a:a)),patch('reading_library.aozora_catalog',return_value=[]),patch('reading_library.HEARTBEAT_SECONDS',.01),patch('reading_library.atomic_json',side_effect=write),patch('reading_library.subprocess.run',side_effect=slow_import):
                 run(args)
             self.assertIn('ReadingHeartbeat',writers)
             self.assertEqual('PlanReady',json.loads((root/'data/readings/library/progress.json').read_text())['status'])
@@ -77,7 +77,7 @@ class LibraryTests(unittest.TestCase):
             def write(path,data):
                 if Path(path).name=='progress.json':raise PermissionError('busy telemetry file')
                 return atomic_json(path,data)
-            with patch.dict('os.environ',{'READING_TEST_CONNECTION':'fake-test-only'}),patch('reading_library.LocalFurigana',return_value=SimpleNamespace(article=lambda a:a)),patch('reading_library.aozora_catalog',return_value=[]),patch('reading_library.atomic_json',side_effect=write),patch('reading_library.subprocess.run',return_value=SimpleNamespace(returncode=0,stdout='accepted')),patch('builtins.print'):
+            with patch.dict('os.environ',{'JAPANESEAI_TEST_CONNECTION':'fake-test-only'}),patch('reading_library.LocalFurigana',return_value=SimpleNamespace(article=lambda a:a)),patch('reading_library.aozora_catalog',return_value=[]),patch('reading_library.atomic_json',side_effect=write),patch('reading_library.subprocess.run',return_value=SimpleNamespace(returncode=0,stdout='accepted')),patch('builtins.print'):
                 run(args)
             checkpoint=json.loads((root/'data/readings/library/checkpoint.json').read_text())
             self.assertEqual('pilot',checkpoint['imported']['wikipedia:pilot'])
@@ -102,7 +102,7 @@ class LibraryTests(unittest.TestCase):
             atomic_json(root/'data/readings/library/plan.json', dict(targets=targets, candidates=[dict(source='wikipedia',seed='new1'),dict(source='wikipedia',seed='new2')]))
             args = argparse.Namespace(repo=root, aozora=10, wikipedia=10, digital=10, batch_size=10, max_images=1, offline=True, plan_only=False, max_new=1, retry_failed=False)
             engine = SimpleNamespace(article=lambda a:a)
-            with patch.dict('os.environ', {'READING_TEST_CONNECTION':'fake-test-only'}), patch('reading_library.LocalFurigana', return_value=engine), patch('reading_library.aozora_catalog',return_value=[]), patch('reading_library.wikipedia',side_effect=lambda d,s,r,b:article(s)) as fetch, patch('reading_library.subprocess.run',return_value=SimpleNamespace(returncode=0,stdout='accepted')) as db:
+            with patch.dict('os.environ', {'JAPANESEAI_TEST_CONNECTION':'fake-test-only'}), patch('reading_library.LocalFurigana', return_value=engine), patch('reading_library.aozora_catalog',return_value=[]), patch('reading_library.wikipedia',side_effect=lambda d,s,r,b:article(s)) as fetch, patch('reading_library.subprocess.run',return_value=SimpleNamespace(returncode=0,stdout='accepted')) as db:
                 run(args)
                 self.assertEqual(1, fetch.call_count)
                 run(args)
@@ -119,7 +119,7 @@ class LibraryTests(unittest.TestCase):
             importer=root/'context/reading-library-importer/JapaneseAI.ReadingImporter.dll'
             importer.parent.mkdir(parents=True);importer.touch()
             args=argparse.Namespace(repo=root,aozora=10,wikipedia=10,digital=10,batch_size=10,max_images=1,offline=True,plan_only=False,max_new=1,retry_failed=False)
-            with patch.dict('os.environ',{'READING_TEST_CONNECTION':'fake-test-only'}),patch('reading_library.LocalFurigana',return_value=SimpleNamespace(article=lambda a:a)),patch('reading_library.subprocess.run',return_value=SimpleNamespace(returncode=1,stdout='failed')):
+            with patch.dict('os.environ',{'JAPANESEAI_TEST_CONNECTION':'fake-test-only'}),patch('reading_library.LocalFurigana',return_value=SimpleNamespace(article=lambda a:a)),patch('reading_library.subprocess.run',return_value=SimpleNamespace(returncode=1,stdout='failed')):
                 with self.assertRaises(RuntimeError):run(args)
             progress=json.loads((root/'data/readings/library/progress.json').read_text())
             self.assertEqual('Failed',progress['status'])

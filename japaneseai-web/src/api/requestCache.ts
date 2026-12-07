@@ -1,3 +1,4 @@
+import { secureFetch } from './authApi'
 type Entry<T> = {
     promise: Promise<T>
     controller: AbortController
@@ -109,7 +110,7 @@ export function getCachedJson<T>(
     notFoundMessage?: string,
 ): Promise<T> {
     return jsonRequests(url, async requestSignal => {
-        const response = await fetch(url, { signal: requestSignal })
+        const response = await secureFetch(url, { signal: requestSignal })
         if (!response.ok) {
             throw new Error(response.status === 404 && notFoundMessage
                 ? notFoundMessage : errorMessage)

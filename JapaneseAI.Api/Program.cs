@@ -1,3 +1,4 @@
+using JapaneseAI.Api.Auth;
 using JapaneseAI.BLL.Interfaces;
 using JapaneseAI.BLL.Services;
 using JapaneseAI.DAL.Context;
@@ -6,6 +7,7 @@ using JapaneseAI.DAL.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddJapaneseAuth();
 
 
 
@@ -33,44 +35,35 @@ builder.Services.AddScoped<IExampleSentenceService, ExampleSentenceService>();
 builder.Services.AddScoped<IExampleSentenceIndexImportRepository, ExampleSentenceIndexImportRepository>();
 builder.Services.AddScoped<IJapaneseIndexImportService, JapaneseIndexImportService>();
 
-builder.Services.AddDbContext<GrammarDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("GrammarConnection")
-        ?? builder.Configuration.GetConnectionString("DefaultConnection"),
-        npgsql => npgsql.MigrationsHistoryTable("__GrammarMigrationsHistory")));
 builder.Services.AddScoped<IGrammarRepository, GrammarRepository>();
 builder.Services.AddScoped<IGrammarService, GrammarService>();
 
-builder.Services.AddDbContext<ReadingDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("ReadingConnection")
-        ?? throw new InvalidOperationException("Configure ConnectionStrings:ReadingConnection for Reading Practice."),
-        npgsql => npgsql.MigrationsHistoryTable("__ReadingMigrationsHistory")));
 builder.Services.AddScoped<IReadingRepository, ReadingRepository>();
 builder.Services.AddScoped<IReadingService, ReadingService>();
 
-builder.Services.AddDbContext<ScriptsDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("ScriptsConnection")
-        ?? throw new InvalidOperationException("Configure ConnectionStrings:ScriptsConnection."),
-        npgsql => npgsql.MigrationsHistoryTable("__ScriptsMigrationsHistory")));
 builder.Services.AddScoped<IScriptRepository, ScriptRepository>();
 builder.Services.AddScoped<IScriptService, ScriptService>();
 
 builder.Services.AddScoped<IKanjiStudyRepository, KanjiStudyRepository>();
-builder.Services.AddScoped<KanjiStudyService>();
+builder.Services.AddScoped<IKanjiStudyService,KanjiStudyService>();
 
-builder.Services.AddDbContext<FlashcardsDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("FlashcardsConnection")
-        ?? throw new InvalidOperationException("Configure ConnectionStrings:FlashcardsConnection."),
-        x => x.MigrationsHistoryTable("__FlashcardsMigrationsHistory")));
-builder.Services.AddScoped<FlashcardService>();
+builder.Services.AddScoped<IFlashcardRepository,FlashcardRepository>();
+builder.Services.AddScoped<IFlashcardService,FlashcardService>();
+builder.Services.AddScoped<IReviewRepository,ReviewRepository>();
+builder.Services.AddScoped<IReviewService,ReviewService>();
+builder.Services.AddScoped<IAccountRepository,AccountRepository>();
+builder.Services.AddScoped<IAccountService,AccountService>();
+builder.Services.AddScoped<IAccountEmailSender,JapaneseAI.Api.Auth.AuthEmailSender>();
+builder.Services.AddScoped<JapaneseAI.Api.Auth.CookieAccountSession>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddDbContext<JapaneseAIDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"), x=>x.MigrationsHistoryTable("__JapaneseAIMigrationsHistory")));
 
-builder.Services.AddControllers();
+
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
 
@@ -151,8 +144,12 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }

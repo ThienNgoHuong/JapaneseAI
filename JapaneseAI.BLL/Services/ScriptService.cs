@@ -4,6 +4,7 @@ using JapaneseAI.DAL.Repositories.Interfaces;
 namespace JapaneseAI.BLL.Services;
 public sealed class ScriptService(IScriptRepository repository):IScriptService
 {
+    public async Task<JapaneseAI.BLL.DTOs.MediaFileDto?> AudioAsync(int id,CancellationToken token){if(id<=0)return null;var audio=await repository.AudioAsync(id,token);return audio is null?null:new(audio.PlaybackKey,"audio/mpeg");}
     public async Task<KanaPageDto> KanaAsync(string script,CancellationToken token)
     {
         if(script is not ("hiragana" or "katakana"))throw new ArgumentException("Supported scripts: hiragana, katakana.");

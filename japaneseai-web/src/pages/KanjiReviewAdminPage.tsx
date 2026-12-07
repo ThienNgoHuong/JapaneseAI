@@ -1,3 +1,4 @@
+import { secureFetch } from '../api/authApi'
 import LoadingSpinner from '../components/LoadingSpinner'
 import { useEffect, useState, type FormEvent } from 'react'
 import './KanjiReviewAdminPage.css'
@@ -31,7 +32,7 @@ export default function KanjiReviewAdminPage() {
 
   useEffect(() => {
     const request = new AbortController()
-    fetch(`${endpoint}?afterKanjiId=${cursor}&needsReviewOnly=${needsReviewOnly}`, { signal: request.signal })
+    secureFetch(`${endpoint}?afterKanjiId=${cursor}&needsReviewOnly=${needsReviewOnly}`, { signal: request.signal })
       .then(async response => {
         if (request.signal.aborted) return
         setAccess(response.status)
@@ -50,7 +51,7 @@ export default function KanjiReviewAdminPage() {
   useEffect(() => {
     if (!selected) return
     const request = new AbortController()
-    fetch(`${endpoint}/${selected}`, { signal: request.signal })
+    secureFetch(`${endpoint}/${selected}`, { signal: request.signal })
       .then(async response => {
         if (!response.ok) throw new Error()
         const detail: Review = await response.json()
@@ -91,7 +92,7 @@ export default function KanjiReviewAdminPage() {
       }
       const body = isSample ? reviewDecision : { decision: reviewDecision }
       const serialized = JSON.stringify(body)
-      const response = await fetch(`${endpoint}/${selected}/preview`, {
+      const response = await secureFetch(`${endpoint}/${selected}/preview`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: serialized,
@@ -114,7 +115,7 @@ export default function KanjiReviewAdminPage() {
     setSubmitting(true)
     setNotice('')
     try {
-      const response = await fetch(`${endpoint}/${review.kanjiId}/decision`, {
+      const response = await secureFetch(`${endpoint}/${review.kanjiId}/decision`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...JSON.parse(previewBody), reviewerName }),

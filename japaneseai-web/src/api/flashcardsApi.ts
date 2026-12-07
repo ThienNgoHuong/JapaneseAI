@@ -1,11 +1,11 @@
+import { secureFetch } from './authApi'
 export type FlashcardSource = 'manual' | 'vocabulary' | 'kanji' | 'grammar' | 'reading'
 export interface FlashcardDraft { front: string; back: string; reading?: string; example?: string; notes?: string; sourceKind?: FlashcardSource; sourceId?: string | null; sourceLabel?: string }
 export interface Deck { id: string; name: string; description: string; cardCount: number; updatedAt: string; version: string }
 export interface Flashcard extends FlashcardDraft { id: string; deckId: string; version: string; sourceKind: FlashcardSource }
 export interface CardPage { deck: Deck; items: Flashcard[]; total: number; offset: number; hasMore: boolean }
-let profile: Promise<void> | undefined
 async function raw<T>(url: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`/api/flashcards/${url}`, { method, signal, credentials: 'same-origin', headers: { 'X-Flashcards-Request': '1', ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) }, body: body === undefined ? undefined : JSON.stringify(body) })
+  const response = await secureFetch(`/api/flashcards/${url}`, { method, signal, credentials: 'same-origin', headers: { 'X-Flashcards-Request': '1', ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) }, body: body === undefined ? undefined : JSON.stringify(body) })
   if (!response.ok) {
     const data = await response.json().catch(() => null)
     throw new Error(data?.message ?? (response.status === 404 ? 'Flashcards chưa khả dụng. Hãy chạy API ở Development và kiểm tra cấu hình.' : 'Không lưu hoặc tải được flashcard. Hãy thử lại.'))
@@ -13,8 +13,6 @@ async function raw<T>(url: string, method = 'GET', body?: unknown, signal?: Abor
   return response.status === 204 ? undefined as T : response.json() as Promise<T>
 }
 async function request<T>(url: string, method = 'GET', body?: unknown, signal?: AbortSignal) {
-  profile ??= raw<void>('profile', 'POST').catch(error => { profile = undefined; throw error })
-  await profile
   return raw<T>(url, method, body, signal)
 }
 export const listDecks = (signal?: AbortSignal) => request<Deck[]>('decks', 'GET', undefined, signal)

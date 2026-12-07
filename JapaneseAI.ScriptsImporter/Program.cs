@@ -1,3 +1,4 @@
+using JapaneseAI.DAL.Context;
 using JapaneseAI.ScriptsImporter;
 try
 {
@@ -7,7 +8,7 @@ try
     var manifest=await ScriptsImportService.ReadAsync(paths[0],paths[1]);
     Console.WriteLine($"Validated {manifest.Characters.Count} kana and {manifest.Audios.Count} audio files.");
     if(!args.Contains("--apply")){Console.WriteLine("DRY RUN: no database connection or writes.");return;}
-    await using var db=new ScriptsDbContextFactory().CreateDbContext([]);
+    await using var db=new JapaneseAIDbContextFactory().CreateDbContext([]);
     var result=await ScriptsImportService.ImportAsync(db,manifest);
     Console.WriteLine($"Test DB: inserted={result.Inserted}, audio updated={result.Updated}, audio unchanged={result.Skipped}");
 }

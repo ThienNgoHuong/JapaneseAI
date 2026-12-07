@@ -7,6 +7,11 @@ namespace JapaneseAI.BLL.Services;
 
 public sealed class ReadingService(IReadingRepository repository) : IReadingService
 {
+    public async Task<JapaneseAI.BLL.DTOs.MediaFileDto?> MediaAsync(int id,string variant,CancellationToken token){
+        if(id<=0||variant is not ("original" or "thumbnail"))return null;
+        var media=await repository.MediaAsync(id,token);if(media is null)return null;
+        return new(variant=="thumbnail"?media.ThumbnailKey:media.StorageKey,variant=="thumbnail"?"image/webp":media.ContentType);
+    }
     public async Task<List<ReadingSourceDto>> SourcesAsync(CancellationToken token) =>
         (await repository.SourcesAsync(token)).Select(r => new ReadingSourceDto(r.Source.Key, r.Source.Name, r.Count)).ToList();
     public async Task<ReadingPageDto> SearchAsync(string? source, string? query, string? length, int page, int pageSize, CancellationToken token)

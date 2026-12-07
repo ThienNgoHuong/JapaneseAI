@@ -1,0 +1,44 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+vi.unmock('../src/components/AuthContext')
+vi.mock('../src/api/authApi',()=>({currentUser:vi.fn(),login:vi.fn(),logout:vi.fn(),authRequest:vi.fn(),resetCsrf:vi.fn()}))
+import { currentUser,login,authRequest } from '../src/api/authApi'
+import { AuthProvider,RequireAuth,RequireAdmin } from '../src/components/AuthContext'
+import AuthPages,{safeReturnUrl} from '../src/pages/AuthPages'
+const user={id:'user-a',email:'test@example.test',displayName:'Học viên',roles:['User']}
+beforeEach(()=>{vi.mocked(currentUser).mockResolvedValue(null)})
+afterEach(()=>{cleanup();vi.resetAllMocks()})
+function mount(path='/login'){
+  render(<MemoryRouter initialEntries={[path]}><AuthProvider><Routes><Route path="/login" element={<AuthPages/>}/><Route path="/signup" element={<AuthPages/>}/><Route path="/confirm-email" element={<AuthPages/>}/><Route element={<RequireAuth/>}><Route path="/readings/42" element={<h1>Bài đọc riêng</h1>}/><Route element={<RequireAdmin/>}><Route path="/admin" element={<h1>Admin content</h1>}/></Route></Route></Routes></AuthProvider></MemoryRouter>)
+}
+it('redirects guests from protected pages to login',async()=>{mount('/readings/42');expect(await screen.findByRole('heading',{name:'Chào mừng bạn trở lại'})).toBeTruthy();expect(screen.queryByText('Bài đọc riêng')).toBeNull()})
+it('logs in and returns to the original protected page',async()=>{
+  vi.mocked(login).mockResolvedValue(user);mount('/login?returnUrl=%2Freadings%2F42')
+  fireEvent.change(screen.getByLabelText('Email'),{target:{value:user.email}});fireEvent.change(screen.getByLabelText('Mật khẩu'),{target:{value:'MyPassword!2026'}})
+  fireEvent.click(screen.getByRole('button',{name:'Đăng nhập'}));expect(await screen.findByText('Bài đọc riêng')).toBeTruthy()
+  expect(login).toHaveBeenCalledWith(user.email,'MyPassword!2026',false)
+})
+it('does not allow a User onto an Admin page',async()=>{vi.mocked(currentUser).mockResolvedValue(user);mount('/admin');expect(await screen.findByRole('heading',{name:'Bạn không có quyền truy cập trang này.'})).toBeTruthy();expect(screen.queryByText('Admin content')).toBeNull()})
+it('allows an Admin onto the Admin page',async()=>{vi.mocked(currentUser).mockResolvedValue({...user,roles:['Admin']});mount('/admin');expect(await screen.findByText('Admin content')).toBeTruthy()})
+it('validates password confirmation before signup',async()=>{
+  mount('/signup');fireEvent.change(screen.getByLabelText('Tên hiển thị'),{target:{value:'Học viên'}});fireEvent.change(screen.getByLabelText('Email'),{target:{value:user.email}})
+  fireEvent.change(screen.getByLabelText('Mật khẩu'),{target:{value:'MyPassword!2026'}});fireEvent.change(screen.getByLabelText('Nhập lại mật khẩu'),{target:{value:'OtherPassword!2026'}})
+  fireEvent.click(screen.getByRole('button',{name:'Tạo tài khoản'}));expect(await screen.findByRole('alert')).toBeTruthy();expect(authRequest).not.toHaveBeenCalled()
+})
+it.each(['https://evil.example','//evil.example','/\\evil.example','/\n/evil.example'] )('rejects an external or malformed return URL %s',value=>{expect(safeReturnUrl(value)).toBe('/dictionary')})
+it('waits for a user click to confirm email and never logs in automatically',async()=>{
+  vi.mocked(authRequest).mockResolvedValue({message:'Đã xác nhận'});mount('/confirm-email?email=test%40example.test&token=abc')
+  expect(authRequest).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'Xác nhận email'}));await screen.findByRole('status')
+  expect(authRequest).toHaveBeenCalledWith('confirm-email',{email:user.email,token:'abc'});expect(login).not.toHaveBeenCalled()
+})
+
+it('does not let a slow initial session check undo a successful login',async()=>{
+  let finish!:(value:null)=>void
+  vi.mocked(currentUser).mockReturnValue(new Promise(resolve=>{finish=resolve}))
+  vi.mocked(login).mockResolvedValue(user);mount('/login?returnUrl=%2Freadings%2F42')
+  fireEvent.change(screen.getByLabelText('Email'),{target:{value:user.email}});fireEvent.change(screen.getByLabelText('Mật khẩu'),{target:{value:'MyPassword!2026'}})
+  fireEvent.click(screen.getByRole('button',{name:'Đăng nhập'}));await screen.findByText('Bài đọc riêng')
+  await act(async()=>{finish(null)})
+  expect(screen.getByText('Bài đọc riêng')).toBeTruthy()
+})

@@ -62,7 +62,7 @@ public static partial class ReadingImportService
         return input;
     }
 
-    public static async Task<ImportResult> ImportAsync(ReadingDbContext db, ReadingManifest manifest)
+    public static async Task<ImportResult> ImportAsync(JapaneseAIDbContext db, ReadingManifest manifest)
     {
         if (db.Database.GetDbConnection().Database != "japanese_ai_test_db")
             throw new InvalidOperationException("Reading import is restricted to the test database.");

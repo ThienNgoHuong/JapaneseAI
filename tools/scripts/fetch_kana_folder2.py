@@ -70,7 +70,7 @@ def main():
         command=['dotnet',str(importer),str(manifest),str(media)]
         subprocess.run(command,check=True,cwd=str(root))
         if args.apply:
-            if not os.environ.get('SCRIPTS_TEST_CONNECTION'):raise RuntimeError('Missing SCRIPTS_TEST_CONNECTION')
+            if not os.environ.get('JAPANESEAI_TEST_CONNECTION'):raise RuntimeError('Missing JAPANESEAI_TEST_CONNECTION')
             subprocess.run(command+['--apply'],check=True,cwd=str(root))
             current=media/'manifest.json'
             if current.exists():

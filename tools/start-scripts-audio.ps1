@@ -10,15 +10,16 @@ if (Test-Path $progressPath) {
         if ($process -and $process.Name -eq 'python.exe' -and $process.CommandLine -like '*fetch_kana*') { Write-Output "Audio downloader already running: $($state.pid)"; return }
     }
 }
-$settings=Get-Content (Join-Path $env:APPDATA 'Microsoft\UserSecrets\c2f6b6cf-9e0f-4276-ada8-43fd82ae3927\secrets.json') -Raw | ConvertFrom-Json
-$connection=$settings.'ConnectionStrings:ScriptsConnection'
+. (Join-Path $PSScriptRoot 'configuration.ps1')
+$settings=Get-JapaneseAISettings
+$connection=$settings.'ConnectionStrings:TestConnection'
 if (-not $connection -or $connection -notmatch '(?i)(^|;)\s*Database\s*=\s*japanese_ai_test_db\s*(;|$)') { throw 'Audio import requires ScriptsConnection to the test database.' }
 Push-Location $repoRoot
-$previous=$env:SCRIPTS_TEST_CONNECTION
+$previous=$env:JAPANESEAI_TEST_CONNECTION
 try {
     dotnet build JapaneseAI.ScriptsImporter/JapaneseAI.ScriptsImporter.csproj -o context/scripts-importer-folder2 --nologo
     if ($LASTEXITCODE -ne 0) { throw 'Scripts importer build failed.' }
-    $env:SCRIPTS_TEST_CONNECTION=$connection
+    $env:JAPANESEAI_TEST_CONNECTION=$connection
     $stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
     $logRoot=Join-Path $repoRoot 'data\script-audio\logs'
     New-Item -ItemType Directory $logRoot -Force | Out-Null
@@ -28,4 +29,4 @@ try {
     $job=Start-Process $python -ArgumentList $arguments -WindowStyle Hidden -PassThru -WorkingDirectory $repoRoot -RedirectStandardOutput (Join-Path $logRoot "$stamp.stdout.log") -RedirectStandardError (Join-Path $logRoot "$stamp.stderr.log")
     try { $job.PriorityClass='BelowNormal' } catch {}
     Write-Output "Kana audio job started: $($job.Id). Files and logs: data/script-audio/"
-} finally { $env:SCRIPTS_TEST_CONNECTION=$previous; Pop-Location }
+} finally { $env:JAPANESEAI_TEST_CONNECTION=$previous; Pop-Location }

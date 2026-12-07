@@ -3,7 +3,7 @@ using JapaneseAI.BLL.DTOs;
 using JapaneseAI.DAL.Repositories.Interfaces;
 namespace JapaneseAI.BLL.Services;
 
-public sealed class KanjiStudyService(IKanjiStudyRepository repository)
+public sealed class KanjiStudyService(IKanjiStudyRepository repository):JapaneseAI.BLL.Interfaces.IKanjiStudyService
 {
     public async Task<KanjiStudyPage> PageAsync(int level, string? query, string sort, int offset, int limit, CancellationToken token)
     {

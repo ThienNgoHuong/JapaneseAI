@@ -1,17 +1,13 @@
 <Solution>
   <Project Path="JapaneseAI.Api/JapaneseAI.Api.csproj" />
+  <Project Path="JapaneseAI.AuthSetup/JapaneseAI.AuthSetup.csproj" />
   <Project Path="JapaneseAI.BLL/JapaneseAI.BLL.csproj" />
   <Project Path="JapaneseAI.DAL/JapaneseAI.DAL.csproj" />
-  <Project Path="JapaneseAI.Flashcards.Tests/JapaneseAI.Flashcards.Tests.csproj" />
-  <Project Path="JapaneseAI.FlashcardsSetup/JapaneseAI.FlashcardsSetup.csproj" />
-  <Project Path="JapaneseAI.Grammar.Tests/JapaneseAI.Grammar.Tests.csproj" />
+  <Project Path="JapaneseAI.DatabaseSetup/JapaneseAI.DatabaseSetup.csproj" />
   <Project Path="JapaneseAI.GrammarImporter/JapaneseAI.GrammarImporter.csproj" />
-  <Project Path="JapaneseAI.Reading.Tests/JapaneseAI.Reading.Tests.csproj" />
   <Project Path="JapaneseAI.ReadingImporter/JapaneseAI.ReadingImporter.csproj" />
-  <Project Path="JapaneseAI.Scripts.Tests/JapaneseAI.Scripts.Tests.csproj" />
   <Project Path="JapaneseAI.ScriptsImporter/JapaneseAI.ScriptsImporter.csproj" />
-  <Project Path="JapaneseAI.TranslationWorker.Tests/JapaneseAI.TranslationWorker.Tests.csproj" />
   <Project Path="JapaneseAI.TranslationWorker/JapaneseAI.TranslationWorker.csproj" />
   <Project Path="JapaneseAI.KanjiJlptImporter/JapaneseAI.KanjiJlptImporter.csproj" />
-  <Project Path="JapaneseAI.KanjiStudy.Tests/JapaneseAI.KanjiStudy.Tests.csproj" />
+  <Project Path="JapaneseAI.Tests/JapaneseAI.Tests.csproj" />
 </Solution>

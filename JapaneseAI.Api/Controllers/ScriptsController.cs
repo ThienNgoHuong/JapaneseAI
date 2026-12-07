@@ -1,12 +1,11 @@
 using System.Text.RegularExpressions;
 using JapaneseAI.BLL.Interfaces;
-using JapaneseAI.DAL.Repositories.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 namespace JapaneseAI.Api.Controllers;
 
 [ApiController]
 [Route("api/scripts")]
-public sealed partial class ScriptsController(IScriptService service,IScriptRepository repository,IConfiguration configuration,IWebHostEnvironment environment):ControllerBase
+public sealed partial class ScriptsController(IScriptService service,IConfiguration configuration,IWebHostEnvironment environment):ControllerBase
 {
     [HttpGet("kana/{script}")]
     public async Task<IActionResult> Kana(string script,CancellationToken token)
@@ -21,11 +20,11 @@ public sealed partial class ScriptsController(IScriptService service,IScriptRepo
     public async Task<IActionResult> Audio(int id,CancellationToken token)
     {
         if(id<=0)return NotFound();
-        var audio=await repository.AudioAsync(id,token);
-        if(audio is null||!PlaybackPattern().IsMatch(audio.PlaybackKey))return NotFound();
+        var audio=await service.AudioAsync(id,token);
+        if(audio is null||!PlaybackPattern().IsMatch(audio.StorageKey))return NotFound();
         var repoRoot=Directory.Exists(Path.Combine(environment.ContentRootPath,"JapaneseAI.DAL"))?environment.ContentRootPath:Path.GetFullPath(Path.Combine(environment.ContentRootPath,".."));
         var root=configuration["Scripts:AudioRoot"]??Path.Combine(repoRoot,"data","script-audio");
-        var path=Path.Combine(Path.GetFullPath(root),audio.PlaybackKey.Replace('/',Path.DirectorySeparatorChar));
+        var path=Path.Combine(Path.GetFullPath(root),audio.StorageKey.Replace('/',Path.DirectorySeparatorChar));
         if(!System.IO.File.Exists(path))return NotFound();
         Response.Headers.XContentTypeOptions="nosniff";
         return PhysicalFile(path,"audio/mpeg",enableRangeProcessing:true);

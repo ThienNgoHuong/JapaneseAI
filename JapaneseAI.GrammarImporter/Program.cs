@@ -1,3 +1,4 @@
+using JapaneseAI.DAL.Context;
 using JapaneseAI.GrammarImporter;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,7 +17,7 @@ try
     }
     Console.WriteLine($"Snapshot {snapshot.Revision}; total={snapshot.PointCount}; examples={snapshot.ExampleCount}");
     if (!apply) { Console.WriteLine("DRY RUN: no database connection or writes."); return; }
-    await using var db = new GrammarDbContextFactory().CreateDbContext([]);
+    await using var db = new JapaneseAIDbContextFactory().CreateDbContext([]);
     await db.Database.OpenConnectionAsync();
     using (var check = db.Database.GetDbConnection().CreateCommand())
     {

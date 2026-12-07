@@ -1,3 +1,4 @@
+import { secureFetch } from './authApi'
 import { createRequestCache } from './requestCache'
 
 export type Stroke = {
@@ -16,7 +17,7 @@ export function getKanjiStrokes(literal: string, signal?: AbortSignal): Promise<
     const url = `https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@master/kanji/${fileName}`
 
     return strokeRequests(url, async requestSignal => {
-        const response = await fetch(url, { signal: requestSignal })
+        const response = await secureFetch(url, { signal: requestSignal })
         if (!response.ok) throw new Error('Không tìm thấy dữ liệu KanjiVG.')
 
         const doc = new DOMParser().parseFromString(await response.text(), 'image/svg+xml')

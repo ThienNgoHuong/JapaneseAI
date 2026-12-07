@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import DictionaryPage from './pages/DIctionaryPage'
 import VocabularyDetailPage from './pages/VocabularyDetailPage'
 import KanjiPage from './pages/KanjiPage'
@@ -12,13 +12,16 @@ import { ReadingListPage, ReadingDetailPage } from './pages/ReadingPages'
 import ScriptsPage from './pages/ScriptsPages'
 import FlashcardProvider from './components/FlashcardComposer'
 import { FlashcardDecksPage, FlashcardDeckPage, FlashcardStudyPage } from './pages/FlashcardPages'
+import { AuthProvider, RequireAuth, RequireAdmin, useAuth } from './components/AuthContext'
+import AuthPages from './pages/AuthPages'
 import './App.css'
 import './components/AppShell.css'
 import './JapaneseTheme.css'
 
 export default function App() {
-  return <FlashcardProvider><AppShell>
-    <Routes>
+  return <AuthProvider><Routes>
+      {['login','signup','check-email','confirm-email','forgot-password','reset-password'].map(path=><Route key={path} path={'/'+path} element={<AuthPages/>}/>)}
+      <Route element={<RequireAuth/>}><Route element={<LearningLayout/>}>
       <Route path="/" element={<Navigate to="/dictionary" replace />} />
       <Route element={<DictionaryLayout />}>
         <Route path="/dictionary" element={<DictionaryPage />} />
@@ -36,8 +39,10 @@ export default function App() {
       <Route path="/flashcards/:id" element={<FlashcardDeckPage />} />
       <Route path="/flashcards/:id/study" element={<FlashcardStudyPage />} />
       <Route path="/quiz" element={<EmptySectionPage title="Quiz" />} />
-      <Route path="/admin/kanji-reviews" element={<KanjiReviewAdminPage />} />
+      <Route element={<RequireAdmin/>}><Route path="/admin/kanji-reviews" element={<KanjiReviewAdminPage />} /></Route>
       <Route path="*" element={<Navigate to="/dictionary" replace />} />
-    </Routes>
-  </AppShell></FlashcardProvider>
+      </Route></Route>
+    </Routes></AuthProvider>
 }
+
+function LearningLayout(){const {user}=useAuth();return <FlashcardProvider key={user!.id}><AppShell><Outlet/></AppShell></FlashcardProvider>}

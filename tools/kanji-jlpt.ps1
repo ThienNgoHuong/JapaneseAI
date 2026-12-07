@@ -1,9 +1,9 @@
 param([ValidateSet('Preview','Apply')][string]$Action='Preview', [ValidateSet('Test','Main')][string]$Target='Test')
 $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot -Parent
-$secretsPath=Join-Path $env:APPDATA 'Microsoft\UserSecrets\c2f6b6cf-9e0f-4276-ada8-43fd82ae3927\secrets.json'
-$secrets=Get-Content -LiteralPath $secretsPath -Raw -Encoding UTF8 | ConvertFrom-Json
-$key=if($Target -eq 'Main'){'ConnectionStrings:DefaultConnection'}else{'ConnectionStrings:ScriptsConnection'}
+. (Join-Path $PSScriptRoot 'configuration.ps1')
+$secrets=Get-JapaneseAISettings
+$key=if($Target -eq 'Main'){'ConnectionStrings:DefaultConnection'}else{'ConnectionStrings:TestConnection'}
 $connection=$secrets.$key
 if(!$connection){throw "Missing configured connection for $Target"}
 $oldConnection=$env:KANJI_JLPT_CONNECTION

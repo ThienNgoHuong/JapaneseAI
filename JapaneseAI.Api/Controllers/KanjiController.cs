@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 ﻿using JapaneseAI.BLL.DTOs;
 using JapaneseAI.BLL.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -50,18 +51,21 @@ namespace JapaneseAI.Api.Controllers
 
         // POST api/<KanjiController>
         [HttpPost]
+        [Authorize(Roles="Admin")]
         public void Post([FromBody] string value)
         {
         }
 
         // PUT api/<KanjiController>/5
         [HttpPut("{id}")]
+        [Authorize(Roles="Admin")]
         public void Put(int id, [FromBody] string value)
         {
         }
 
         // DELETE api/<KanjiController>/5
         [HttpDelete("{id}")]
+        [Authorize(Roles="Admin")]
         public void Delete(int id)
         {
         }

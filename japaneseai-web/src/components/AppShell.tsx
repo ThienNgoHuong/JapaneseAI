@@ -1,3 +1,4 @@
+import { useAuth } from './AuthContext'
 import { DEFAULT_READING_SOURCE, READING_SOURCE_OPTIONS } from '../api/readingApi'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
@@ -29,6 +30,12 @@ function Icon({ name }: { name: string }) {
 }
 
 export default function AppShell({ children }: { children: ReactNode }) {
+  const {user,signOut}=useAuth()
+  const [logoutError,setLogoutError]=useState('')
+  const [loggingOut,setLoggingOut]=useState(false)
+  async function endSession(){if(loggingOut)return;setLoggingOut(true);setLogoutError('');try{await signOut()}catch{setLogoutError('Chưa đăng xuất được. Hãy thử lại.')}finally{setLoggingOut(false)}}
+  const initials=(user?.displayName??'').trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase()
+
   const { pathname, search } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const isScripts = pathname === '/scripts' || pathname.startsWith('/scripts/')
@@ -134,10 +141,12 @@ export default function AppShell({ children }: { children: ReactNode }) {
           <span>Bắt đầu từ bảng chữ <span aria-hidden="true">↗</span></span>
           <small lang="ja">ひとつずつ、覚えよう。</small>
         </Link>
-        <div className="sidebar-user" aria-label="Người dùng mẫu">
-          <span className="user-avatar" role="img" aria-label="Ảnh đại diện Minh Anh">MA</span>
-          <span className="user-details"><strong>Minh Anh</strong><span>Học viên</span></span>
+        <div className="sidebar-user" aria-label="Tài khoản đang đăng nhập">
+          <span className="user-avatar" role="img" aria-label={`Ảnh đại diện ${user?.displayName}`}>{initials}</span>
+          <span className="user-details"><strong>{user?.displayName}</strong><span>{user?.roles.includes('Admin')?'Admin':'Học viên'}</span></span>
         </div>
+        {user?.roles.includes('Admin')&&<Link className="sidebar-admin" to="/admin/kanji-reviews">Duyệt bản dịch Kanji</Link>}
+        <button className="sidebar-logout" disabled={loggingOut} onClick={()=>void endSession()}>{loggingOut?'Đang đăng xuất…':'Đăng xuất'}</button>{logoutError&&<p className="sidebar-session-error" role="alert">{logoutError}</p>}
         <p className="sidebar-note">Mỗi ngày, thêm một điều mới.</p>
       </div>
     </aside>

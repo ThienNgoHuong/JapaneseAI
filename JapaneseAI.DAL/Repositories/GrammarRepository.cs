@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace JapaneseAI.DAL.Repositories;
 
-public sealed class GrammarRepository(GrammarDbContext db) : IGrammarRepository
+public sealed class GrammarRepository(JapaneseAIDbContext db) : IGrammarRepository
 {
     public Task<Dictionary<int, int>> LevelsAsync(CancellationToken token = default) =>
         db.GrammarPoints.AsNoTracking().GroupBy(g => g.JlptLevel)

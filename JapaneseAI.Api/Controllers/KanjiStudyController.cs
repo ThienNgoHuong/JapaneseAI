@@ -1,10 +1,10 @@
-using JapaneseAI.BLL.Services;
+using JapaneseAI.BLL.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 namespace JapaneseAI.Api.Controllers;
 
 [ApiController]
 [Route("api/kanji-study")]
-public sealed class KanjiStudyController(KanjiStudyService service) : ControllerBase
+public sealed class KanjiStudyController(IKanjiStudyService service) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> Page(int level = 5, string? q = null, string sort = "common", int offset = 0, int limit = 80, CancellationToken token = default)

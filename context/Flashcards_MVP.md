@@ -1,3 +1,7 @@
+> Cập nhật kiến trúc 2026-12-08: đã gộp JapaneseAIDbContext, JapaneseAI.Tests và chuyển các module sang DB thật. Xem [Architecture_Refactor.md](Architecture_Refactor.md); cấu hình runtime chỉ còn DefaultConnection và TestConnection. Các mục bên dưới ghi lại giai đoạn trước refactor.
+
+> Cập nhật 2026-12-08: Flashcards đã dùng tài khoản Identity, không còn hồ sơ cookie thử nghiệm. Xem [Auth_MVP.md](Auth_MVP.md) để đăng ký, xác nhận email và đăng nhập; các bộ thử nghiệm cũ vẫn được giữ riêng.
+
 # Flashcards MVP — 2026-12-02
 
 ## Chức năng

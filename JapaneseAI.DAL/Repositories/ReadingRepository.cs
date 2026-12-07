@@ -4,7 +4,7 @@ using JapaneseAI.DAL.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 namespace JapaneseAI.DAL.Repositories;
 
-public sealed class ReadingRepository(ReadingDbContext db) : IReadingRepository
+public sealed class ReadingRepository(JapaneseAIDbContext db) : IReadingRepository
 {
     public async Task<List<(ReadingSource Source, int Count)>> SourcesAsync(CancellationToken token)
     {

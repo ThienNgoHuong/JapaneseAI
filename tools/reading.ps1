@@ -19,15 +19,15 @@ try {
         }
     }
     if ($Action -in @('Migrate','Import','Test')) {
-        if (-not $env:READING_TEST_CONNECTION) {
-            $secret=Join-Path $env:APPDATA 'Microsoft\UserSecrets\c2f6b6cf-9e0f-4276-ada8-43fd82ae3927\secrets.json'
-            $settings=Get-Content -LiteralPath $secret -Raw | ConvertFrom-Json
-            $env:READING_TEST_CONNECTION=$settings.'ConnectionStrings:ReadingConnection'
-            if (-not $env:READING_TEST_CONNECTION -and $settings.ConnectionStrings) {
-                $env:READING_TEST_CONNECTION=$settings.ConnectionStrings.ReadingConnection
+        if (-not $env:JAPANESEAI_TEST_CONNECTION) {
+            . (Join-Path $PSScriptRoot 'configuration.ps1')
+            $settings=Get-JapaneseAISettings
+            $env:JAPANESEAI_TEST_CONNECTION=$settings.'ConnectionStrings:TestConnection'
+            if (-not $env:JAPANESEAI_TEST_CONNECTION -and $settings.ConnectionStrings) {
+                $env:JAPANESEAI_TEST_CONNECTION=$settings.ConnectionStrings.TestConnection
             }
         }
-        if (-not $env:READING_TEST_CONNECTION) { throw 'Configure ReadingConnection in API User Secrets.' }
+        if (-not $env:JAPANESEAI_TEST_CONNECTION) { throw 'Configure ReadingConnection in JapaneseAI.Api/appsettings.json.' }
         $env:READING_REPO_ROOT=$repoRoot
     }
     switch ($Action) {
@@ -60,14 +60,14 @@ try {
         'Migrate' {
             dotnet tool restore
             if ($LASTEXITCODE -ne 0) { throw 'EF tool restore failed.' }
-            dotnet tool run dotnet-ef database update --project JapaneseAI.DAL --startup-project JapaneseAI.ReadingImporter --context ReadingDbContext
+            dotnet tool run dotnet-ef database update --project JapaneseAI.DAL --startup-project JapaneseAI.ReadingImporter --context JapaneseAIDbContext
         }
         'Validate' { dotnet run --project JapaneseAI.ReadingImporter -- data/readings/manifest.json data/reading-media }
         'Import' { dotnet run --project JapaneseAI.ReadingImporter -- data/readings/manifest.json data/reading-media --apply }
         'Test' {
             & $python -X utf8 -m unittest discover -s tools/reading -p 'test_*.py' -v
             if ($LASTEXITCODE -ne 0) { throw 'Reading Python tests failed.' }
-            dotnet test JapaneseAI.Reading.Tests/JapaneseAI.Reading.Tests.csproj
+            dotnet test JapaneseAI.Tests/JapaneseAI.Tests.csproj --filter FullyQualifiedName~JapaneseAI.Reading.Tests
         }
     }
     if ($LASTEXITCODE -ne 0) { throw "Reading $Action failed (exit $LASTEXITCODE)." }

@@ -3,10 +3,10 @@ $ErrorActionPreference='Stop'
 $repoRoot=Split-Path $PSScriptRoot
 $python=Join-Path $repoRoot 'tools\reading\.venv\Scripts\python.exe'
 $jobScript=Join-Path $repoRoot 'tools\reading\reading_library.py'
-$secretFile=Join-Path $env:APPDATA 'Microsoft\UserSecrets\c2f6b6cf-9e0f-4276-ada8-43fd82ae3927\secrets.json'
-$settings=Get-Content -LiteralPath $secretFile -Raw | ConvertFrom-Json
-$connection=$settings.'ConnectionStrings:ReadingConnection'
-if (-not $connection -and $settings.ConnectionStrings) { $connection=$settings.ConnectionStrings.ReadingConnection }
+. (Join-Path $PSScriptRoot 'configuration.ps1')
+$settings=Get-JapaneseAISettings
+$connection=$settings.'ConnectionStrings:TestConnection'
+if (-not $connection -and $settings.ConnectionStrings) { $connection=$settings.ConnectionStrings.TestConnection }
 if (-not $connection -or $connection -notmatch '(?i)(^|;)\s*Database\s*=\s*japanese_ai_test_db\s*(;|$)') {
     throw 'Reading library requires ReadingConnection to japanese_ai_test_db. No worker was started.'
 }
@@ -21,12 +21,12 @@ if (Test-Path -LiteralPath $progressPath) {
     }
 }
 Push-Location $repoRoot
-$previousConnection=$env:READING_TEST_CONNECTION
+$previousConnection=$env:JAPANESEAI_TEST_CONNECTION
 try {
     # Build only ReadingImporter -> DAL. No API host or TranslationWorker entry point.
     dotnet build JapaneseAI.ReadingImporter/JapaneseAI.ReadingImporter.csproj -o context/reading-library-importer --nologo
     if ($LASTEXITCODE -ne 0) { throw 'Reading importer build failed.' }
-    $env:READING_TEST_CONNECTION=$connection
+    $env:JAPANESEAI_TEST_CONNECTION=$connection
     $logRoot=Join-Path $repoRoot 'data\readings\library\logs'
     New-Item -ItemType Directory $logRoot -Force | Out-Null
     $stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -41,6 +41,6 @@ try {
     Write-Output "Log: $stdout"
     Write-Output "Status: $progressPath"
 } finally {
-    $env:READING_TEST_CONNECTION=$previousConnection
+    $env:JAPANESEAI_TEST_CONNECTION=$previousConnection
     Pop-Location
 }

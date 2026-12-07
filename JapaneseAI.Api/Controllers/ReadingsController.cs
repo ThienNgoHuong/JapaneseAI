@@ -1,13 +1,12 @@
 using System.Text.RegularExpressions;
 using JapaneseAI.BLL.Interfaces;
-using JapaneseAI.DAL.Repositories.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace JapaneseAI.Api.Controllers;
 
 [ApiController]
 [Route("api/readings")]
-public sealed partial class ReadingsController(IReadingService service, IReadingRepository repository,
+public sealed partial class ReadingsController(IReadingService service,
     IConfiguration configuration, IWebHostEnvironment environment) : ControllerBase
 {
     [HttpGet("sources")]
@@ -37,16 +36,16 @@ public sealed partial class ReadingsController(IReadingService service, IReading
     public async Task<IActionResult> Media(int id, string variant, CancellationToken token)
     {
         if (variant is not ("original" or "thumbnail")) return NotFound();
-        var media = await repository.MediaAsync(id, token);
+        var media = await service.MediaAsync(id,variant,token);
         if (media is null) return NotFound();
-        var key = variant == "thumbnail" ? media.ThumbnailKey : media.StorageKey;
+        var key = media.StorageKey;
         if (!StoragePattern().IsMatch(key)) return NotFound();
         var repoRoot = Directory.Exists(Path.Combine(environment.ContentRootPath, "JapaneseAI.DAL"))
             ? environment.ContentRootPath : Path.GetFullPath(Path.Combine(environment.ContentRootPath, ".."));
         var root = configuration["Reading:MediaRoot"] ?? Path.Combine(repoRoot, "data", "reading-media");
         var path = Path.Combine(Path.GetFullPath(root), key.Replace('/', Path.DirectorySeparatorChar));
         if (!System.IO.File.Exists(path)) return NotFound();
-        var contentType = variant == "thumbnail" ? "image/webp" : media.ContentType;
+        var contentType = media.ContentType;
         if (contentType is not ("image/jpeg" or "image/png" or "image/webp")) return NotFound();
         Response.Headers.XContentTypeOptions = "nosniff";
         return PhysicalFile(path, contentType, enableRangeProcessing: true);

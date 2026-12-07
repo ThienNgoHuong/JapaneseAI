@@ -53,7 +53,7 @@ public static partial class ScriptsImportService
         var prefix="https://github.com/Kuuuube/kana-quiz-sounds/blob/"+audio.SourceRevision+"/";
         return audio.SourceUrl==prefix+audio.SourceFile && audio.LicenseUrl==prefix+"LICENSE";
     }
-    public static async Task<ScriptsImportResult> ImportAsync(ScriptsDbContext db,AudioManifest manifest)
+    public static async Task<ScriptsImportResult> ImportAsync(JapaneseAIDbContext db,AudioManifest manifest)
     {
         if(db.Database.GetDbConnection().Database!="japanese_ai_test_db")throw new InvalidOperationException("Scripts writes are restricted to the test database.");
         await using var transaction=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);

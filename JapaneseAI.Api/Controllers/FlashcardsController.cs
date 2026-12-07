@@ -1,3 +1,6 @@
+using JapaneseAI.BLL.Interfaces;
+using JapaneseAI.BLL.DTOs.Flashcards;
+using System.Security.Claims;
 using JapaneseAI.BLL.Services;
 using Microsoft.AspNetCore.Mvc;
 namespace JapaneseAI.Api.Controllers;
@@ -5,24 +8,11 @@ namespace JapaneseAI.Api.Controllers;
 [ApiController]
 [Route("api/flashcards")]
 [ResponseCache(NoStore=true,Location=ResponseCacheLocation.None)]
-public sealed class FlashcardsController(FlashcardService service,IWebHostEnvironment environment):ControllerBase
+public sealed class FlashcardsController(IFlashcardService service):ControllerBase
 {
-    private const string Cookie="JapaneseAI.FlashcardProfile";
-    private bool Enabled=>environment.IsDevelopment();
-    [HttpPost("profile")]
-    public IActionResult Profile()
-    {
-        if(!Enabled)return NotFound();
-        if(Request.Headers["X-Flashcards-Request"]!="1")return BadRequest();
-        if(!Guid.TryParse(Request.Cookies[Cookie],out var owner)||owner==Guid.Empty){owner=Guid.NewGuid();
-            Response.Cookies.Append(Cookie,owner.ToString(),new CookieOptions{HttpOnly=true,SameSite=SameSiteMode.Strict,Secure=false,Path="/api/flashcards",MaxAge=TimeSpan.FromDays(365),IsEssential=true});}
-        return Ok(new{mode="local-profile"});
-    }
     private async Task<IActionResult> Run(Func<Guid,Task<object?>> action)
     {
-        if(!Enabled)return NotFound();
-        if(Request.Headers["X-Flashcards-Request"]!="1")return BadRequest(new{message="Yêu cầu Flashcards không hợp lệ."});
-        if(!Guid.TryParse(Request.Cookies[Cookie],out var owner)||owner==Guid.Empty)return Unauthorized(new{message="Hãy tải lại hồ sơ flashcard."});
+        if(!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier),out var owner)||owner==Guid.Empty)return Unauthorized();
         try{var result=await action(owner);return result is null?NoContent():Ok(result);}
         catch(ArgumentException e){return BadRequest(new{message=e.Message});}
         catch(FlashcardMissingException){return NotFound(new{message="Không tìm thấy bộ thẻ hoặc thẻ này."});}

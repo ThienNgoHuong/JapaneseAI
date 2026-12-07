@@ -171,8 +171,8 @@ def run(args):
     importer = root / 'context/reading-library-importer/JapaneseAI.ReadingImporter.dll'
     if not importer.exists():
         raise RuntimeError('Build the isolated ReadingImporter before starting the library job.')
-    if not os.environ.get('READING_TEST_CONNECTION'):
-        raise RuntimeError('Missing READING_TEST_CONNECTION. No database operations were attempted.')
+    if not os.environ.get('JAPANESEAI_TEST_CONNECTION'):
+        raise RuntimeError('Missing JAPANESEAI_TEST_CONNECTION. No database operations were attempted.')
     targets = dict(aozora=args.aozora, wikipedia=args.wikipedia, **{'digital-agency': args.digital})
     with job_lock(directory / 'job.lock'):
         checkpoint = json.loads(checkpoint_file.read_text(encoding='utf-8')) if checkpoint_file.exists() else dict(imported={}, candidates={}, failures={}, batches=0)
