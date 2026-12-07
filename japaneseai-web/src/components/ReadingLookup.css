@@ -1,23 +1,23 @@
 .reading-selectable { outline:none; }
-.reading-selectable ::selection { background:#c7e9e4; color:var(--ink); }
-.reading-word-popup { position:fixed; z-index:100; overflow:auto; overscroll-behavior:contain; border:1px solid var(--line); border-radius:14px; background:var(--surface); box-shadow:0 12px 45px color-mix(in srgb, var(--ink) 16.86%, transparent),0 2px 8px color-mix(in srgb, var(--ink) 5.1%, transparent); color:var(--ink); font-size:14px; line-height:1.7; outline:none; }
-.reading-word-popup.is-prompt { border:0; border-radius:9px; overflow:visible; }
+.reading-selectable ::selection { background:var(--color-reading-selection); color:var(--ink); }
+.reading-word-popup { position:fixed; z-index:100; overflow:auto; overscroll-behavior:contain; border:1px solid var(--line); border-radius:var(--radius-14px); background:var(--surface); box-shadow:0 12px 45px color-mix(in srgb, var(--ink) 16.86%, transparent),0 2px 8px color-mix(in srgb, var(--ink) 5.1%, transparent); color:var(--ink); font-size:var(--font-size-14px); line-height:var(--line-height-1-7); outline:none; }
+.reading-word-popup.is-prompt { border:0; border-radius:var(--radius-9px); overflow:visible; }
 .reading-word-popup button { font:inherit; cursor:pointer; }
-.reading-word-trigger { display:block; width:100%; padding:8px 15px; border:1px solid var(--ink-soft); border-radius:9px; background:var(--ink-soft); color:white; font-size:13px; font-weight:600; }
+.reading-word-trigger { display:block; width:100%; padding:var(--space-8px) var(--space-15px); border:1px solid var(--ink-soft); border-radius:var(--radius-9px); background:var(--ink-soft); color:var(--color-white); font-size:var(--font-size-13px); font-weight:var(--font-weight-600); }
 .reading-word-trigger:hover { background:var(--ink); }
-.reading-word-popup > header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 17px; border-bottom:1px solid var(--soft); }
-.reading-word-popup > header strong { font-size:19px; font-weight:600; overflow-wrap:anywhere; }
-.reading-word-close { flex-shrink:0; display:grid; place-items:center; width:28px; height:28px; padding:0; border:0; border-radius:7px; background:var(--soft); color:var(--muted); font-size:22px!important; }
-.reading-word-results { padding:0 17px; }
-.reading-word-results > section { padding:12px 0 15px; }
+.reading-word-popup > header { display:flex; align-items:center; justify-content:space-between; gap:var(--space-16px); padding:var(--space-14px) var(--space-17px); border-bottom:1px solid var(--soft); }
+.reading-word-popup > header strong { font-size:var(--font-size-19px); font-weight:var(--font-weight-600); overflow-wrap:anywhere; }
+.reading-word-close { flex-shrink:0; display:grid; place-items:center; width:28px; height:28px; padding:0; border:0; border-radius:var(--radius-7px); background:var(--soft); color:var(--muted); font-size:var(--font-size-22px)!important; }
+.reading-word-results { padding:0 var(--space-17px); }
+.reading-word-results > section { padding:var(--space-12px) 0 var(--space-15px); }
 .reading-word-results > section + section { border-top:1px solid var(--soft); }
-.reading-word-results h3 { margin:0 0 8px; font-size:16px; color:var(--ink); }
-.reading-word-meanings { margin-top:9px; }
-.reading-word-meanings > span { color:var(--muted); font-size:10px; font-weight:600; letter-spacing:.4px; }
-.reading-word-meanings p { margin:2px 0 0; font-size:13px; overflow-wrap:anywhere; }
-.reading-word-message { padding:15px 17px; margin:0; font-size:13px; color:var(--muted); }
-.reading-word-message button { padding:6px 12px; border:1px solid var(--line); border-radius:7px; background:var(--soft); color:var(--muted); }
+.reading-word-results h3 { margin:0 0 var(--space-8px); font-size:var(--font-size-16px); color:var(--ink); }
+.reading-word-meanings { margin-top:var(--space-9px); }
+.reading-word-meanings > span { color:var(--muted); font-size:var(--font-size-10px); font-weight:var(--font-weight-600); letter-spacing:.4px; }
+.reading-word-meanings p { margin:var(--space-2px) 0 0; font-size:var(--font-size-13px); overflow-wrap:anywhere; }
+.reading-word-message { padding:var(--space-15px) var(--space-17px); margin:0; font-size:var(--font-size-13px); color:var(--muted); }
+.reading-word-message button { padding:var(--space-6px) var(--space-12px); border:1px solid var(--line); border-radius:var(--radius-7px); background:var(--soft); color:var(--muted); }
 .reading-word-popup > .loading-indicator { display:flex; min-height:90px; }
-.reading-word-popup button:focus-visible { outline:2px solid var(--ink-soft); outline-offset:3px; }
+.reading-word-popup button:focus-visible { outline:2px solid var(--ink-soft); outline-offset:var(--space-3px); }
 
-.reading-selectable rt,.reading-selectable rp{user-select:none;-webkit-user-select:none}.reading-word-toolbar{padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px #273d471a}.reading-word-toolbar .reading-word-trigger{width:auto;flex:1;min-height:44px;white-space:nowrap}.reading-word-toolbar .fc-add-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:0;min-height:44px;white-space:nowrap;background:var(--accent-soft);color:var(--accent);border-color:transparent}.reading-word-toolbar .fc-add-button:hover{border-color:var(--accent);background:var(--surface)}.fc-add-button svg{flex-shrink:0}
+.reading-selectable rt,.reading-selectable rp{user-select:none;-webkit-user-select:none}.reading-word-toolbar{padding:var(--space-5px);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-12px);box-shadow:0 6px 20px var(--color-ink-shadow-10)}.reading-word-toolbar .reading-word-trigger{width:auto;flex:1;min-height:44px;white-space:nowrap}.reading-word-toolbar .fc-add-button{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-7px);margin:0;min-height:44px;white-space:nowrap;background:var(--accent-soft);color:var(--accent);border-color:transparent}.reading-word-toolbar .fc-add-button:hover{border-color:var(--accent);background:var(--surface)}.fc-add-button svg{flex-shrink:0}

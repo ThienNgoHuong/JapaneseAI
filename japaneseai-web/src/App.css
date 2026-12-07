@@ -15,11 +15,11 @@
   width: 100%;
   max-width: 1000px;
   margin: 0 auto;
-  padding-inline: 24px;
+  padding-inline: var(--space-24px);
 }
 
 .container {
-  padding-block: 32px 48px;
+  padding-block: var(--space-32px) var(--space-48px);
 }
 
 .site-header {
@@ -31,18 +31,18 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-16px);
   min-height: 72px;
 }
 
 .site-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-10px);
   color: var(--accent);
   text-decoration: none;
-  font-size: 24px;
-  font-weight: 700;
+  font-size: var(--font-size-24px);
+  font-weight: var(--font-weight-700);
   letter-spacing: -0.7px;
 }
 
@@ -51,43 +51,43 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: var(--radius-10px);
   background: var(--surface);
-  font-size: 24px;
-  font-weight: 500;
+  font-size: var(--font-size-24px);
+  font-weight: var(--font-weight-500);
   letter-spacing: 0;
 }
 
 .site-tagline {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--font-size-14px);
 }
 
 .site-footer {
   border-top: 1px solid var(--soft);
   background: var(--surface);
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--font-size-13px);
 }
 
 .site-footer-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding-block: 22px;
+  gap: var(--space-16px);
+  padding-block: var(--space-22px);
 }
 
 .footer-brand {
   color: var(--accent);
-  font-size: 15px;
-  font-weight: 700;
+  font-size: var(--font-size-15px);
+  font-weight: var(--font-weight-700);
   text-decoration: none;
 }
 
 .footer-description {
   display: inline-block;
-  margin-left: 16px;
+  margin-left: var(--space-16px);
 }
 
 .skip-link {
@@ -95,10 +95,10 @@
   top: 8px;
   left: 8px;
   z-index: 10;
-  padding: 12px 16px;
-  border-radius: 8px;
+  padding: var(--space-12px) var(--space-16px);
+  border-radius: var(--radius-8px);
   background: var(--accent);
-  color: #fff;
+  color: var(--color-white);
   transform: translateY(-150%);
 }
 
@@ -107,23 +107,23 @@
 }
 
 .search-heading h1 {
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-8px);
   color: var(--accent);
-  font-size: 26px;
-  line-height: 1.3;
+  font-size: var(--font-size-26px);
+  line-height: var(--line-height-1-3);
 }
 
 .search-heading p {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: var(--font-size-14px);
+  line-height: var(--line-height-1-6);
 }
 
 .search-form {
   display: flex;
-  gap: 10px;
-  margin-top: 22px;
+  gap: var(--space-10px);
+  margin-top: var(--space-22px);
 }
 
 .search-input-wrap {
@@ -132,7 +132,7 @@
   align-items: center;
   min-width: 0;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-10px);
   background: var(--surface);
 }
 
@@ -143,7 +143,7 @@
 
 .search-icon {
   flex-shrink: 0;
-  margin-left: 16px;
+  margin-left: var(--space-16px);
   color: var(--muted);
 }
 
@@ -151,13 +151,13 @@
   flex: 1;
   width: 100%;
   min-width: 0;
-  padding: 15px 12px;
+  padding: var(--space-15px) var(--space-12px);
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-10px);
   outline: none;
   background: transparent;
   color: inherit;
-  font-size: 16px;
+  font-size: var(--font-size-16px);
 }
 
 .search-form input::placeholder {
@@ -168,12 +168,12 @@
   flex-shrink: 0;
   width: 36px;
   height: 36px;
-  margin-right: 6px;
+  margin-right: var(--space-6px);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-8px);
   background: transparent;
   color: var(--muted);
-  font-size: 24px;
+  font-size: var(--font-size-24px);
   cursor: pointer;
 }
 
@@ -183,13 +183,13 @@
 
 .search-submit {
   min-width: 112px;
-  padding: 12px 22px;
+  padding: var(--space-12px) var(--space-22px);
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-10px);
   background: var(--accent);
-  color: white;
-  font-size: 15px;
-  font-weight: 600;
+  color: var(--color-white);
+  font-size: var(--font-size-15px);
+  font-weight: var(--font-weight-600);
   cursor: pointer;
 }
 
@@ -204,8 +204,8 @@
 
 .search-tabs {
   display: flex;
-  gap: 8px;
-  margin-top: 12px;
+  gap: var(--space-8px);
+  margin-top: var(--space-12px);
   border-bottom: 1px solid var(--soft);
 }
 
@@ -213,15 +213,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-8px);
   min-width: 128px;
-  margin-bottom: -1px;
-  padding: 14px 18px;
+  margin-bottom: calc(-1 * var(--space-1px));
+  padding: var(--space-14px) var(--space-18px);
   border-bottom: 2px solid transparent;
   color: var(--muted);
   text-decoration: none;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--font-size-15px);
+  font-weight: var(--font-weight-600);
 }
 
 .search-tab:hover,
@@ -234,15 +234,15 @@
 }
 
 .search-tab-symbol {
-  font-size: 18px;
-  font-weight: 400;
+  font-size: var(--font-size-18px);
+  font-weight: var(--font-weight-400);
 }
 
 .search-empty {
-  margin-top: 24px;
-  padding: 40px 20px;
+  margin-top: var(--space-24px);
+  padding: var(--space-40px) var(--space-20px);
   border: 1px solid var(--soft);
-  border-radius: 14px;
+  border-radius: var(--radius-14px);
   background: var(--surface);
   text-align: center;
 }
@@ -252,22 +252,22 @@
   place-items: center;
   width: 56px;
   height: 56px;
-  border-radius: 14px;
+  border-radius: var(--radius-14px);
   background: var(--surface);
   color: var(--accent);
-  font-size: 32px;
+  font-size: var(--font-size-32px);
 }
 
 .search-empty h2 {
-  margin: 18px 0 8px;
-  font-size: 19px;
+  margin: var(--space-18px) 0 var(--space-8px);
+  font-size: var(--font-size-19px);
 }
 
 .search-empty p {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
-  line-height: 1.7;
+  font-size: var(--font-size-14px);
+  line-height: var(--line-height-1-7);
 }
 
 .search-examples {
@@ -275,20 +275,20 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin-top: 20px;
+  gap: var(--space-8px);
+  margin-top: var(--space-20px);
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--font-size-13px);
 }
 
 .search-examples button {
   min-height: 36px;
-  padding: 6px 12px;
+  padding: var(--space-6px) var(--space-12px);
   border: 1px solid var(--soft);
-  border-radius: 8px;
+  border-radius: var(--radius-8px);
   background: var(--surface);
   color: var(--accent);
-  font-size: 14px;
+  font-size: var(--font-size-14px);
   cursor: pointer;
 }
 
@@ -299,43 +299,43 @@
 
 .search-feedback {
   color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: var(--font-size-14px);
+  line-height: var(--line-height-1-6);
 }
 
 .search-feedback p {
-  margin: 20px 0 14px;
+  margin: var(--space-20px) 0 var(--space-14px);
 }
 
 .results-summary {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-weight: 600;
+  gap: var(--space-8px);
+  font-weight: var(--font-weight-600);
 }
 
 .results-summary span {
-  padding: 1px 8px;
-  border-radius: 6px;
+  padding: var(--space-1px) var(--space-8px);
+  border-radius: var(--radius-6px);
   background: var(--soft);
-  font-size: 12px;
+  font-size: var(--font-size-12px);
 }
 
 .results {
   display: grid;
-  gap: 16px;
+  gap: var(--space-16px);
 }
 
 .vocabulary-card {
   background: var(--surface);
-  padding: 20px 24px;
+  padding: var(--space-20px) var(--space-24px);
   border: 1px solid var(--soft);
-  border-radius: 14px;
+  border-radius: var(--radius-14px);
 }
 
 .vocabulary-card p {
-  margin-block: 8px;
-  line-height: 1.65;
+  margin-block: var(--space-8px);
+  line-height: var(--line-height-1-65);
   overflow-wrap: anywhere;
 }
 
@@ -349,12 +349,12 @@
 }
 
 .kanji-results .kanji-character {
-  font-size: 48px;
+  font-size: var(--font-size-48px);
 }
 
 .vocabulary-card h2 {
   margin: 0;
-  font-size: 28px;
+  font-size: var(--font-size-28px);
 }
 
 .reading {
@@ -363,31 +363,31 @@
 
 .sense {
   border-top: 1px solid var(--surface);
-  padding-top: 10px;
-  margin-top: 10px;
+  padding-top: var(--space-10px);
+  margin-top: var(--space-10px);
 }
 
 .jlpt {
   display: inline-block;
-  padding: 4px 10px;
+  padding: var(--space-4px) var(--space-10px);
   background: var(--soft);
   color: var(--accent);
-  border-radius: 8px;
+  border-radius: var(--radius-8px);
 }
 
 .error {
-  color: #dc2626;
+  color: var(--color-danger-bright);
 }
 
 @media (max-width: 600px) {
   .container,
   .site-header-inner,
   .site-footer-inner {
-    padding-inline: 16px;
+    padding-inline: var(--space-16px);
   }
 
   .container {
-    padding-block: 24px 32px;
+    padding-block: var(--space-24px) var(--space-32px);
   }
 
   .site-header-inner {
@@ -395,35 +395,35 @@
   }
 
   .site-brand {
-    font-size: 22px;
+    font-size: var(--font-size-22px);
   }
 
   .site-tagline {
-    font-size: 12px;
+    font-size: var(--font-size-12px);
   }
 
   .search-heading h1 {
-    font-size: 23px;
+    font-size: var(--font-size-23px);
   }
 
   .search-form {
-    gap: 8px;
-    margin-top: 18px;
+    gap: var(--space-8px);
+    margin-top: var(--space-18px);
   }
 
   .search-icon {
-    margin-left: 10px;
+    margin-left: var(--space-10px);
     width: 18px;
   }
 
   .search-form input {
-    padding-inline: 8px;
+    padding-inline: var(--space-8px);
   }
 
   .search-submit {
     min-width: 80px;
-    padding-inline: 12px;
-    font-size: 14px;
+    padding-inline: var(--space-12px);
+    font-size: var(--font-size-14px);
   }
 
   .search-tab {
@@ -432,7 +432,7 @@
   }
 
   .search-empty {
-    padding: 32px 16px;
+    padding: var(--space-32px) var(--space-16px);
   }
 
   .kanji-results {
@@ -440,19 +440,19 @@
   }
 
   .vocabulary-card {
-    padding: 18px;
+    padding: var(--space-18px);
   }
 
   .site-footer-inner {
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
-    padding-block: 20px;
+    gap: var(--space-12px);
+    padding-block: var(--space-20px);
   }
 
   .footer-description {
     display: block;
-    margin: 6px 0 0;
+    margin: var(--space-6px) 0 0;
   }
 }
 
@@ -464,7 +464,7 @@
 
 :where(a, button, select):focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 4px;
+  outline-offset: var(--space-4px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -489,10 +489,10 @@
 
 .back-link {
   display: inline-block;
-  margin-bottom: 24px;
+  margin-bottom: var(--space-24px);
   color: var(--accent);
   text-decoration: none;
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
 }
 
 .back-link:hover {
@@ -500,68 +500,68 @@
 }
 
 .detail-card h1 {
-  font-size: 42px;
+  font-size: var(--font-size-42px);
   margin: 0;
 }
 
 .detail-section {
-  margin-top: 28px;
+  margin-top: var(--space-28px);
 }
 
 .detail-section h2 {
-  font-size: 20px;
-  margin-bottom: 14px;
+  font-size: var(--font-size-20px);
+  margin-bottom: var(--space-14px);
 }
 
 .tag-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--space-10px);
 }
 
 .tag {
   display: inline-block;
-  padding: 8px 14px;
-  border-radius: 8px;
+  padding: var(--space-8px) var(--space-14px);
+  border-radius: var(--radius-8px);
   background: var(--surface);
   color: var(--accent);
 }
 
 .detail-sense {
-  padding: 18px 0;
+  padding: var(--space-18px) 0;
   border-top: 1px solid var(--soft);
 }
 
 .detail-sense h3 {
   margin-top: 0;
-  font-size: 16px;
+  font-size: var(--font-size-16px);
   color: var(--muted);
 }
 
 .detail-sense ul {
-  padding-left: 22px;
-  line-height: 1.8;
+  padding-left: var(--space-22px);
+  line-height: var(--line-height-1-8);
 }
 .kanji-character {
-  font-size: 4rem;
-  line-height: 1.3;
-  font-weight: 500;
-  margin: 0 0 12px;
+  font-size: var(--font-size-4rem);
+  line-height: var(--line-height-1-3);
+  font-weight: var(--font-weight-500);
+  margin: 0 0 var(--space-12px);
 }
 
 .kanji-detail .kanji-character {
-  font-size: 7rem;
+  font-size: var(--font-size-7rem);
   text-align: center;
 }
 
 .kanji-detail h2 {
-  margin-top: 24px;
-  font-size: 1.2rem;
+  margin-top: var(--space-24px);
+  font-size: var(--font-size-1-2rem);
 }
 
 .kanji-stroke-order {
-    margin-top: 24px;
-    margin-bottom: 24px;
+    margin-top: var(--space-24px);
+    margin-bottom: var(--space-24px);
 }
 
 .kanji-stroke-image {
@@ -569,11 +569,11 @@
     width: 100%;
     max-width: 300px;
     height: auto;
-    margin-top: 12px;
-    padding: 12px;
+    margin-top: var(--space-12px);
+    padding: var(--space-12px);
     background: var(--surface);
     border: 1px solid var(--soft);
-    border-radius: 12px;
+    border-radius: var(--radius-12px);
 }
 
 .kanji-stroke-svg {
@@ -581,22 +581,22 @@
     width: 100%;
     max-width: 320px;
     height: auto;
-    margin-top: 12px;
-    padding: 16px;
+    margin-top: var(--space-12px);
+    padding: var(--space-16px);
     background: var(--surface);
     border: 1px solid var(--soft);
-    border-radius: 12px;
+    border-radius: var(--radius-12px);
 }
 
 .kanji-stroke-controls {
     display: flex;
-    gap: 12px;
-    margin-top: 12px;
+    gap: var(--space-12px);
+    margin-top: var(--space-12px);
 }
 
 .kanji-stroke-controls button {
-    padding: 8px 16px;
-    border-radius: 8px;
+    padding: var(--space-8px) var(--space-16px);
+    border-radius: var(--radius-8px);
     cursor: pointer;
 }
 
@@ -605,40 +605,40 @@
     width: 100%;
     max-width: 340px;
     height: auto;
-    margin-top: 12px;
-    padding: 16px;
+    margin-top: var(--space-12px);
+    padding: var(--space-16px);
     background: var(--surface);
     border: 1px solid var(--soft);
-    border-radius: 12px;
+    border-radius: var(--radius-12px);
 }
 
 .kanji-stroke-controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
-    margin-top: 12px;
+    gap: var(--space-12px);
+    margin-top: var(--space-12px);
 }
 
 .kanji-stroke-controls button,
 .kanji-stroke-controls select {
-    padding: 8px 12px;
+    padding: var(--space-8px) var(--space-12px);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius-8px);
     cursor: pointer;
 }
 
 .kanji-stroke-controls label {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8px);
 }
 
 .kanji-stroke-frame {
     position: relative;
     width: 100%;
     max-width: 340px;
-    margin-top: 12px;
+    margin-top: var(--space-12px);
 }
 
 .kanji-stroke-svg {
@@ -646,10 +646,10 @@
     width: 100%;
     height: auto;
     box-sizing: border-box;
-    padding: 16px;
+    padding: var(--space-16px);
     background: var(--surface);
     border: 1px solid var(--soft);
-    border-radius: 12px;
+    border-radius: var(--radius-12px);
 }
 
 .kanji-replay-button {
@@ -665,7 +665,7 @@
     padding: 0;
     border: 1px solid var(--soft);
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.95);
+    background: var(--color-white-95);
     color: var(--ink);
     cursor: pointer;
     transition: background 0.2s, transform 0.2s;
@@ -684,26 +684,26 @@
 /* ===== KANJI DETAIL PAGE ===== */
 
 .kanji-detail-page {
-    padding-top: 24px;
-    padding-bottom: 48px;
+    padding-top: var(--space-24px);
+    padding-bottom: var(--space-48px);
 }
 
 .kanji-back-link {
     display: inline-block;
-    margin-bottom: 24px;
+    margin-bottom: var(--space-24px);
     text-decoration: none;
-    font-weight: 500;
+    font-weight: var(--font-weight-500);
 }
 
 .kanji-hero {
     display: flex;
     align-items: center;
-    gap: 32px;
-    padding: 32px;
+    gap: var(--space-32px);
+    padding: var(--space-32px);
     border: 1px solid var(--soft);
-    border-radius: 20px;
+    border-radius: var(--radius-20px);
     background: var(--surface);
-    margin-bottom: 24px;
+    margin-bottom: var(--space-24px);
     text-align: left;
 }
 
@@ -714,12 +714,12 @@
     flex-shrink: 0;
     width: 180px;
     height: 180px;
-    border-radius: 16px;
+    border-radius: var(--radius-16px);
     background: var(--soft);
     color: var(--ink);
-    font-size: 112px;
-    line-height: 1;
-    font-family: "Noto Sans JP", sans-serif;
+    font-size: var(--font-size-112px);
+    line-height: var(--line-height-1);
+    font-family: var(--font-japanese-sans);
 }
 
 .kanji-hero-info {
@@ -729,70 +729,70 @@
 
 .kanji-eyebrow {
     color: var(--muted);
-    font-size: 12px;
-    font-weight: 700;
+    font-size: var(--font-size-12px);
+    font-weight: var(--font-weight-700);
     letter-spacing: 1.5px;
 }
 
 .kanji-hero-info h1 {
-    margin: 8px 0;
-    font-size: 32px;
+    margin: var(--space-8px) 0;
+    font-size: var(--font-size-32px);
     color: var(--ink);
 }
 
 .kanji-hero-meaning {
-    margin: 8px 0 24px;
+    margin: var(--space-8px) 0 var(--space-24px);
     color: var(--ink);
-    line-height: 1.6;
+    line-height: var(--line-height-1-6);
 }
 
 .kanji-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: var(--space-12px);
 }
 
 .kanji-meta span {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-4px);
     min-width: 80px;
-    padding: 10px 14px;
-    border-radius: 10px;
+    padding: var(--space-10px) var(--space-14px);
+    border-radius: var(--radius-10px);
     background: var(--surface);
     color: var(--muted);
-    font-size: 12px;
+    font-size: var(--font-size-12px);
 }
 
 .kanji-meta strong {
     color: var(--ink);
-    font-size: 18px;
+    font-size: var(--font-size-18px);
 }
 
 .kanji-detail-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 24px;
-    margin-bottom: 24px;
+    gap: var(--space-24px);
+    margin-bottom: var(--space-24px);
 }
 
 .kanji-info-card {
     min-width: 0;
-    padding: 24px;
+    padding: var(--space-24px);
     background: var(--surface);
     border: 1px solid var(--soft);
-    border-radius: 16px;
+    border-radius: var(--radius-16px);
 }
 
 .kanji-info-card h2 {
     margin-top: 0;
-    margin-bottom: 20px;
-    font-size: 20px;
+    margin-bottom: var(--space-20px);
+    font-size: var(--font-size-20px);
     color: var(--ink);
 }
 
 .kanji-reading-group {
-    padding: 16px 0;
+    padding: var(--space-16px) 0;
     border-bottom: 1px solid var(--soft);
 }
 
@@ -802,22 +802,22 @@
 
 .kanji-reading-group h3,
 .kanji-meaning-section h3 {
-    margin: 0 0 8px;
+    margin: 0 0 var(--space-8px);
     color: var(--muted);
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--font-size-14px);
+    font-weight: var(--font-weight-600);
 }
 
 .kanji-reading-group p,
 .kanji-meaning-section p {
     margin: 0;
     color: var(--ink);
-    font-size: 18px;
-    line-height: 1.7;
+    font-size: var(--font-size-18px);
+    line-height: var(--line-height-1-7);
 }
 
 .kanji-meaning-section + .kanji-meaning-section {
-    margin-top: 24px;
+    margin-top: var(--space-24px);
 }
 
 /* Responsive */
@@ -825,27 +825,27 @@
     .kanji-hero {
         flex-direction: column;
         align-items: stretch;
-        gap: 20px;
-        padding: 20px;
+        gap: var(--space-20px);
+        padding: var(--space-20px);
     }
 
     .kanji-hero-character {
         width: 100%;
         height: 160px;
-        font-size: 100px;
+        font-size: var(--font-size-100px);
     }
 
     .kanji-hero-info h1 {
-        font-size: 26px;
+        font-size: var(--font-size-26px);
     }
 
     .kanji-detail-grid {
         grid-template-columns: 1fr;
-        gap: 16px;
+        gap: var(--space-16px);
     }
 
     .kanji-info-card {
-        padding: 20px;
+        padding: var(--space-20px);
     }
 
     .kanji-meta span {
@@ -858,7 +858,7 @@
 
 .kanji-hero {
     justify-content: flex-start;
-    gap: 24px;
+    gap: var(--space-24px);
 }
 
 .kanji-hero-info {
@@ -891,29 +891,29 @@
 /* Example Sentences */
 
 .example-sentences {
-  margin-top: 24px;
-  padding: 24px;
+  margin-top: var(--space-24px);
+  padding: var(--space-24px);
   background: var(--card-background, var(--surface));
   border: 1px solid var(--soft);
-  border-radius: 16px;
+  border-radius: var(--radius-16px);
 }
 
 .example-sentences-header {
   display: flex;
   align-items: baseline;
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: var(--space-12px);
+  margin-bottom: var(--space-20px);
 }
 
 .example-sentences-header h2 {
   margin: 0;
-  font-size: 20px;
-  font-weight: 700;
+  font-size: var(--font-size-20px);
+  font-weight: var(--font-weight-700);
 }
 
 .example-sentences-header span {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--font-size-14px);
 }
 
 .example-sentences-list {
@@ -922,7 +922,7 @@
 }
 
 .example-sentence-item {
-  padding: 18px 0;
+  padding: var(--space-18px) 0;
   border-bottom: 1px solid var(--soft);
 }
 
@@ -936,25 +936,25 @@
 }
 
 .example-sentence-japanese {
-  margin: 0 0 10px;
-  font-size: 19px;
-  font-weight: 500;
-  line-height: 1.8;
+  margin: 0 0 var(--space-10px);
+  font-size: var(--font-size-19px);
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-1-8);
   overflow-wrap: anywhere;
 }
 
 .example-sentence-vietnamese {
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-8px);
   color: var(--ink);
-  font-size: 15px;
-  line-height: 1.7;
+  font-size: var(--font-size-15px);
+  line-height: var(--line-height-1-7);
 }
 
 .example-sentence-source {
   display: inline-block;
-  margin-top: 6px;
+  margin-top: var(--space-6px);
   color: var(--accent);
-  font-size: 12px;
+  font-size: var(--font-size-12px);
   text-decoration: none;
 }
 
@@ -967,52 +967,52 @@
 }
 
 .example-sentences-error {
-  color: #dc2626;
+  color: var(--color-danger-bright);
 }
 
 @media (max-width: 768px) {
   .example-sentences {
-    padding: 18px;
+    padding: var(--space-18px);
   }
 
   .example-sentence-japanese {
-    font-size: 17px;
+    font-size: var(--font-size-17px);
   }
 }
 .example-sentence-highlight {
-  background: rgba(245, 158, 11, 0.2);
+  background: var(--color-amber-wash);
   color: inherit;
-  border-radius: 4px;
-  padding: 2px 1px;
-  font-weight: 700;
+  border-radius: var(--radius-4px);
+  padding: var(--space-2px) var(--space-1px);
+  font-weight: var(--font-weight-700);
 }
 .example-sentences-header {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-12px);
     flex-wrap: wrap;
 }
 
 .example-furigana-toggle {
     margin-left: auto;
     border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 6px 12px;
+    border-radius: var(--radius-8px);
+    padding: var(--space-6px) var(--space-12px);
     background: transparent;
     color: inherit;
-    font-size: 13px;
+    font-size: var(--font-size-13px);
     cursor: pointer;
 }
 
 .example-furigana-toggle:hover {
-    background: rgba(148, 163, 184, 0.1);
+    background: var(--color-slate-wash);
 }
 
 /* ===== Furigana ===== */
 
 .example-sentence-japanese {
-    line-height: 2.8;
-    padding-top: 18px;
+    line-height: var(--line-height-2-8);
+    padding-top: var(--space-18px);
 }
 
 .example-sentence-japanese ruby {
@@ -1021,19 +1021,19 @@
 }
 
 .example-sentence-japanese rt {
-    font-size: 0.55em;
-    font-weight: 400;
+    font-size: var(--font-size-0-55em);
+    font-weight: var(--font-weight-400);
     color: var(--muted);
 }
 
 /* Đẩy vùng highlight xuống một chút,
    không để nền vàng sát Furigana */
 .example-sentence-japanese .example-sentence-highlight {
-    background: rgba(245, 158, 11, 0.2);
+    background: var(--color-amber-wash);
     color: inherit;
-    border-radius: 4px;
-    padding: 0 2px;
-    font-weight: 700;
+    border-radius: var(--radius-4px);
+    padding: 0 var(--space-2px);
+    font-weight: var(--font-weight-700);
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
 }
@@ -1060,21 +1060,21 @@
     z-index: 50;
     max-height: 360px;
     overflow-y: auto;
-    padding: 8px;
+    padding: var(--space-8px);
     border: 1px solid var(--soft);
-    border-radius: 14px;
+    border-radius: var(--radius-14px);
     background: var(--surface);
-    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12);
+    box-shadow: 0 14px 36px var(--color-slate-shadow-12);
 }
 
 .search-suggestion-item {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: var(--space-16px);
     width: 100%;
-    padding: 12px 14px;
+    padding: var(--space-12px) var(--space-14px);
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--radius-8px);
     background: transparent;
     color: var(--ink);
     text-align: left;
@@ -1090,48 +1090,48 @@
     flex-shrink: 0;
     min-width: 80px;
     color: var(--accent);
-    font-size: 20px;
-    font-weight: 600;
+    font-size: var(--font-size-20px);
+    font-weight: var(--font-weight-600);
 }
 
 .search-suggestion-info {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--space-3px);
     min-width: 0;
-    font-size: 14px;
+    font-size: var(--font-size-14px);
 }
 
 .search-suggestion-info small {
     color: var(--muted);
-    font-size: 12px;
-    line-height: 1.5;
+    font-size: var(--font-size-12px);
+    line-height: var(--line-height-1-5);
 }
 
 .search-suggestion-status {
-    padding: 14px;
+    padding: var(--space-14px);
     color: var(--muted);
-    font-size: 14px;
+    font-size: var(--font-size-14px);
 }
 
 @media (max-width: 600px) {
     .search-suggestion-item {
-        gap: 10px;
-        padding: 10px;
+        gap: var(--space-10px);
+        padding: var(--space-10px);
     }
 
     .search-suggestion-title {
         min-width: 55px;
-        font-size: 18px;
+        font-size: var(--font-size-18px);
     }
 }
 /* Thanh tìm kiếm gọn hơn, giống Mazii */
 .dictionary-search {
     position: relative;
     z-index: 20;
-    padding: 16px;
+    padding: var(--space-16px);
     border: 1px solid var(--soft);
-    border-radius: 16px;
+    border-radius: var(--radius-16px);
     background: var(--surface);
 }
 
@@ -1148,13 +1148,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    gap: var(--space-20px);
 }
 
 .search-suggestion-title {
     min-width: 0;
     flex-shrink: 0;
-    font-size: 18px;
+    font-size: var(--font-size-18px);
     color: var(--accent);
 }
 
@@ -1164,7 +1164,7 @@
     min-width: 0;
     text-align: right;
     color: var(--muted);
-    font-size: 13px;
+    font-size: var(--font-size-13px);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1175,9 +1175,9 @@
     display: flex;
     align-items: flex-start;
     justify-content: flex-start;
-    gap: 12px;
+    gap: var(--space-12px);
     width: 100%;
-    padding: 12px 14px;
+    padding: var(--space-12px) var(--space-14px);
     text-align: left;
 }
 
@@ -1185,7 +1185,7 @@
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    margin-top: 3px;
+    margin-top: var(--space-3px);
     color: var(--muted);
 }
 
@@ -1194,13 +1194,13 @@
     flex: 1;
     min-width: 0;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-4px);
 }
 
 .search-suggestion-main {
     display: flex;
     align-items: baseline;
-    gap: 10px;
+    gap: var(--space-10px);
     flex-wrap: wrap;
 }
 
@@ -1208,20 +1208,20 @@
     min-width: 0;
     flex-shrink: 0;
     color: var(--ink);
-    font-size: 16px;
-    font-weight: 600;
+    font-size: var(--font-size-16px);
+    font-weight: var(--font-weight-600);
 }
 
 .search-suggestion-reading {
     color: var(--muted);
-    font-size: 14px;
-    font-weight: 400;
+    font-size: var(--font-size-14px);
+    font-weight: var(--font-weight-400);
 }
 
 .search-suggestion-meaning {
     color: var(--muted);
-    font-size: 13px;
-    line-height: 1.5;
+    font-size: var(--font-size-13px);
+    line-height: var(--line-height-1-5);
 }
 /* ===== SHARED DICTIONARY LAYOUT ===== */
 
@@ -1229,13 +1229,13 @@
     width: 100%;
     max-width: 1320px;
     margin: 0 auto;
-    padding: 20px 24px 48px;
+    padding: var(--space-20px) var(--space-24px) var(--space-48px);
 }
 
 .dictionary-layout-search {
     position: relative;
     z-index: 30;
-    margin-bottom: 20px;
+    margin-bottom: var(--space-20px);
 }
 
 .dictionary-layout-search .dictionary-search {
@@ -1255,19 +1255,19 @@
 
 @media (max-width: 768px) {
     .dictionary-layout {
-        padding: 12px 16px 32px;
+        padding: var(--space-12px) var(--space-16px) var(--space-32px);
     }
 
     .dictionary-layout-search {
-        margin-bottom: 16px;
+        margin-bottom: var(--space-16px);
     }
 }
 
 /* ===== EXAMPLE SENTENCES INSIDE DETAIL CARD ===== */
 
 .example-sentences {
-    margin-top: 32px;
-    padding: 28px 0 0;
+    margin-top: var(--space-32px);
+    padding: var(--space-28px) 0 0;
     border: none;
     border-top: 1px solid var(--soft);
     border-radius: 0;
@@ -1276,11 +1276,11 @@
 }
 
 .example-sentences-header {
-    margin-bottom: 20px;
+    margin-bottom: var(--space-20px);
 }
 
 .example-sentence-item {
-    padding: 20px 0;
+    padding: var(--space-20px) 0;
     border-bottom: 1px solid var(--surface);
 }
 
@@ -1290,7 +1290,7 @@
 
 @media (max-width: 768px) {
     .example-sentences {
-        padding: 24px 0 0;
+        padding: var(--space-24px) 0 0;
     }
 }
 
@@ -1298,15 +1298,15 @@
 /* ===== RELATED KANJI ===== */
 
 .related-kanji {
-    padding: 20px;
+    padding: var(--space-20px);
     background: var(--surface);
     border: 1px solid var(--soft);
-    border-radius: 14px;
+    border-radius: var(--radius-14px);
 }
 
 .related-kanji h2 {
-    margin: 0 0 18px;
-    font-size: 18px;
+    margin: 0 0 var(--space-18px);
+    font-size: var(--font-size-18px);
     color: var(--ink);
 }
 
@@ -1317,8 +1317,8 @@
 
 .related-kanji-item {
     display: flex;
-    gap: 14px;
-    padding: 14px 0;
+    gap: var(--space-14px);
+    padding: var(--space-14px) 0;
     border-bottom: 1px solid var(--surface);
     text-decoration: none;
     color: inherit;
@@ -1345,36 +1345,36 @@
     justify-content: center;
     width: 56px;
     height: 56px;
-    border-radius: 10px;
+    border-radius: var(--radius-10px);
     background: var(--surface);
-    font-size: 34px;
-    font-weight: 600;
+    font-size: var(--font-size-34px);
+    font-weight: var(--font-weight-600);
     color: var(--ink);
 }
 
 .related-kanji-info {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: var(--space-5px);
     min-width: 0;
-    font-size: 13px;
+    font-size: var(--font-size-13px);
     color: var(--muted);
     overflow-wrap: anywhere;
 }
 
 .related-kanji-info strong {
-    font-size: 15px;
+    font-size: var(--font-size-15px);
     color: var(--ink);
 }
 
 .related-kanji-status,
 .related-kanji-error {
-    font-size: 14px;
+    font-size: var(--font-size-14px);
     color: var(--muted);
 }
 
 .related-kanji-error {
-    color: #dc2626;
+    color: var(--color-danger-bright);
 }
 
 /* ===== VOCABULARY DETAIL TWO-COLUMN LAYOUT ===== */
@@ -1382,7 +1382,7 @@
 .vocabulary-detail-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
-    gap: 24px;
+    gap: var(--space-24px);
     align-items: start;
 }
 
@@ -1406,7 +1406,7 @@
 .kanji-page-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
-    gap: 24px;
+    gap: var(--space-24px);
     align-items: start;
 }
 
@@ -1419,7 +1419,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: var(--space-24px);
 }
 
 .kanji-page-main .kanji-detail-grid {
@@ -1435,13 +1435,13 @@
     position: absolute;
     inset: 0;
     z-index: 1;
-    background: rgba(255, 255, 255, 0.9);
+    background: var(--color-white-90);
 }
 
 .kanji-detail-content {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: var(--space-24px);
 }
 
 @media (max-width: 1100px) {
@@ -1453,7 +1453,7 @@
 /* ===== EXPANDABLE RELATED KANJI ===== */
 
 .related-kanji-entry {
-    padding: 14px 0;
+    padding: var(--space-14px) 0;
     border-bottom: 1px solid var(--surface);
 }
 
@@ -1478,13 +1478,13 @@
 
 .related-kanji-expand {
     align-self: flex-start;
-    margin-top: 8px;
-    padding: 6px 0;
+    margin-top: var(--space-8px);
+    padding: var(--space-6px) 0;
     border: 0;
     background: transparent;
     color: var(--accent);
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--font-size-13px);
+    font-weight: var(--font-weight-600);
     cursor: pointer;
 }
 
@@ -1494,10 +1494,10 @@
 }
 
 .related-kanji-strokes {
-    margin-top: 14px;
-    padding: 12px;
+    margin-top: var(--space-14px);
+    padding: var(--space-12px);
     background: var(--surface);
-    border-radius: 10px;
+    border-radius: var(--radius-10px);
 }
 
 .related-kanji-strokes .kanji-stroke-order {
@@ -1508,8 +1508,8 @@
 }
 
 .related-kanji-strokes .kanji-stroke-order h2 {
-    font-size: 14px;
-    margin-bottom: 12px;
+    font-size: var(--font-size-14px);
+    margin-bottom: var(--space-12px);
 }
 
 .related-kanji-strokes .kanji-stroke-frame {
@@ -1528,16 +1528,16 @@
 .related-kanji-entry--active {
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 14px;
+    border-radius: var(--radius-10px);
+    padding: var(--space-14px);
 }
 
 .related-kanji-entry--active:first-child {
-    padding-top: 14px;
+    padding-top: var(--space-14px);
 }
 
 .related-kanji-entry--active:last-child {
-    padding-bottom: 14px;
+    padding-bottom: var(--space-14px);
 }
 
 .related-kanji-entry--active .related-kanji-character {
@@ -1547,6 +1547,6 @@
 
 .related-kanji-selected {
     color: var(--accent);
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--font-size-12px);
+    font-weight: var(--font-weight-600);
 }

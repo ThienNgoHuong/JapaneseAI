@@ -78,8 +78,12 @@ IncludePersistence chỉ bật ghi fixtures trong tiến trình test, kiểm tra
 
 ## UI
 
-Với mọi việc liên quan giao diện, dùng skill `design-taste-frontend`.
-Đọc `DESIGN.md` và `src/styles/tokens.css` trước. Không hardcode màu/font.
+Với mọi việc liên quan giao diện, dùng skill [design-taste-frontend](japaneseai-web/.agents/skills/design-taste-frontend/SKILL.md).
+
+- Đường dẫn trong phần này tính từ repo root: đọc [DESIGN.md](japaneseai-web/DESIGN.md) và [tokens.css](japaneseai-web/src/styles/tokens.css) trước khi sửa UI.
+- Nếu cwd là `japaneseai-web`, hai đường dẫn tương ứng là `DESIGN.md` và `src/styles/tokens.css`.
+- Token màu/font/spacing/radius dùng chung nằm trong `tokens.css`, import một lần từ `japaneseai-web/src/main.tsx` trước `index.css`. Không khai báo lại palette trong `JapaneseTheme.css`.
+- Dùng token hiện có thay vì hardcode màu/font/spacing. Giữ nguyên media query, kích thước bố cục và override của component khi chỉ refactor token. Font-face và asset nguồn có thể giữ literal theo DESIGN.md.
 
 ## Ngôn ngữ UI và nghĩa từ
 

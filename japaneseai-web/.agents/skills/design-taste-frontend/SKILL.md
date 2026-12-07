@@ -27,6 +27,18 @@ figma.com and x.ai are the bar (in words: `layout-v4.md` section 1).
 
 `<skill>` is this folder. It needs Node 22+ and Chrome, Edge or Chromium (ffmpeg optional).
 
+## JapaneseAI project paths
+
+This installed copy is used by the existing OhlaJapa React app. Before editing its UI, read the project design notes and tokens; reuse the current theme rather than duplicating its values.
+
+| Working directory | Design notes | Shared CSS tokens |
+|---|---|---|
+| Repository root (`JapaneseAI`) | `japaneseai-web/DESIGN.md` | `japaneseai-web/src/styles/tokens.css` |
+| Frontend root (`japaneseai-web`) | `DESIGN.md` | `src/styles/tokens.css` |
+| This skill directory | `../../../DESIGN.md` | `../../../src/styles/tokens.css` |
+
+Repository instructions: `../../../../AGENTS.md` relative to this skill directory. Tokens are loaded once by `japaneseai-web/src/main.tsx`; theme rules live in `japaneseai-web/src/JapaneseTheme.css`. The font resources remain in `japaneseai-web/public/fonts/fonts.css`. Use existing color, font and spacing tokens; see DESIGN.md for naming, responsive layout exceptions and cascade rules. These are project integration paths, not replacements for the skill's own relative `assets/`, `references/` and `scripts/` paths.
+
 ## House rules
 
 These nine win over everything else in this skill.
