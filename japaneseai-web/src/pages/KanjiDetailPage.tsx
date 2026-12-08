@@ -1,3 +1,4 @@
+import PageFeedback from '../components/PageFeedback'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { useMeaningLanguage } from '../components/MeaningLanguage'
 import LoadingSpinner from '../components/LoadingSpinner'
@@ -26,6 +27,7 @@ export default function KanjiDetailPage() {
     const [kanji, setKanji] = useState<Kanji | null>(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    const [attempt, setAttempt] = useState(0)
 
     useEffect(() => {
         if (!literal) {
@@ -61,7 +63,7 @@ export default function KanjiDetailPage() {
             })
 
         return () => controller.abort()
-    }, [literal])
+    }, [literal, attempt])
 
     const pending = loading || (!error && kanji?.literal !== literal)
 
@@ -72,7 +74,7 @@ export default function KanjiDetailPage() {
                     {pending && (
                         <div className={`kanji-info-card kanji-detail-loading${kanji ? ' is-overlay' : ''}`}><LoadingSpinner label={t("Đang tải Kanji...")} /></div>
                     )}
-                    {error && <p className="error" role="alert">{t(error)}</p>}
+                    {error && <PageFeedback headingLevel={1} title="Không tải được nội dung" description={error} onRetry={() => setAttempt(value => value + 1)} />}
                     {kanji && !error && (
                     <div className="kanji-detail-content" aria-hidden={pending} inert={pending}>
                         <header className="kanji-hero">
@@ -93,7 +95,7 @@ export default function KanjiDetailPage() {
                                         t('Chưa có nghĩa')}
                                 </p>
 
-                                <FlashcardButton draft={{front:kanji.literal,back:[kanji.vietnameseMeanings.join('; '),kanji.englishMeanings.join('; '),kanji.onReadings.length?`On: ${kanji.onReadings.join('・')}`:'',kanji.kunReadings.length?`Kun: ${kanji.kunReadings.join('・')}`:'',kanji.nanoriReadings.length?`Nanori: ${kanji.nanoriReadings.join('・')}`:''].filter(Boolean).join('\n'),reading:kanji.sinoVietnameseReadings.join(' · '),sourceKind:'kanji',sourceId:kanji.literal,sourceLabel:kanji.literal}} />
+
                                 <div className="kanji-meta">
                                     <span>
                                         <strong>{kanji.strokeCount || '—'}</strong>{t("Số nét")} </span>
@@ -105,12 +107,11 @@ export default function KanjiDetailPage() {
                                         </strong>
                                         JLPT
                                     </span>
-                                    <span>
-                                        <strong>{kanji.grade ?? '—'}</strong>{t("Grade")} </span>
-                                    <span>
-                                        <strong>{kanji.frequency ?? '—'}</strong>{t("Frequency")} </span>
+
+
                                 </div>
                             </div>
+                            <div className="detail-card-action"><FlashcardButton draft={{front:kanji.literal,back:[kanji.vietnameseMeanings.join('; '),kanji.englishMeanings.join('; '),kanji.onReadings.length?`On: ${kanji.onReadings.join('・')}`:'',kanji.kunReadings.length?`Kun: ${kanji.kunReadings.join('・')}`:'',kanji.nanoriReadings.length?`Nanori: ${kanji.nanoriReadings.join('・')}`:''].filter(Boolean).join('\n'),reading:kanji.sinoVietnameseReadings.join(' · '),sourceKind:'kanji',sourceId:kanji.literal,sourceLabel:kanji.literal}} /></div>
                         </header>
 
                         <div className="kanji-detail-grid">
@@ -157,7 +158,7 @@ export default function KanjiDetailPage() {
 
                         </section>
                         <KanjiVocabulary literal={kanji.literal} />
-                        <section className="kanji-info-card kanji-meaning-card">
+                        <section className="detail-examples">
                             <ExampleSentences keyword={kanji.literal} limit={5} />
                         </section>
                     </div>

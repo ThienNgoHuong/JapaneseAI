@@ -2,6 +2,16 @@
 name: ui-ux-pro-max
 description: "UI/UX design intelligence for web, mobile, and desktop. This skill should be used when designing, building, reviewing, or fixing interfaces, including pages, components, design systems, accessibility, interaction, responsive layout, typography, color, charts, and stack-specific UI implementation. Searchable local data: 79 searchable styles (50 active), 192 product palettes and reasoning profiles, 74 font pairings, 119 UX guidelines, 105 icons, 17 GSAP presets, 25 chart types, and 22 stacks."
 ---
+
+## JapaneseAI application workflow
+
+For this repository, read `../../../../AGENTS.md` and `../../../DESIGN.md` relative to this skill directory first. They override generic advice in both UI skills. Shared tokens are `../../../src/styles/tokens.css`: do not overwrite them or replace the existing palette/font.
+
+Run ui-ux-pro-max first to decide information hierarchy, UX, accessibility and loading/empty/error behavior; use its datasets as recommendations only. Then use design-taste-frontend to implement components and layout following those decisions and existing tokens. If the skills conflict, token and UX decisions from Pro Max win; implementation belongs to Taste. Record the UX decisions before coding.
+
+This is an existing learning application: omit landing-page hero requirements, scroll animation, GSAP, palette/font dealers and the landing-page finish gate. Verify actual app routes, responsive behavior, keyboard interaction, states, tests and build. Preserve meaningful stroke-order and flashcard-flip interactions with reduced-motion support. Do not modify the kit's assets or scripts to affect checker results.
+
+
 # ui-ux-pro-max
 
 UI/UX design intelligence for web, mobile, and desktop. This skill should be used when designing, building, reviewing, or fixing interfaces, including pages, components, design systems, accessibility, interaction, responsive layout, typography, color, charts, and stack-specific UI implementation. Searchable local data: 79 searchable styles (50 active), 192 product palettes and reasoning profiles, 74 font pairings, 119 UX guidelines, 105 icons, 17 GSAP presets, 25 chart types, and 22 stacks.

@@ -13,12 +13,29 @@ const Composer = createContext<((request: OpenRequest) => void) | null>(null)
 // eslint-disable-next-line react-refresh/only-export-components -- Shared composer event.
 export const flashcardsChanged = () => window.dispatchEvent(new Event('flashcards-changed'))
 export function FlashcardButton({draft,deckId,card,children='Flashcard',onOpened,preserveSelection=false}:{draft:FlashcardDraft;deckId?:string;card?:Flashcard;children?:ReactNode;onOpened?:()=>void;preserveSelection?:boolean}) {
-  useUiLanguage();
-
+  useUiLanguage()
   const open = useContext(Composer)
   if (!open) return null
-  const label=card?t('Sửa thẻ'):t('Thêm vào flashcard')
-  return <button type="button" className={`fc-add-button btn btn--secondary${card?'':' fc-add-icon'}`} aria-label={t(label)} title={t(label)} onPointerDown={event=>{if(preserveSelection)event.preventDefault()}} onMouseDown={event=>{if(preserveSelection)event.preventDefault()}} onClick={() => { open({draft,deckId,card});onOpened?.() }}>{card?children:<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>}</button>
+  const label = card ? t('Sửa thẻ') : t('Thêm vào flashcard')
+  return <button type="button"
+    className={`fc-add-button btn btn--secondary${card ? '' : ' fc-add-icon'}`}
+    aria-label={label} title={label}
+    onPointerDown={event => {if(preserveSelection) event.preventDefault()}}
+    onMouseDown={event => {if(preserveSelection) event.preventDefault()}}
+    onClick={() => {open({draft,deckId,card});onOpened?.()}}>
+    {card ? children : <>
+      <svg className="fc-add-card-icon" width="26" height="26" viewBox="0 0 28 28"
+        fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="m7 5 12-2a2 2 0 0 1 2.3 1.7l1 6"/>
+        <rect x="3" y="8" width="15" height="17" rx="3"/>
+        <path d="M7 13h5M7 17h3"/>
+        <circle className="fc-add-plus-disc" cx="21" cy="19" r="6"/>
+        <path className="fc-add-plus-mark" d="M21 16v6m-3-3h6"/>
+        <path d="m24 4 .5 1.5L26 6l-1.5.5L24 8l-.5-1.5L22 6l1.5-.5z"/>
+      </svg>
+      <span className="fc-add-caption">Flashcard</span>
+    </>}
+  </button>
 }
 // eslint-disable-next-line react-refresh/only-export-components -- Context hook for the composer.
 export function useFlashcardComposer() { const open=useContext(Composer);if(!open)throw new Error('Missing FlashcardProvider');return open }

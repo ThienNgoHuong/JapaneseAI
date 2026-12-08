@@ -180,11 +180,13 @@ export default function ExampleSentences({
 
             {!loading && !error && sentences.length > 0 && (
                 <div className="example-sentences-list">
-                    {sentences.map(sentence => (
+                    {sentences.map((sentence, sentenceIndex) => (
                         <article
                             className="example-sentence-item"
                             key={sentence.tatoebaId}
                         >
+                            <span className="example-sentence-number" aria-hidden="true">{String(sentenceIndex+1).padStart(2,'0')}</span>
+                            <div className="example-sentence-content">
                             <p
                                 className="example-sentence-japanese"
                                 lang="ja"
@@ -200,7 +202,7 @@ export default function ExampleSentences({
                                     )}
                             </p>
 
-                            {sentence.vietnameseTranslations.map(
+                            <div className="example-sentence-translations">{sentence.vietnameseTranslations.map(
                                 (translation, index) => (
                                     <p
                                         className="example-sentence-vietnamese"
@@ -209,7 +211,7 @@ export default function ExampleSentences({
                                         {translation}
                                     </p>
                                 )
-                            )}
+                            )}</div>
 
                             <a
                                 className="example-sentence-source"
@@ -217,6 +219,7 @@ export default function ExampleSentences({
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >{t("Nguồn: Tatoeba ↗")} </a>
+                            </div>
                         </article>
                     ))}
                 </div>

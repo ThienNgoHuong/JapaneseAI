@@ -162,7 +162,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           <div className="header-location">
             <button ref={menuToggleRef} className="sidebar-toggle" aria-label={t("Mở menu")} aria-controls="app-sidebar" aria-expanded={menuOpen}
               onClick={() => setMenuOpen(true)}><Icon name="menu" /></button>
-            <div><span className="header-eyebrow">{t("Không gian học tập")}</span><span className="header-section">{t(currentSection)}</span></div>
+            <div><span className="header-eyebrow">{t("Không gian học tập")}</span><span className="header-section" title={t(currentSection)}>{t(currentSection)}</span></div>
           </div>
           <div className="header-message"><span className="header-japanese" lang="ja">一歩ずつ</span><span>{t("Mỗi ngày một bước tiến")}</span></div><MeaningLanguageSelect />
         </div>

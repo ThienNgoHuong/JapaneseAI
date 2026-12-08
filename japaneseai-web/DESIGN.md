@@ -59,3 +59,11 @@ Chiều rộng sidebar, kích thước minh họa, tọa độ stroke, breakpoin
 3. Giữ cascade và override responsive. Không thay đổi giá trị hoặc thứ tự selector khi chỉ refactor token.
 4. Skill assets/scripts là mã bên ngoài, không sửa để vượt checker. Chỉ phần hướng dẫn tích hợp dự án trong SKILL.md trỏ về các file trên.
 5. Khi kiểm tra, chạy build và tests phù hợp; với token refactor, đối chiếu khai báo CSS sau resolve var và ảnh trước/sau. Kết quả landing-page checker không thay thế kiểm tra ứng dụng đang chạy.
+
+## Phân vai skill khi bảo trì ứng dụng
+
+- ui-ux-pro-max phân tích trước: phân cấp, UX, accessibility và feedback; các gợi ý palette/font chỉ là tham khảo, không áp vào dự án.
+- design-taste-frontend thực hiện sau: component/CSS và bố cục bám quyết định UX cùng token hiện có; kiểm tra giao diện và tương tác trước báo xong.
+- AGENTS.md và tài liệu này ưu tiên cao hơn cả hai skill. Token và quyết định UX của Pro Max ưu tiên khi hai skill mâu thuẫn; cách triển khai thuộc Taste.
+- Không áp phần landing page (hero marketing, scroll animation, GSAP, gate yêu cầu mỗi section một màn hình) cho trang học, Auth hoặc Admin.
+- Kiểm tra ứng dụng theo routes/trạng thái, keyboard, responsive, i18n, tests và build. Giữ animation có chức năng như stroke order/flip và reduced-motion.

@@ -1,3 +1,4 @@
+import PageFeedback from '../components/PageFeedback'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { useMeaningLanguage } from '../components/MeaningLanguage'
 import LoadingSpinner from '../components/LoadingSpinner'
@@ -24,6 +25,7 @@ export default function VocabularyDetailPage() {
     const [vocabulary, setVocabulary] = useState<Vocabulary | null>(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    const [attempt, setAttempt] = useState(0)
 
     useEffect(() => {
         const controller = new AbortController()
@@ -67,75 +69,53 @@ export default function VocabularyDetailPage() {
         return () => {
             controller.abort()
         }
-    }, [id])
+    }, [id, attempt])
 
     return (
         <main id="main-content" className="container" tabIndex={-1}>
 
             {loading && <p><LoadingSpinner label={t("Đang tải chi tiết từ vựng...")} /></p>}
 
-            {error && <p className="error">{t(error)}</p>}
+            {error && <PageFeedback headingLevel={1} title="Không tải được nội dung" description={error} onRetry={() => setAttempt(value => value + 1)} />}
 
             {vocabulary && (
                 <div className="vocabulary-detail-layout">
-                    <article className="vocabulary-card detail-card">
-                        <h1>{vocabulary.word}</h1>
-
-                        <FlashcardButton draft={vocabularyDraft(vocabulary)} />
-                        <p className="reading">
-                            {vocabulary.readings.join('、') || vocabulary.word}
-                        </p>
-
-                        {vocabulary.jlptLevel && (
-                            <span className="jlpt">
-                                JLPT N{vocabulary.jlptLevel}
-                            </span>
-                        )}
-
-                        {vocabulary.kanjiForms.length > 0 && (
+                    <div className="vocabulary-detail-main">
+                      <article className="vocabulary-card detail-card vocabulary-detail-card">
+                        <header className="vocabulary-detail-header">
+                          <div className="vocabulary-identity">
+                            <h1 lang="ja">{vocabulary.word}</h1>
+                            <p className="reading" lang="ja">{vocabulary.readings.join('、') || vocabulary.word}</p>
+                            {vocabulary.jlptLevel && <span className="jlpt">JLPT N{vocabulary.jlptLevel}</span>}
+                          </div>
+                          <div className="detail-card-action"><FlashcardButton draft={vocabularyDraft(vocabulary)} /></div>
+                        </header>
+                        <div className="vocabulary-information-grid">
+                          <div className="vocabulary-facts">
+                            {vocabulary.kanjiForms.length > 0 && <section className="detail-section">
+                              <h2>{t('Cách viết Kanji')}</h2>
+                              <div className="tag-list">{vocabulary.kanjiForms.map(form => <span key={form} className="tag" lang="ja">{form}</span>)}</div>
+                            </section>}
                             <section className="detail-section">
-                                <h2>{t("Cách viết Kanji")}</h2>
-                                <div className="tag-list">
-                                    {vocabulary.kanjiForms.map((form) => (
-                                        <span key={form} className="tag">
-                                            {form}
-                                        </span>
-                                    ))}
-                                </div>
+                              <h2>{t('Cách đọc')}</h2>
+                              <div className="tag-list">{vocabulary.readings.map(reading => <span key={reading} className="tag" lang="ja">{reading}</span>)}</div>
                             </section>
-                        )}
-
-                        <section className="detail-section">
-                            <h2>{t("Cách đọc")}</h2>
-                            <div className="tag-list">
-                                {vocabulary.readings.map((reading) => (
-                                    <span key={reading} className="tag">
-                                        {reading}
-                                    </span>
-                                ))}
-                            </div>
-                        </section>
-
-                        <section className="detail-section">
-                            <h2>{t("Nghĩa của từ")}</h2>
-
-                            {vocabulary.senses.map((sense, index) => (
-                                <div key={sense.order} className="detail-sense">
-                                    <h3>{t("Nghĩa")} {index + 1}</h3>
-
-                                    <ul>{meanings(sense).map((meaning, i) => <li key={i}>{meaning}</li>)}</ul>
-                                </div>
-                            ))}
-                            <ExampleSentences keyword={vocabulary.word} limit={5} />
-                        </section>
-
-
-                    </article>
+                          </div>
+                          <section className="detail-section vocabulary-meanings">
+                            <h2>{t('Nghĩa của từ')}</h2>
+                            {vocabulary.senses.map((sense,index) => <div key={sense.order} className="detail-sense">
+                              <h3>{t('Nghĩa')} {index+1}</h3>
+                              <ul>{meanings(sense).map((meaning,i) => <li key={i}>{meaning}</li>)}</ul>
+                            </div>)}
+                          </section>
+                        </div>
+                      </article>
+                      <div className="detail-examples"><ExampleSentences keyword={vocabulary.word} limit={5} /></div>
+                    </div>
 
                     <div className="vocabulary-detail-sidebar">
                         <RelatedKanji
                             word={vocabulary.word}
-                            showStrokeOrder={true}
                         />
                         <RelatedSearchCard mode="vocabulary" vocabularyId={vocabulary.id} sourceLabel={vocabulary.word} query={search || vocabulary.word} />
                     </div>

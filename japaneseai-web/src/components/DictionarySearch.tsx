@@ -333,7 +333,7 @@ export function SearchEmptyState({
         : ['日本語', '食べる', '学校']
 
     return (
-        <><section className="search-empty" data-enter>
+        <><section className="search-empty">
             <span className="empty-symbol" lang="ja">
                 {isKanji ? '漢' : 'あ'}
             </span>

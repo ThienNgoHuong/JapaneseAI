@@ -1,8 +1,7 @@
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { useMeaningLanguage } from './MeaningLanguage'
 import LoadingSpinner from './LoadingSpinner'
-import KanjiStrokeOrder from './KanjiStrokeOrder'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
     getKanjiByLiteral,
@@ -12,7 +11,6 @@ import {
 interface RelatedKanjiProps {
     word: string
     title?: string
-    showStrokeOrder?: boolean
     selectedLiteral?: string
 }
 
@@ -29,27 +27,20 @@ function extractKanji(word: string): string[] {
 export default function RelatedKanji({
     word,
     title = t('Kanji trong từ'),
-    showStrokeOrder = false,
     selectedLiteral,
 }: RelatedKanjiProps) {
   useUiLanguage();
 
+    const descriptionId = useId()
     const meanings = useMeaningLanguage()
     const [kanjiList, setKanjiList] = useState<Kanji[]>([])
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
-    const [expandedKanji, setExpandedKanji] = useState<string | null>(null)
 
     const location = useLocation()
 
     const searchQuery =
         new URLSearchParams(location.search).get('q') || word
-
-    function toggleKanji(literal: string) {
-        setExpandedKanji(current =>
-            current === literal ? null : literal
-        )
-    }
 
     useEffect(() => {
         const characters = extractKanji(word)
@@ -130,63 +121,23 @@ export default function RelatedKanji({
                                 : ''
                                 }`}
                         >
-                            <div className="related-kanji-item">
-                                <Link
-                                    className="related-kanji-character"
-                                    to={`/kanji/${encodeURIComponent(kanji.literal)}?${new URLSearchParams({
-                                        q: searchQuery
-                                    }).toString()}`}
-                                    state={{ search: searchQuery }}
-                                    title={t("Xem chi tiết Kanji {0}", [kanji.literal])}
-                                >
-                                    {kanji.literal}
-                                </Link>
+                            <Link className="related-kanji-item related-kanji-choice"
+                              to={`/kanji/${encodeURIComponent(kanji.literal)}?${new URLSearchParams({q:searchQuery}).toString()}`}
+                              state={{search:searchQuery}}
+                              aria-label={kanji.literal}
+                              aria-describedby={`${descriptionId}-${kanji.literal.codePointAt(0)}`}
+                              aria-current={selectedLiteral===kanji.literal?'page':undefined}
+                              title={t('Xem chi tiết Kanji {0}',[kanji.literal])}>
+                              <span className="related-kanji-character" lang="ja">{kanji.literal}</span>
+                              <span className="related-kanji-info" id={`${descriptionId}-${kanji.literal.codePointAt(0)}`}>
+                                <strong>{kanji.sinoVietnameseReadings.join(', ') || t('Chưa có âm Hán Việt')}</strong>
+                                <span>On: {kanji.onReadings.join('、') || '—'}</span>
+                                <span>Kun: {kanji.kunReadings.join('、') || '—'}</span>
+                                <span>{meanings(kanji).join('; ') || t('Chưa có nghĩa')}</span>
+                              </span>
 
-                                <div className="related-kanji-info">
-                                    <strong>
-                                        {kanji.sinoVietnameseReadings.join(', ') ||
-                                            t('Chưa có âm Hán Việt')}
-                                    </strong>
-                                    {selectedLiteral === kanji.literal && (
-                                        <span className="related-kanji-selected">{t("● Đang xem")} </span>
-                                    )}
+                            </Link>
 
-                                    <span>
-                                        On: {kanji.onReadings.join('、') || '—'}
-                                    </span>
-
-                                    <span>
-                                        Kun: {kanji.kunReadings.join('、') || '—'}
-                                    </span>
-
-                                    <span>
-                                        {meanings(kanji).join('; ') ||
-                                            t('Chưa có nghĩa')}
-                                    </span>
-
-                                    {showStrokeOrder && (
-                                        <button
-                                            type="button"
-                                            className="related-kanji-expand"
-                                            aria-expanded={expandedKanji === kanji.literal}
-                                            onClick={() => toggleKanji(kanji.literal)}
-                                        >
-                                            {expandedKanji === kanji.literal
-                                                ? t('Ẩn thứ tự nét ▲')
-                                                : t('Xem thứ tự nét ▼')}
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
-
-                            {showStrokeOrder && expandedKanji === kanji.literal && (
-                                <div className="related-kanji-strokes">
-                                    <KanjiStrokeOrder
-                                        key={kanji.literal}
-                                        literal={kanji.literal}
-                                    />
-                                </div>
-                            )}
                         </div>
                     ))}
                 </div>

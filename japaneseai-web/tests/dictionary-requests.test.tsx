@@ -62,7 +62,7 @@ function requestCount(path: string, q?: string) {
 }
 
 describe('Actual GET counts under StrictMode (only fetch is mocked)', () => {
-    it('fetches search, vocabulary, related Kanji and a revealed SVG once per URL', async () => {
+    it('fetches search, vocabulary and related Kanji once per URL without inline stroke controls', async () => {
         mount('/dictionary?q=日本語')
         await screen.findByRole('heading', { name: '日本語' })
         await screen.findByRole('link', { name: '日' })
@@ -73,14 +73,8 @@ describe('Actual GET counts under StrictMode (only fetch is mocked)', () => {
         }
         expect(requestCount('/api/example-sentences/search', '日本語')).toBe(1)
 
-        fireEvent.click(screen.getAllByRole('button', { name: 'Xem thứ tự nét ▼' })[0])
-        await screen.findByRole('img', { name: 'Thứ tự viết nét chữ 日' })
-        const svgPath = '/gh/KanjiVG/kanjivg@master/kanji/065e5.svg'
-        expect(requestCount(svgPath)).toBe(1)
-        fireEvent.click(screen.getByRole('button', { name: 'Ẩn thứ tự nét ▲' }))
-        fireEvent.click(screen.getAllByRole('button', { name: 'Xem thứ tự nét ▼' })[0])
-        await screen.findByRole('img', { name: 'Thứ tự viết nét chữ 日' })
-        expect(requestCount(svgPath)).toBe(1)
+        expect(screen.queryByRole('button', { name: 'Xem thứ tự nét ▼' })).toBeNull()
+
     })
 
     it('shares Kanji details between the main card and sidebar, including sibling navigation', async () => {
@@ -88,6 +82,10 @@ describe('Actual GET counts under StrictMode (only fetch is mocked)', () => {
         await screen.findByRole('heading', { name: '学' })
         await screen.findByRole('link', { name: '校' })
         await screen.findByRole('img', { name: 'Thứ tự viết nét chữ 学' })
+        expect(screen.getByRole('link', { name: '学' }).getAttribute('aria-current')).toBe('page')
+        expect(screen.queryByText(/Đang xem|Viewing/)).toBeNull()
+        expect(screen.queryByText('Cấp lớp')).toBeNull()
+        expect(screen.queryByText('Độ phổ biến')).toBeNull()
         expect(requestCount('/api/kanji/学')).toBe(1)
         expect(requestCount('/api/kanji/校')).toBe(1)
         expect(requestCount('/api/kanji/search', '学校')).toBe(1)
@@ -95,6 +93,8 @@ describe('Actual GET counts under StrictMode (only fetch is mocked)', () => {
         fireEvent.click(screen.getByRole('link', { name: '校' }))
         await screen.findByRole('heading', { name: '校' })
         await screen.findByRole('img', { name: 'Thứ tự viết nét chữ 校' })
+        expect(screen.getByRole('link', { name: '校' }).getAttribute('aria-current')).toBe('page')
+        expect(screen.getByRole('link', { name: '学' }).getAttribute('aria-current')).toBeNull()
         expect(requestCount('/api/kanji/校')).toBe(1)
         await act(async () => { await router.navigate(-1) })
         await screen.findByRole('heading', { name: '学' })

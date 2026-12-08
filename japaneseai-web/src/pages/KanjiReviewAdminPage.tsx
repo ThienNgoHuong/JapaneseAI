@@ -22,6 +22,7 @@ export default function KanjiReviewAdminPage() {
   useUiLanguage();
 
   const [page, setPage] = useState<QueuePage>()
+  const [queueAttempt, setQueueAttempt] = useState(0)
   const [cursor, setCursor] = useState(0)
   const [needsReviewOnly, setNeedsReviewOnly] = useState(false)
   const [selected, setSelected] = useState<number | 'sample'>()
@@ -49,7 +50,7 @@ export default function KanjiReviewAdminPage() {
         if (!request.signal.aborted) setNotice(t('Không kết nối được API.'))
       })
     return () => request.abort()
-  }, [cursor, needsReviewOnly])
+  }, [cursor, needsReviewOnly, queueAttempt])
 
   useEffect(() => {
     if (!selected) return
@@ -166,6 +167,7 @@ export default function KanjiReviewAdminPage() {
               setPage(undefined)
               changePage(0)
             }} /> {t("Chỉ hiện Kanji cần xem lại")}</label>
+          {notice && !page && <div className="review-admin-recovery" role="alert"><p>{t(notice)}</p><button type="button" disabled={submitting} onClick={() => { setNotice(''); setAccess(undefined); setPage(undefined); setQueueAttempt(value => value + 1) }}>{t('Thử lại')}</button></div>}
           <ul className="review-admin-list">
             {page?.items.map(item => (
               <li key={item.id}>
@@ -221,7 +223,7 @@ export default function KanjiReviewAdminPage() {
             <button className="review-admin-primary" type="submit">{submitting ? t('Đang xử lý…') : t('Xem trước quyết định')}</button>
             </fieldset>
           </form>
-          {notice && <p className="review-admin-notice" role="status">{notice}</p>}
+          {notice && <p className="review-admin-notice" role="status">{t(notice)}</p>}
           {review.canSave && previewBody && <form onSubmit={saveDecision}>
             <label>{t("Tên người duyệt")} <input value={reviewerName}
               onChange={event => setReviewerName(event.target.value)} maxLength={100} required /></label>
@@ -229,7 +231,7 @@ export default function KanjiReviewAdminPage() {
           </form>}
         </section> : <section className="review-admin-card review-admin-placeholder">
           <p>{selected && !notice ? <LoadingSpinner label={t("Đang tải hồ sơ…")} /> : t('Chọn một Kanji trong hàng chờ để xem bản dịch.')}</p>
-          {notice && <p className="review-admin-notice" role="status">{notice}</p>}
+          {notice && <p className="review-admin-notice" role="status">{t(notice)}</p>}
         </section>}
       </div>}
     </main>

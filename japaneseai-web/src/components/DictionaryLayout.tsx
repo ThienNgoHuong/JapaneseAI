@@ -1,3 +1,4 @@
+import PageFeedback from './PageFeedback'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { useMeaningLanguage } from './MeaningLanguage'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -224,7 +225,7 @@ export default function DictionaryLayout() {
                 />
             </div>
             <div className="dictionary-layout-content">
-                {error && <p className="error" role="alert">{t(error)}</p>}
+                {error && <PageFeedback title="Không thể tìm kiếm." description={error} onRetry={() => submitSearch(keyword)} />}
                 <Outlet context={{ submitSearch } satisfies DictionaryContext} />
             </div>
         </div>

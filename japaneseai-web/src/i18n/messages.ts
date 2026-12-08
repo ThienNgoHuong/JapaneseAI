@@ -475,7 +475,10 @@ export const messages: Record<string,string> = {
   "Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới.": "Your password has been reset. Sign in with your new password.",
   "Link không hợp lệ/đã hết hạn hoặc mật khẩu chưa đạt yêu cầu.": "The link is invalid or expired, or your password does not meet the requirements.",
   "Link không hợp lệ, đã dùng hoặc đã hết hạn. Hãy yêu cầu link mới.": "This link is invalid, already used or expired. Please request a new link.",
-  "Email hoặc mật khẩu chưa đúng, tài khoản chưa xác nhận email hoặc đang tạm khóa.": "The email or password is incorrect, your email is unconfirmed, or your account is temporarily locked."
+  "Email hoặc mật khẩu chưa đúng, tài khoản chưa xác nhận email hoặc đang tạm khóa.": "The email or password is incorrect, your email is unconfirmed, or your account is temporarily locked.",
+  "Không tải được nội dung": "Could not load this content",
+  "Tính năng đang được chuẩn bị": "This feature is being prepared",
+  "Trong lúc chờ, bạn có thể tra từ hoặc ôn tập bằng bộ thẻ của mình.": "In the meantime, look up words or practise with your own flashcards."
 }
 export const vietnameseLabels: Record<string,string> = {
   "Search": "Tìm kiếm",

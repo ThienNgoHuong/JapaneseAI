@@ -60,3 +60,13 @@ it('switches the signup UI and flag without losing form input', async () => {
   expect(screen.getByRole('heading',{name:'Bắt đầu học cùng OhlaJapa'})).toBeTruthy()
   expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('learner@example.test')
 })
+
+it('identifies a mismatched confirmation next to the field and preserves its value',async()=>{
+  mount('/signup');await screen.findByRole('heading',{level:1,name:'Bắt đầu học cùng OhlaJapa'})
+  fireEvent.change(screen.getByLabelText('Mật khẩu'),{target:{value:'Password!2026'}})
+  const confirm=screen.getByLabelText('Nhập lại mật khẩu') as HTMLInputElement
+  fireEvent.change(confirm,{target:{value:'OtherPassword!2026'}});fireEvent.blur(confirm)
+  expect(confirm.getAttribute('aria-invalid')).toBe('true')
+  expect(document.getElementById(confirm.getAttribute('aria-describedby')!)?.textContent).toBe('Hai mật khẩu chưa khớp.')
+  expect(confirm.value).toBe('OtherPassword!2026')
+})

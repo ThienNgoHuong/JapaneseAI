@@ -18,6 +18,8 @@ import AuthPages from './pages/AuthPages'
 import './App.css'
 import './components/AppShell.css'
 import './JapaneseTheme.css'
+import './styles/application.css'
+import './styles/details.css'
 
 export default function App() {
   return <MeaningLanguageProvider><AuthProvider><Routes>

@@ -19,6 +19,16 @@ hooks:
           timeout: 600
 ---
 
+## JapaneseAI application workflow
+
+For this repository, read `../../../../AGENTS.md` and `../../../DESIGN.md` relative to this skill directory first. They override generic advice in both UI skills. Shared tokens are `../../../src/styles/tokens.css`: do not overwrite them or replace the existing palette/font.
+
+Run ui-ux-pro-max first to decide information hierarchy, UX, accessibility and loading/empty/error behavior; use its datasets as recommendations only. Then use design-taste-frontend to implement components and layout following those decisions and existing tokens. If the skills conflict, token and UX decisions from Pro Max win; implementation belongs to Taste. Record the UX decisions before coding.
+
+This is an existing learning application: omit landing-page hero requirements, scroll animation, GSAP, palette/font dealers and the landing-page finish gate. Verify actual app routes, responsive behavior, keyboard interaction, states, tests and build. Preserve meaningful stroke-order and flashcard-flip interactions with reduced-motion support. Do not modify the kit's assets or scripts to affect checker results.
+
+
+
 # tasteskill 2.5
 
 Build the website a good company would ship: it says plainly what is sold, shows the real thing on

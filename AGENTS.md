@@ -78,12 +78,14 @@ IncludePersistence chỉ bật ghi fixtures trong tiến trình test, kiểm tra
 
 ## UI
 
-Với mọi việc liên quan giao diện, dùng skill [design-taste-frontend](japaneseai-web/.agents/skills/design-taste-frontend/SKILL.md).
+Quy trình UI bắt buộc: đọc [DESIGN.md](japaneseai-web/DESIGN.md) và [tokens.css](japaneseai-web/src/styles/tokens.css), sau đó dùng hai skill theo thứ tự:
 
-- Đường dẫn trong phần này tính từ repo root: đọc [DESIGN.md](japaneseai-web/DESIGN.md) và [tokens.css](japaneseai-web/src/styles/tokens.css) trước khi sửa UI.
-- Nếu cwd là `japaneseai-web`, hai đường dẫn tương ứng là `DESIGN.md` và `src/styles/tokens.css`.
-- Token màu/font/spacing/radius dùng chung nằm trong `tokens.css`, import một lần từ `japaneseai-web/src/main.tsx` trước `index.css`. Không khai báo lại palette trong `JapaneseTheme.css`.
-- Dùng token hiện có thay vì hardcode màu/font/spacing. Giữ nguyên media query, kích thước bố cục và override của component khi chỉ refactor token. Font-face và asset nguồn có thể giữ literal theo DESIGN.md.
+1. [ui-ux-pro-max](japaneseai-web/.agents/skills/ui-ux-pro-max/SKILL.md) phân tích và quyết định UX: phân cấp thông tin, layout đề xuất, accessibility và loading/empty/error. Chỉ tham khảo dữ liệu skill; không ghi đè tokens.css hoặc đổi palette/font.
+2. [design-taste-frontend](japaneseai-web/.agents/skills/design-taste-frontend/SKILL.md) viết/sửa component và bố cục triển khai theo quyết định UX, dùng token hiện có và tự kiểm tra trước bàn giao. Không dùng phần landing page: hero marketing, scroll animation, GSAP hoặc landing-page finish gate cho trang học/form.
+
+Ưu tiên khi mâu thuẫn: AGENTS.md và DESIGN.md → tokens hiện hữu + quyết định UX của ui-ux-pro-max → cách code/bố cục triển khai của design-taste-frontend. Không tạo design system thay thế từ skill. Ghi quyết định UX trước khi code; audit hiện tại ở `context/UI_UX_Review.md`.
+
+Đường dẫn trên tính từ repo root. Với cwd `japaneseai-web`, đọc `DESIGN.md`, `src/styles/tokens.css` và `.agents/skills/<skill>/SKILL.md`. Tokens import một lần từ main.tsx; không khai báo lại palette trong JapaneseTheme.css. Font-face và asset nguồn giữ literal theo DESIGN.md.
 
 ## Ngôn ngữ UI và nghĩa từ
 
