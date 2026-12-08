@@ -1,4 +1,4 @@
-﻿using JapaneseAI.BLL.Interfaces;
+using JapaneseAI.BLL.Interfaces;
 using JapaneseAI.DAL.Entities;
 using JapaneseAI.DAL.Repositories.Interfaces;
 
@@ -121,7 +121,7 @@ public class TatoebaImportService : ITatoebaImportService
                 sentence.Translations.Add(new ExampleTranslation
                     {
                         TatoebaId = vietnameseId,
-                        VietnameseText = vietnamese[vietnameseId]
+                        Text = vietnamese[vietnameseId], Language = "vie"
                     });
             }
 
@@ -148,6 +148,50 @@ public class TatoebaImportService : ITatoebaImportService
         }
 
         Console.WriteLine($"Hoàn tất! Đã import {imported:N0} câu Nhật.");
+    }
+
+    public async Task ImportEnglishAsync(string directoryPath, CancellationToken cancellationToken = default)
+    {
+        var englishPath = Path.Combine(directoryPath, "eng_sentences.tsv");
+        var linksPath = Path.Combine(directoryPath, "eng-jpn_links.tsv");
+        foreach (var path in new[] { englishPath, linksPath })
+            if (!File.Exists(path)) throw new FileNotFoundException("Missing Tatoeba export", path);
+        var japanese = await _repository.GetExistingTatoebaIdsAsync(cancellationToken);
+        var links = new Dictionary<int, HashSet<int>>();
+        using (var reader = new StreamReader(linksPath))
+        {
+            while (await reader.ReadLineAsync(cancellationToken) is { } line)
+            {
+                var parts = line.Split('\t');
+                if (parts.Length != 2 || !int.TryParse(parts[0], out var englishId) ||
+                    !int.TryParse(parts[1], out var japaneseId) || !japanese.Contains(japaneseId)) continue;
+                if (!links.TryGetValue(japaneseId, out var set)) links[japaneseId] = set = new();
+                set.Add(englishId);
+            }
+        }
+        // The official eng-jpn pair file is directional: English ID, Japanese ID.
+        var needed = links.Values.SelectMany(x => x).ToHashSet();
+        var english = new Dictionary<int, string>();
+        using (var reader = new StreamReader(englishPath))
+        {
+            while (await reader.ReadLineAsync(cancellationToken) is { } line)
+            {
+                var parts = line.Split('\t', 3);
+                if (parts.Length == 3 && parts[1] == "eng" && int.TryParse(parts[0], out var id) &&
+                    needed.Contains(id) && !string.IsNullOrWhiteSpace(parts[2])) english[id] = parts[2].Trim();
+            }
+        }
+        var changed = 0; var processed = 0;
+        foreach (var chunk in links.Chunk(BatchSize))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var batch = chunk.ToDictionary(x => x.Key,
+                x => x.Value.Where(english.ContainsKey).ToDictionary(id => id, id => english[id]));
+            changed += await _repository.UpsertEnglishAsync(batch, cancellationToken);
+            processed += chunk.Length;
+            Console.WriteLine($"TATOEBA English: sentences {processed:N0}/{links.Count:N0}; added/updated translations {changed:N0}");
+        }
+        Console.WriteLine($"TATOEBA English complete: {processed:N0} existing Japanese sentences; {changed:N0} added/updated translations.");
     }
 
     private static async Task<Dictionary<int, string>> LoadSentencesAsync(string filePath, CancellationToken cancellationToken)

@@ -12,7 +12,7 @@ function Preview() {const meanings=useMeaningLanguage(); return <p>{meanings({vi
 it('updates immediately and restores the preference after remount', () => {
   const tree=<MeaningLanguageProvider><MeaningLanguageSelect/><Preview/></MeaningLanguageProvider>
   const view=render(tree); expect(screen.getByText('ngày')).toBeTruthy()
-  fireEvent.change(screen.getByRole('combobox'),{target:{value:'en'}})
+  fireEvent.click(screen.getByRole('button',{name:'Ngôn ngữ'}));fireEvent.click(screen.getByRole('option',{name:'English'}))
   expect(screen.queryByText('ngày')).toBeNull();expect(screen.getByText('day')).toBeTruthy()
   view.unmount();render(tree);expect(screen.getByText('day')).toBeTruthy()
 })

@@ -1,3 +1,4 @@
+import { ActionLink } from './ActionButton'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { MeaningLanguageSelect } from './MeaningLanguage'
 import { useAuth } from './AuthContext'
@@ -6,11 +7,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
 const sections = [
+  { label: 'Góc học tập', path: '/dashboard', icon: 'dashboard' },
   { label: 'Search', path: '/dictionary', icon: 'search' },
   { label: 'Japanese Scripts', path: '/scripts', icon: 'scripts' },
   { label: 'Grammars', path: '/grammars', icon: 'grammar' },
   { label: 'Readings', path: '/readings', icon: 'reading' },
   { label: 'Flashcards', path: '/flashcards', icon: 'cards' },
+  { label: 'Sổ từ của tôi', path: '/notebook', icon: 'notebook' },
   { label: 'Quiz', path: '/quiz', icon: 'quiz' },
 ] as const
 
@@ -18,6 +21,8 @@ function Icon({ name }: { name: string }) {
   useUiLanguage();
 
   const paths: Record<string, ReactNode> = {
+    dashboard: <><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></>,
+    notebook: <><path d="M5 3h14v18l-7-4-7 4z"/></>,
     search: <><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.2 4.2" /></>,
     scripts: <text x="12" y="18" textAnchor="middle" fontSize="19" fill="currentColor" stroke="none">あ</text>,
     grammar: <><path d="M4 4.5h6a3 3 0 0 1 3 3V21a4.5 4.5 0 0 0-4-2H4zM13 7a3 3 0 0 1 3-2.5h4V19h-4a4 4 0 0 0-3 2" /><path d="M7 9h3M7 12h3M16 9h1M16 12h1" /></>,
@@ -40,7 +45,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const [logoutError,setLogoutError]=useState('')
   const [loggingOut,setLoggingOut]=useState(false)
   async function endSession(){if(loggingOut)return;setLoggingOut(true);setLogoutError('');try{await signOut()}catch{setLogoutError(t('Chưa đăng xuất được. Hãy thử lại.'))}finally{setLoggingOut(false)}}
-  const initials=(user?.displayName??'').trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase()
+  const initials=(user?.displayName??'G').trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase()
 
   const { pathname, search } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -92,7 +97,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
     <aside ref={sidebarRef} id="app-sidebar" className={`app-sidebar${menuOpen ? ' is-open' : ''}`}
       role={menuOpen ? 'dialog' : undefined} aria-modal={menuOpen || undefined} aria-label={t("Menu điều hướng")}>
       <div className="sidebar-brand-row">
-        <Link className="site-brand" to="/dictionary" aria-label={t("OhlaJapa — Trang chủ")} onClick={() => setMenuOpen(false)}>
+        <Link className="site-brand" to="/dashboard" aria-label={t("OhlaJapa — Trang chủ")} onClick={() => setMenuOpen(false)}>
           <span className="brand-mark" lang="ja" aria-hidden="true">あ</span>
           <span>OhlaJapa<span className="brand-subtitle">{t("Học tiếng Nhật mỗi ngày")}</span></span>
         </Link>
@@ -128,6 +133,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               </button>
             </div>
             {readingOpen && <ul id="reading-submenu" className="sidebar-submenu" aria-label={t("Các nguồn bài đọc")}>
+              <li><Link to="/readings/mine" aria-current={pathname==='/readings/mine'?'page':undefined} onClick={()=>setMenuOpen(false)}>{t('Bài đọc của tôi')}</Link></li>
               {readingItems.map(child => {
                 const selected = isReading && readingSource === child.source
                 return <li key={child.source}><Link to={`/readings?source=${child.source}`}
@@ -148,11 +154,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
           <small lang="ja">ひとつずつ、覚えよう。</small>
         </Link>
         <div className="sidebar-user" aria-label={t("Tài khoản đang đăng nhập")}>
-          <span className="user-avatar" role="img" aria-label={t("Ảnh đại diện {0}", [user?.displayName])}>{initials}</span>
-          <span className="user-details"><strong>{user?.displayName}</strong><span>{user?.roles.includes('Admin')?t('Admin'):t('Học viên')}</span></span>
+          <span className="user-avatar" role="img" aria-label={t("Ảnh đại diện {0}", [user?.displayName??t("Khách")])}>{initials}</span>
+          <span className="user-details"><strong>{user?.displayName??t("Khách")}</strong><span>{!user?t("Luyện thử"):user.roles.includes('Admin')?t('Admin'):t('Học viên')}</span></span>
         </div>
         {user?.roles.includes('Admin')&&<Link className="sidebar-admin" to="/admin/kanji-reviews">{t("Duyệt bản dịch Kanji")}</Link>}
-        <button className="sidebar-logout" disabled={loggingOut} onClick={()=>void endSession()}>{loggingOut?t('Đang đăng xuất…'):t('Đăng xuất')}</button>{logoutError&&<p className="sidebar-session-error" role="alert">{t(logoutError)}</p>}
+        {user?<button className="sidebar-logout" disabled={loggingOut} onClick={()=>void endSession()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5H5v14h4M14 8l4 4-4 4M9 12h9"/></svg>{loggingOut?t('Đang đăng xuất…'):t('Đăng xuất')}</button>:<ActionLink icon="login" className="sidebar-logout" to="/login">{t("Đăng nhập")}</ActionLink>}{logoutError&&<p className="sidebar-session-error" role="alert">{t(logoutError)}</p>}
         <p className="sidebar-note">{t("Mỗi ngày, thêm một điều mới.")}</p>
       </div>
     </aside>

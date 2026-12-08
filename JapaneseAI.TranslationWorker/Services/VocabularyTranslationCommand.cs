@@ -39,8 +39,7 @@ public static class VocabularyTranslationCommand
             var path = Path.GetFullPath(options.GetValueOrDefault("--report", "vocabulary-translations.jsonl"));
             if (apply && Environment.GetEnvironmentVariable("ENABLE_VOCABULARY_DB_WRITE") != "YES")
                 throw new InvalidOperationException("Apply requires ENABLE_VOCABULARY_DB_WRITE=YES.");
-            var config = new ConfigurationBuilder().AddJsonFile("appsettings.json", optional: true)
-                .AddEnvironmentVariables().Build();
+            var config = WorkerConfiguration.Load();
             var connectionString = config.GetConnectionString("DefaultConnection");
             if (string.IsNullOrWhiteSpace(connectionString))
                 throw new InvalidOperationException("Missing ConnectionStrings__DefaultConnection.");
@@ -75,9 +74,10 @@ public static class VocabularyTranslationCommand
     private static async Task<int> TranslateAsync(JapaneseAIDbContext db, string path,
         int after, int limit, int requestSize, int[]? senseIds, CancellationToken token)
     {
-        var key = Environment.GetEnvironmentVariable("GEMINI_API_KEY");
+        var settings = WorkerConfiguration.Load();
+        var key = WorkerConfiguration.ApiKey(settings);
         if (string.IsNullOrWhiteSpace(key)) throw new InvalidOperationException("Missing GEMINI_API_KEY.");
-        var model = Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
+        var model = WorkerConfiguration.Model(settings) ?? "gemini-3.5-flash-lite";
         var saved = await ReadReportAsync(path, token);
         var completed = saved.Select(e => e.SourceHash).ToHashSet(StringComparer.Ordinal);
         using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(2) };

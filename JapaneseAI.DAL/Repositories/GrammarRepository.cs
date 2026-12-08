@@ -5,16 +5,23 @@ using Microsoft.EntityFrameworkCore;
 
 namespace JapaneseAI.DAL.Repositories;
 
-public sealed class GrammarRepository(JapaneseAIDbContext db) : IGrammarRepository
+public sealed class GrammarRepository : IGrammarRepository
+
 {
+    private readonly JapaneseAIDbContext _db;
+    public GrammarRepository(JapaneseAIDbContext db)
+    {
+        _db = db;
+    }
+
     public Task<Dictionary<int, int>> LevelsAsync(CancellationToken token = default) =>
-        db.GrammarPoints.AsNoTracking().GroupBy(g => g.JlptLevel)
+        _db.GrammarPoints.AsNoTracking().GroupBy(g => g.JlptLevel)
             .Select(g => new { Level = g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Level, g => g.Count, token);
 
     public async Task<(List<GrammarPoint> Items, int Total)> SearchAsync(int? level, string query, int page, int pageSize,
         CancellationToken token = default)
     {
-        var points = db.GrammarPoints.AsNoTracking().AsQueryable();
+        var points = _db.GrammarPoints.AsNoTracking().AsQueryable();
         if (level.HasValue) points = points.Where(g => g.JlptLevel == level.Value);
         if (!string.IsNullOrWhiteSpace(query))
         {
@@ -29,5 +36,5 @@ public sealed class GrammarRepository(JapaneseAIDbContext db) : IGrammarReposito
     }
 
     public Task<GrammarPoint?> GetAsync(int id, CancellationToken token = default) =>
-        db.GrammarPoints.AsNoTracking().Include(g => g.Examples).SingleOrDefaultAsync(g => g.Id == id, token);
+        _db.GrammarPoints.AsNoTracking().Include(g => g.Examples).SingleOrDefaultAsync(g => g.Id == id, token);
 }

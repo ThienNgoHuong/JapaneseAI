@@ -6,6 +6,15 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using System.Text.Json;
 
+if (args.FirstOrDefault() == "--vocabulary-jlpt")
+{
+    Console.OutputEncoding = new System.Text.UTF8Encoding(false);
+    using var jlptStop = new CancellationTokenSource();
+    Console.CancelKeyPress += (_, e) => { e.Cancel = true; jlptStop.Cancel(); };
+    Environment.ExitCode = await VocabularyJlptCommand.RunAsync(args, jlptStop.Token);
+    return;
+}
+
 if (args.FirstOrDefault() == "--vocabulary")
 {
     Console.OutputEncoding = new System.Text.UTF8Encoding(false);
@@ -165,10 +174,7 @@ if (args.Contains("--verify-human-review-readonly", StringComparer.Ordinal))
 }
 
 
-var configuration = new ConfigurationBuilder()
-    .AddJsonFile("appsettings.json", optional: true)
-    .AddEnvironmentVariables()
-    .Build();
+var configuration = WorkerConfiguration.Load();
 
 var connectionString = configuration.GetConnectionString("DefaultConnection");
 int? previewKanjiId = null;
@@ -189,7 +195,7 @@ if (args.Length > 0 && args[0] == "--preview-kanji")
     }.ConnectionString;
 }
 
-var apiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY");
+var apiKey = WorkerConfiguration.ApiKey(configuration);
 if (string.IsNullOrWhiteSpace(apiKey))
 {
     Console.WriteLine("ERROR: GEMINI_API_KEY is missing.");
@@ -293,7 +299,7 @@ if (!string.IsNullOrWhiteSpace(maxAIReviewWritesText))
 Console.WriteLine(
     $"Maximum AI review writes: {maxAIReviewWrites}");
 
-var model = Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
+var model = WorkerConfiguration.Model(configuration) ?? "gemini-3.5-flash-lite";
 var enableDbWrite = !previewKanjiId.HasValue && GetWorkerSetting("ENABLE_DB_WRITE") == "YES";
 var enableBatchSave =
     GetWorkerSetting("ENABLE_BATCH_SAVE") == "YES";

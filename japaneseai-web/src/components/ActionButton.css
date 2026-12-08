@@ -1,0 +1,11 @@
+
+.action-button{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-8px);min-height:44px;max-width:100%;padding:var(--space-10px) var(--space-14px);border:1px solid var(--line);border-radius:var(--radius-9px);background:var(--surface);color:var(--ink);font:inherit;font-size:var(--font-size-14px);font-weight:var(--font-weight-500);line-height:var(--line-height-1-5);vertical-align:middle;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s,box-shadow .15s}
+.action-button .action-icon{width:19px;height:19px;flex:0 0 19px;pointer-events:none;color:inherit;stroke:currentColor}
+.action-label{min-width:0;overflow-wrap:anywhere}.action-button:not(:disabled):hover{background:var(--soft);border-color:var(--ink-soft);box-shadow:0 2px 0 var(--line)}
+.action-button.action-button--primary{background:var(--accent);color:var(--surface);border-color:var(--accent)}.action-button.action-button--primary:hover:not(:disabled){background:var(--ink);border-color:var(--ink)}
+.action-button.action-button--danger{color:var(--accent);background:var(--surface);border-color:var(--line)}.action-button.action-button--danger:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent)}
+.action-button.action-button--quiet{background:transparent;border-color:transparent;box-shadow:none;color:var(--ink-soft)}.action-button.action-button--quiet:hover{background:var(--soft)}
+.action-button:focus-visible{outline:2px solid var(--accent);outline-offset:var(--space-3px)}.action-button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}.action-button[aria-busy=true]{cursor:wait}.action-button .is-pending{animation:action-pulse .8s ease-in-out infinite alternate}
+@keyframes action-pulse{to{opacity:.35}}@media(prefers-reduced-motion:reduce){.action-button{transition:none}.action-button .is-pending{animation:none}}
+
+.action-button.action-button{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-8px)}.action-button.action-button>.action-icon{width:19px;height:19px;flex:0 0 19px}.action-button.action-button--quiet{min-height:40px}

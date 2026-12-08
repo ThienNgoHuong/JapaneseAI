@@ -1,3 +1,4 @@
+import ActionButton from './ActionButton'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { useEffect, useId, useRef, useState } from 'react'
 import { getKanaStrokes, type KanaStrokeData } from '../api/kanaStrokeApi'
@@ -70,7 +71,7 @@ function Writing({ symbol }: { symbol: string }) {
   return <section className="kana-writing" aria-label={t("Cách viết {0}", [symbol])} aria-busy={pending}>
     <h3>{t("Cách viết · 書き順")}</h3>
     {pending && <LoadingSpinner label={t("Đang tải nét viết…")} />}
-    {!pending && result.error && <div role="alert"><p>{t(result.error)}</p><button onClick={() => setRetry(value => value + 1)}>{t("Tải lại cách viết")}</button></div>}
+    {!pending && result.error && <div role="alert"><p>{t(result.error)}</p><ActionButton icon="retry" onClick={() => setRetry(value => value + 1)}>{t("Tải lại cách viết")}</ActionButton></div>}
     {!pending && result.data && <Player key={symbol} data={result.data} />}
     <details className="kana-writing-source"><summary>{t("Nguồn nét viết")}</summary><a href="https://github.com/parsimonhi/animCJK" target="_blank" rel="noreferrer">AnimCJK · FM-SH ↗</a><a href="/kana-strokes/LGPL-3.0.txt" target="_blank" rel="noreferrer">LGPL 3.0+</a><a href={`/kana-strokes/original/${symbol.codePointAt(0)}.svg`} target="_blank" rel="noreferrer">{t("SVG nguồn ↗")}</a></details>
   </section>

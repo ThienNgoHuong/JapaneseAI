@@ -7,7 +7,8 @@ import KanjiDetailPage from './pages/KanjiDetailPage'
 import KanjiReviewAdminPage from './pages/KanjiReviewAdminPage'
 import DictionaryLayout from './components/DictionaryLayout'
 import AppShell from './components/AppShell'
-import EmptySectionPage from './pages/EmptySectionPage'
+import NotebookProvider from './components/NotebookComposer'
+import { DashboardPage, NotebookPage, MyReadingsPage, SrsReviewPage, QuizSetupPage, QuizSessionPage } from './pages/LearningPages'
 import { GrammarListPage, GrammarDetailPage } from './pages/GrammarPages'
 import { ReadingListPage, ReadingDetailPage } from './pages/ReadingPages'
 import ScriptsPage from './pages/ScriptsPages'
@@ -24,28 +25,29 @@ import './styles/details.css'
 export default function App() {
   return <MeaningLanguageProvider><AuthProvider><Routes>
       {['login','signup','check-email','confirm-email','forgot-password','reset-password'].map(path=><Route key={path} path={'/'+path} element={<AuthPages/>}/>)}
+      <Route element={<PublicScriptsLayout/>}><Route path="/scripts" element={<Navigate to="/scripts/hiragana" replace />}/><Route path="/scripts/:script" element={<ScriptsPage/>}/></Route>
       <Route element={<RequireAuth/>}><Route element={<LearningLayout/>}>
-      <Route path="/" element={<Navigate to="/dictionary" replace />} />
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route element={<DictionaryLayout />}>
         <Route path="/dictionary" element={<DictionaryPage />} />
         <Route path="/dictionary/:id" element={<VocabularyDetailPage />} />
         <Route path="/kanji" element={<KanjiPage />} />
         <Route path="/kanji/:literal" element={<KanjiDetailPage />} />
       </Route>
-      <Route path="/scripts" element={<Navigate to="/scripts/hiragana" replace />} />
-      <Route path="/scripts/:script" element={<ScriptsPage />} />
       <Route path="/grammars" element={<GrammarListPage />} />
       <Route path="/grammars/:id" element={<GrammarDetailPage />} />
-      <Route path="/readings" element={<ReadingListPage />} />
+      <Route path="/dashboard" element={<DashboardPage/>}/><Route path="/notebook" element={<NotebookPage/>}/><Route path="/readings/mine" element={<MyReadingsPage/>}/><Route path="/readings" element={<ReadingListPage />} />
       <Route path="/readings/:id" element={<ReadingDetailPage />} />
-      <Route path="/flashcards" element={<FlashcardDecksPage />} />
+      <Route path="/flashcards/review" element={<SrsReviewPage/>}/><Route path="/flashcards/:id/review" element={<SrsReviewPage/>}/><Route path="/flashcards" element={<FlashcardDecksPage />} />
       <Route path="/flashcards/:id" element={<FlashcardDeckPage />} />
       <Route path="/flashcards/:id/study" element={<FlashcardStudyPage />} />
-      <Route path="/quiz" element={<EmptySectionPage title="Quiz" />} />
+      <Route path="/quiz" element={<QuizSetupPage/>}/><Route path="/quiz/:id" element={<QuizSessionPage/>}/>
       <Route element={<RequireAdmin/>}><Route path="/admin/kanji-reviews" element={<KanjiReviewAdminPage />} /></Route>
-      <Route path="*" element={<Navigate to="/dictionary" replace />} />
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Route></Route>
     </Routes></AuthProvider></MeaningLanguageProvider>
 }
 
-function LearningLayout(){const {user}=useAuth();return <FlashcardProvider key={user!.id}><AppShell><Outlet/></AppShell></FlashcardProvider>}
+function LearningLayout(){const {user}=useAuth();return <FlashcardProvider key={user!.id}><NotebookProvider><AppShell><Outlet/></AppShell></NotebookProvider></FlashcardProvider>}
+
+function PublicScriptsLayout(){return <AppShell><Outlet/></AppShell>}

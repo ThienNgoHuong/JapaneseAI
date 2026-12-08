@@ -6,17 +6,28 @@ namespace JapaneseAI.Api.Controllers;
 
 [ApiController]
 [Route("api/readings")]
-public sealed partial class ReadingsController(IReadingService service,
-    IConfiguration configuration, IWebHostEnvironment environment) : ControllerBase
+public sealed partial class ReadingsController : ControllerBase
+
 {
+    private readonly IReadingService _service;
+    private readonly IConfiguration _configuration;
+    private readonly IWebHostEnvironment _environment;
+    public ReadingsController(IReadingService service,
+    IConfiguration configuration, IWebHostEnvironment environment)
+    {
+        _service = service;
+        _configuration = configuration;
+        _environment = environment;
+    }
+
     [HttpGet("sources")]
-    public async Task<IActionResult> Sources(CancellationToken token) => Ok(await service.SourcesAsync(token));
+    public async Task<IActionResult> Sources(CancellationToken token) => Ok(await _service.SourcesAsync(token));
 
     [HttpGet]
     public async Task<IActionResult> Search([FromQuery] string? source, [FromQuery] string? q, [FromQuery] string? length,
         [FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken token = default)
     {
-        try { return Ok(await service.SearchAsync(source, q, length, page, pageSize, token)); }
+        try { return Ok(await _service.SearchAsync(source, q, length, page, pageSize, token)); }
         catch (ArgumentException e) { return BadRequest(new { message = e.Message }); }
     }
 
@@ -24,7 +35,7 @@ public sealed partial class ReadingsController(IReadingService service,
     public async Task<IActionResult> Get(int id, CancellationToken token)
     {
         if (id <= 0) return BadRequest();
-        var result = await service.GetAsync(id, token);
+        var result = await _service.GetAsync(id, token);
         return result is null ? NotFound() : Ok(result);
     }
 
@@ -36,13 +47,13 @@ public sealed partial class ReadingsController(IReadingService service,
     public async Task<IActionResult> Media(int id, string variant, CancellationToken token)
     {
         if (variant is not ("original" or "thumbnail")) return NotFound();
-        var media = await service.MediaAsync(id,variant,token);
+        var media = await _service.MediaAsync(id,variant,token);
         if (media is null) return NotFound();
         var key = media.StorageKey;
         if (!StoragePattern().IsMatch(key)) return NotFound();
-        var repoRoot = Directory.Exists(Path.Combine(environment.ContentRootPath, "JapaneseAI.DAL"))
-            ? environment.ContentRootPath : Path.GetFullPath(Path.Combine(environment.ContentRootPath, ".."));
-        var root = configuration["Reading:MediaRoot"] ?? Path.Combine(repoRoot, "data", "reading-media");
+        var repoRoot = Directory.Exists(Path.Combine(_environment.ContentRootPath, "JapaneseAI.DAL"))
+            ? _environment.ContentRootPath : Path.GetFullPath(Path.Combine(_environment.ContentRootPath, ".."));
+        var root = _configuration["Reading:MediaRoot"] ?? Path.Combine(repoRoot, "data", "reading-media");
         var path = Path.Combine(Path.GetFullPath(root), key.Replace('/', Path.DirectorySeparatorChar));
         if (!System.IO.File.Exists(path)) return NotFound();
         var contentType = media.ContentType;

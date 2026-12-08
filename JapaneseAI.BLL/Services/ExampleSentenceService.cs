@@ -1,4 +1,4 @@
-﻿using JapaneseAI.BLL.DTOs;
+using JapaneseAI.BLL.DTOs;
 using JapaneseAI.BLL.Interfaces;
 using JapaneseAI.DAL.Repositories.Interfaces;
 using System.Text;
@@ -8,6 +8,10 @@ namespace JapaneseAI.BLL.Services
 {
     public class ExampleSentenceService : IExampleSentenceService
     {
+        private static List<string> Translations(JapaneseAI.DAL.Entities.ExampleSentence sentence, string language) =>
+            sentence.Translations.Where(t => t.Language == language && !string.IsNullOrWhiteSpace(t.Text))
+                .OrderBy(t => t.TatoebaId).Select(t => t.Text.Trim()).Distinct().ToList();
+
         private readonly IExampleSentenceRepository _repository;
 
         public ExampleSentenceService(IExampleSentenceRepository repository)
@@ -55,11 +59,8 @@ namespace JapaneseAI.BLL.Services
 
                     JapaneseText = s.JapaneseText,
 
-                    VietnameseTranslations = s.Translations
-                        .OrderBy(t => t.TatoebaId)
-                        .Select(t => t.VietnameseText)
-                        .Distinct()
-                        .ToList(),
+                    VietnameseTranslations = Translations(s, "vie"),
+                    EnglishTranslations = Translations(s, "eng"),
 
                     MatchedText = matchedText,
                     Furigana = string.IsNullOrWhiteSpace(s.FuriganaJson)

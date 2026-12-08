@@ -4,11 +4,18 @@ using JapaneseAI.DAL.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 namespace JapaneseAI.DAL.Repositories;
 
-public sealed class KanjiStudyRepository(JapaneseAIDbContext db) : IKanjiStudyRepository
+public sealed class KanjiStudyRepository : IKanjiStudyRepository
+
 {
+    private readonly JapaneseAIDbContext _db;
+    public KanjiStudyRepository(JapaneseAIDbContext db)
+    {
+        _db = db;
+    }
+
     public async Task<KanjiStudyDatabasePage> PageAsync(int level, string query, string sort, int offset, int limit, CancellationToken token)
     {
-        var all = db.Kanjis.AsNoTracking();
+        var all = _db.Kanjis.AsNoTracking();
         var counts = await all.GroupBy(k => k.JlptLevel >= 1 && k.JlptLevel <= 5 ? k.JlptLevel.Value : 0)
             .Select(g => new { Level = g.Key, Count = g.Count() }).ToDictionaryAsync(x => x.Level, x => x.Count, token);
         var filtered = level == 0
@@ -34,7 +41,7 @@ public sealed class KanjiStudyRepository(JapaneseAIDbContext db) : IKanjiStudyRe
     {
         // Search all JMdict written forms, including forms different from the primary Word.
         var priority = JmdictKanjiPriorities.For(literal).Select((id, index) => (id, index)).ToDictionary(x => x.id, x => x.index);
-        var candidates = await db.Vocabularies.AsNoTracking()
+        var candidates = await _db.Vocabularies.AsNoTracking()
             .Where(v => v.Word.Contains(literal) || v.KanjiForms.Any(f => f.Text.Contains(literal)))
             .Select(v => new { v.Id, v.JmdictEntryId, v.JlptLevel, Length = v.Word.Length }).ToListAsync(token);
         // Keep the source priority order; no LLM calls and no changes to the running vocabulary worker.
@@ -42,7 +49,7 @@ public sealed class KanjiStudyRepository(JapaneseAIDbContext db) : IKanjiStudyRe
             .ThenBy(v => v.JlptLevel == null).ThenByDescending(v => v.JlptLevel)
             .ThenBy(v => v.Length).ThenBy(v => v.Id).Skip(offset).Take(limit + 1).Select(v => v.Id).ToArray();
         var selected = ids.Take(limit).ToArray();
-        var rows = await db.Vocabularies.AsNoTracking().Where(v => selected.Contains(v.Id))
+        var rows = await _db.Vocabularies.AsNoTracking().Where(v => selected.Contains(v.Id))
             .Include(v => v.KanjiForms).Include(v => v.Readings)
             .Include(v => v.Senses).ThenInclude(s => s.Glosses).AsSplitQuery().ToListAsync(token);
         return (rows.OrderBy(v => Array.IndexOf(selected, v.Id)).ToList(), ids.Length > limit);

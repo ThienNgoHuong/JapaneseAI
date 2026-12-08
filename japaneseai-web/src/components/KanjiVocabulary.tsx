@@ -1,3 +1,4 @@
+import ActionButton from './ActionButton'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { useMeaningLanguage } from './MeaningLanguage'
 import { useEffect, useState } from 'react'
@@ -30,9 +31,9 @@ function Words({ literal }: { literal: string }) {
       <div><p>{meanings(word).join('; ') || t('Chưa có nghĩa')}</p></div>
     </Link>)}</div>
     {pending && <LoadingSpinner label={t("Đang tải từ vựng…")} />}
-    {!pending && result.error && <div role="alert"><p>{t(result.error)}</p><button onClick={() => setRetry(value => value + 1)}>{t("Thử lại từ vựng")}</button></div>}
+    {!pending && result.error && <div role="alert"><p>{t(result.error)}</p><ActionButton icon="retry" onClick={() => setRetry(value => value + 1)}>{t("Thử lại từ vựng")}</ActionButton></div>}
     {!pending && !result.error && !result.items.length && <p>{t("Chưa tìm thấy từ vựng chứa chữ này.")}</p>}
-    {!pending && !result.error && result.hasMore && <button className="kanji-vocabulary-more" onClick={() => setOffset(result.items.length)}>{t("Xem thêm từ vựng")}</button>}
+    {!pending && !result.error && result.hasMore && <ActionButton icon="next" className="kanji-vocabulary-more" onClick={() => setOffset(result.items.length)}>{t("Xem thêm từ vựng")}</ActionButton>}
   </section>
 }
 export default function KanjiVocabulary({ literal }: { literal: string }) {

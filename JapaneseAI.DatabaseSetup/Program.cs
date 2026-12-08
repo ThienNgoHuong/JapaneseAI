@@ -16,7 +16,21 @@ var test=config.TryGetProperty("TestConnection",out var testValue)?testValue.Get
 if(new NpgsqlConnectionStringBuilder(main).Database!="japanese_ai_db"||new NpgsqlConnectionStringBuilder(test).Database!="japanese_ai_test_db")throw new InvalidOperationException("Expected named local main/test databases. No writes performed.");
 JapaneseAIDbContext Db(string value)=>new(new DbContextOptionsBuilder<JapaneseAIDbContext>().UseNpgsql(value,o=>o.MigrationsHistoryTable("__JapaneseAIMigrationsHistory")).Options);
 try{
-    if(args.Contains("--inspect")){
+    if(args.Contains("--tatoeba-status")){
+        foreach(var value in new[]{main,test}){
+            await using var connection=new NpgsqlConnection(value);await connection.OpenAsync();
+            await using var command=new NpgsqlCommand("""
+                SELECT json_build_object(
+                  'sentences', (SELECT count(*) FROM "ExampleSentences"),
+                  'furigana', (SELECT count(*) FROM "ExampleSentences" WHERE "FuriganaJson" IS NOT NULL),
+                  'indices', (SELECT count(*) FROM "ExampleSentenceIndices"),
+                  'vietnamese', (SELECT count(*) FROM "ExampleTranslations" WHERE "Language"='vie'),
+                  'english', (SELECT count(*) FROM "ExampleTranslations" WHERE "Language"='eng'),
+                  'sentencesWithEnglish', (SELECT count(DISTINCT "ExampleSentenceId") FROM "ExampleTranslations" WHERE "Language"='eng'))::text
+                """,connection);
+            Console.WriteLine(connection.Database+": "+await command.ExecuteScalarAsync());
+        }
+    }else if(args.Contains("--inspect")){
         foreach(var value in new[]{main,test}){await using var db=Db(value);await db.Database.OpenConnectionAsync();Console.WriteLine("SCHEMA "+db.Database.GetDbConnection().Database);await Verify(db,allowMissing:true);}
     }else if(args.Contains("--merge-test-into-main")&&args.Contains("--apply")){
         var backup=await Backup(root,main,test);Console.WriteLine("BACKUP verified: "+Path.GetFileName(backup));

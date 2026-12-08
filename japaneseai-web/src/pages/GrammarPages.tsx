@@ -1,3 +1,4 @@
+import ActionButton, { ActionLink } from '../components/ActionButton'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import LoadingSpinner from '../components/LoadingSpinner'
 import { FlashcardButton } from '../components/FlashcardComposer'
@@ -23,7 +24,7 @@ function SearchForm({ query, onSubmit }: { query: string; onSubmit: (q: string) 
     <label htmlFor="grammar-query">{t("Tìm ngữ pháp")}</label>
     <div><input id="grammar-query" type="search" value={value} maxLength={100}
       placeholder={t("Mẫu ngữ pháp, romaji hoặc nghĩa tiếng Anh…")} onChange={e => setValue(e.target.value)} />
-      <button type="submit">{t("Tìm kiếm")}</button></div>
+      <ActionButton icon="search" type="submit">{t("Tìm kiếm")}</ActionButton></div>
   </form>
 }
 
@@ -64,7 +65,7 @@ export function GrammarListPage() {
     </nav>
     <SearchForm key={`${query}:${page}:${level}`} query={query} onSubmit={q => setParams(url(level, 1, q))} />
     {loading && <LoadingSpinner className="grammar-loading-indicator" label={t("Đang tải ngữ pháp…")} />}
-    {!loading && result.error && <div className="grammar-feedback" role="alert"><p>{t(result.error)}</p><button onClick={() => setRetry(r => r + 1)}>{t("Thử lại")}</button></div>}
+    {!loading && result.error && <div className="grammar-feedback" role="alert"><p>{t(result.error)}</p><ActionButton icon="retry" onClick={() => setRetry(r => r + 1)}>{t("Thử lại")}</ActionButton></div>}
     {data && <>
       <div className="grammar-results-heading"><h2>{t("Ngữ pháp JLPT N")}{level}</h2><span>{data.totalCount} {t("kết quả")}</span></div>
       {data.items.length === 0 ? <div className="grammar-feedback"><h3>{t("Chưa có kết quả phù hợp")}</h3><p>{t("Thử một mẫu ngữ pháp hoặc từ khóa khác.")}</p></div> :
@@ -74,9 +75,9 @@ export function GrammarListPage() {
           <div className="grammar-card-bottom"><span>{point.exampleCount} {t("ví dụ")}</span><span aria-hidden="true">{t("Khám phá bài học ↗")}</span></div>
         </Link>)}</div>}
       <nav className="grammar-pagination" aria-label={t("Phân trang ngữ pháp")}>
-        <button disabled={page <= 1} onClick={() => setParams(url(level, page - 1))}>{t("← Trước")}</button>
+        <ActionButton icon="back" disabled={page <= 1} onClick={() => setParams(url(level, page - 1))}>{t("← Trước")}</ActionButton>
         <span>{t("Trang")} {page} / {Math.max(1, data.totalPages)}</span>
-        <button disabled={page >= data.totalPages} onClick={() => setParams(url(level, page + 1))}>{t("Tiếp →")}</button>
+        <ActionButton icon="next" disabled={page >= data.totalPages} onClick={() => setParams(url(level, page + 1))}>{t("Tiếp →")}</ActionButton>
       </nav>
     </>}
     <Attribution />
@@ -103,16 +104,16 @@ export function GrammarDetailPage() {
   const data = !loading ? result.data : undefined
   const back = `/grammars${location.search || `?level=${data?.jlptLevel ?? 5}`}`
   return <main id="main-content" className="container grammar-page grammar-detail" tabIndex={-1}>
-    <Link className="grammar-back" to={back}>{t("← Danh sách ngữ pháp")}</Link>
+    <ActionLink icon="back" className="grammar-back" to={back}>{t("← Danh sách ngữ pháp")}</ActionLink>
     {loading && <LoadingSpinner className="grammar-loading-indicator" label={t("Đang tải bài ngữ pháp…")} />}
-    {!loading && result.error && <div className="grammar-feedback" role="alert"><p>{t(result.error)}</p><button onClick={() => setRetry(r => r + 1)}>{t("Thử lại")}</button></div>}
+    {!loading && result.error && <div className="grammar-feedback" role="alert"><p>{t(result.error)}</p><ActionButton icon="retry" onClick={() => setRetry(r => r + 1)}>{t("Thử lại")}</ActionButton></div>}
     {data && <article className="grammar-article">
       <header className="grammar-article-heading"><span className="grammar-level-badge">JLPT N{data.jlptLevel}</span>
         <h1 lang="ja">{data.title}</h1><p>{data.shortExplanation}</p><FlashcardButton draft={{front:data.title,back:data.longExplanation||data.shortExplanation,example:data.examples[0]?.japanese??'',notes:t("Cấu trúc: {0}", [data.formation]),sourceKind:'grammar',sourceId:String(data.id),sourceLabel:data.title}}>{t("＋ Thêm flashcard")}</FlashcardButton></header>
       <section><h2>{t("Cấu trúc")}</h2><div className="grammar-formation">{data.formation}</div></section>
       <section><h2>{t("Giải thích")}</h2><p className="grammar-explanation">{data.longExplanation}</p></section>
       <section><div className="grammar-example-heading"><h2>{t("Ví dụ")} <span>({data.examples.length})</span></h2>
-        <button type="button" aria-pressed={showRomaji} onClick={() => setShowRomaji(value => !value)}>{showRomaji ? t('Ẩn romaji') : t('Hiện romaji')}</button></div>
+        <ActionButton icon={showRomaji?'eyeOff':'eye'} type="button" aria-pressed={showRomaji} onClick={() => setShowRomaji(value => !value)}>{showRomaji ? t('Ẩn romaji') : t('Hiện romaji')}</ActionButton></div>
         <ol className="grammar-examples">{data.examples.map((example, index) => <li key={example.id}>
           <span className="grammar-example-number">{String(index + 1).padStart(2, '0')}</span><div>
             <p className="grammar-japanese" lang="ja">{example.japanese}</p>

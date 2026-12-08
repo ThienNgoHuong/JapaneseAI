@@ -282,10 +282,10 @@ describe('Dictionary navigation', () => {
         expect(vi.mocked(searchKanji).mock.calls.every(([q]) => q === '学校')).toBe(true)
     })
 
-    it('resets an unsubmitted draft when the home link navigates to the same default page', async () => {
+    it('resets an unsubmitted draft when Search navigates to the same default page', async () => {
         const router = mount('/dictionary')
         edit('学校')
-        fireEvent.click(screen.getByRole('link', { name: 'OhlaJapa — Trang chủ' }))
+        fireEvent.click(screen.getByRole('link', { name: 'Tìm kiếm', exact: true }))
         await waitFor(() => expect(input().value).toBe(''))
         expect(router.state.location.pathname).toBe('/dictionary')
         expect(query(router)).toBeNull()

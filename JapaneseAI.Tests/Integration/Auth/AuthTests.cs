@@ -102,7 +102,11 @@ public sealed class AuthTests:IAsyncLifetime
     {
         var f=Factory();using var client=Client(f);
         client.DefaultRequestHeaders.Add("Cookie","JapaneseAI.FlashcardProfile="+Guid.NewGuid());
-        foreach(var url in new[]{"/api/flashcards/decks","/api/scripts/hiragana","/api/vocabularies/search?keyword=test"})Assert.Equal(HttpStatusCode.Unauthorized,(await client.GetAsync(url)).StatusCode);
+        foreach(var url in new[]{"/api/me/writing-practice/progress","/api/flashcards/decks","/api/scripts/hiragana","/api/vocabularies/search?keyword=test"})Assert.Equal(HttpStatusCode.Unauthorized,(await client.GetAsync(url)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK,(await client.GetAsync("/api/scripts/kana/hiragana")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK,(await client.GetAsync("/api/kanji-study?level=5&limit=1")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized,(await client.PostAsJsonAsync("/api/me/writing-practice/attempts",new {operationId=Guid.NewGuid(),script="kanji",symbol="日",mode="trace",durationSeconds=1,strokeAttempts=1,hints=0})).StatusCode);
+
         Assert.Equal(HttpStatusCode.BadRequest,(await client.PostAsJsonAsync("/api/auth/register",new{email="missing@example.test",password=Password,displayName="QA"})).StatusCode);
     }
     [AuthDatabaseFact]public async Task InvalidExpiredAndReusedConfirmationAreRejected()
@@ -148,6 +152,26 @@ public sealed class AuthTests:IAsyncLifetime
         Assert.Equal(HttpStatusCode.Accepted,(await Post(client,"/api/auth/resend-confirmation",new{email})).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized,(await Post(client,"/api/auth/login",new{email,password=Password})).StatusCode);
     }
+    [AuthDatabaseFact]public async Task WritingEndpointSavesWithAuthenticatedPostAndCsrf()
+    {
+        var factory=Factory();using var client=Client(factory);var email=await Register(factory,client);
+        Assert.Equal(HttpStatusCode.OK,(await Post(client,"/api/auth/login",new{email,password=Password})).StatusCode);
+        var me=await client.GetFromJsonAsync<JsonElement>("/api/auth/me");var owner=me.GetProperty("id").GetGuid();
+        using var scope=factory.Services.CreateScope();var db=scope.ServiceProvider.GetRequiredService<JapaneseAIDbContext>();
+        var added=!await db.Kanjis.AnyAsync(x=>x.Literal=="書");var fixture=new Kanji{Literal="書"};if(added){db.Kanjis.Add(fixture);await db.SaveChangesAsync();}
+        try{
+            var input=new{operationId=Guid.NewGuid(),script="kanji",symbol="書",mode="trace",durationSeconds=8,strokeAttempts=10,hints=1};
+            var response=await Post(client,"/api/me/writing-practice/attempts",input);
+            Assert.Equal(HttpStatusCode.OK,response.StatusCode);
+            var saved=await response.Content.ReadFromJsonAsync<JsonElement>();Assert.Equal("書",saved.GetProperty("symbol").GetString());
+            var retry=await Post(client,"/api/me/writing-practice/attempts",input);Assert.Equal(HttpStatusCode.OK,retry.StatusCode);
+            Assert.Equal(saved.GetProperty("id").GetGuid(),(await retry.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid());
+            var progress=await client.GetFromJsonAsync<JsonElement>("/api/me/writing-practice/progress?script=kanji");Assert.Equal(1,progress.GetProperty("attempts").GetInt32());
+        }finally{
+            db.ChangeTracker.Clear();await db.Set<WritingAttempt>().Where(x=>x.OwnerId==owner).ExecuteDeleteAsync();await db.Set<StudyActivity>().Where(x=>x.OwnerId==owner).ExecuteDeleteAsync();await db.Set<LearningSettings>().Where(x=>x.OwnerId==owner).ExecuteDeleteAsync();if(added)await db.Kanjis.Where(x=>x.Id==fixture.Id).ExecuteDeleteAsync();
+        }
+    }
+
     public async Task DisposeAsync()
     {
         foreach(var factory in factories){

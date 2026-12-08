@@ -1,3 +1,4 @@
+import ActionButton from './ActionButton'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
@@ -26,7 +27,7 @@ export function RequireAuth(){
 
   const {user,loading,error,retry}=useAuth();const location=useLocation()
   if(loading)return <main className="auth-status"><LoadingSpinner label={t("Đang kiểm tra đăng nhập…")}/></main>
-  if(error)return <main className="auth-status"><p role="alert">{t(error)}</p><button onClick={retry}>{t("Thử lại")}</button></main>
+  if(error)return <main className="auth-status"><p role="alert">{t(error)}</p><ActionButton icon="retry" onClick={retry}>{t("Thử lại")}</ActionButton></main>
   if(!user)return <Navigate to={`/login?returnUrl=${encodeURIComponent(location.pathname+location.search)}`} replace/>
   return <Outlet/>
 }

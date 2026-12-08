@@ -1,4 +1,4 @@
-param([ValidateSet('Unit','Integration','All')][string]$Category='Unit',[switch]$IncludePersistence)
+param([ValidateSet('Unit','Integration','All')][string]$Category='Unit',[switch]$IncludePersistence,[ValidateSet('Debug','Release')][string]$Configuration='Debug')
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'configuration.ps1')
 $root=Split-Path $PSScriptRoot -Parent
@@ -16,7 +16,7 @@ try {
         $env:JAPANESEAI_VOCABULARY_TEST_CONNECTION=$env:JAPANESEAI_TEST_CONNECTION
         $env:JAPANESEAI_REVIEW_TEST_CONNECTION=$env:JAPANESEAI_TEST_CONNECTION
     }
-    $arguments=@('test',(Join-Path $root 'JapaneseAI.Tests/JapaneseAI.Tests.csproj'),'--nologo','-v','quiet')
+    $arguments=@('test',(Join-Path $root 'JapaneseAI.Tests/JapaneseAI.Tests.csproj'),'--nologo','--configuration',$Configuration,'-v','quiet')
     if($Category -ne 'All'){$arguments+=@('--filter',"Category=$Category")}
     & dotnet @arguments
     if($LASTEXITCODE -ne 0){throw 'Tests failed.'}

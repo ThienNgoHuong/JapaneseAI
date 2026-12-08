@@ -1,4 +1,4 @@
-﻿using JapaneseAI.DAL.Context;
+using JapaneseAI.DAL.Context;
 using JapaneseAI.DAL.Entities;
 using JapaneseAI.DAL.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +26,33 @@ namespace JapaneseAI.DAL.Repositories
                 .ToListAsync(cancellationToken);
 
             return ids.ToHashSet();
+        }
+
+        public async Task<int> UpsertEnglishAsync(IReadOnlyDictionary<int, Dictionary<int, string>> translations, CancellationToken cancellationToken = default)
+        {
+            // Only enrich existing Japanese sentences; preserve text, indices, furigana and Vietnamese.
+            var ids = translations.Keys.ToArray();
+            var sentences = await _context.ExampleSentences.Where(s => ids.Contains(s.TatoebaId))
+                .Include(s => s.Translations).ToListAsync(cancellationToken);
+            var changed = 0;
+            foreach (var sentence in sentences)
+            foreach (var (id, text) in translations[sentence.TatoebaId])
+            {
+                var existing = sentence.Translations.SingleOrDefault(t => t.TatoebaId == id);
+                if (existing is null)
+                {
+                    sentence.Translations.Add(new ExampleTranslation { TatoebaId = id, Text = text, Language = "eng" });
+                    changed++;
+                }
+                else if (existing.Language == "eng" && existing.Text != text)
+                {
+                    existing.Text = text;
+                    changed++;
+                }
+            }
+            await _context.SaveChangesAsync(cancellationToken);
+            _context.ChangeTracker.Clear();
+            return changed;
         }
 
         public async Task SaveBatchAsync(List<ExampleSentence> sentences, CancellationToken cancellationToken = default)

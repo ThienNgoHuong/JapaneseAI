@@ -26,7 +26,7 @@ try{
  const locale=process.argv.find(a=>a.startsWith('--locale='))?.slice(9)||'vi'
  await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('ohlajapa.meaning-language','${locale==='en'?'en':'vi'}')`})
  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
- const routes=[['login','/login'],['signup','/signup'],['check-email','/check-email?email=qa@example.test'],['confirm-email','/confirm-email?email=qa@example.test&token=qa'],['forgot','/forgot-password'],['reset','/reset-password?email=qa@example.test&token=qa'],['search','/dictionary'],['vocabulary','/dictionary/1?q=日本語'],['kanji-library','/kanji'],['kanji-detail','/kanji/学?q=学校'],['hiragana','/scripts/hiragana'],['katakana','/scripts/katakana'],['scripts-kanji','/scripts/kanji'],['grammar-list','/grammars'],['grammar-detail','/grammars/1'],['reading-aozora','/readings?source=aozora'],['reading-agency','/readings?source=digital-agency'],['reading-wikipedia','/readings?source=wikipedia'],['reading-detail','/readings/1'],['flashcards','/flashcards'],['deck','/flashcards/qa-deck'],['study','/flashcards/qa-deck/study'],['quiz','/quiz'],['admin','/admin/kanji-reviews'],['empty','/flashcards?qaState=empty'],['error','/dictionary/1?qaState=error'],['loading','/grammars?qaState=loading']]
+ const routes=[['notebook-empty','/notebook?qaState=empty'],['dashboard','/dashboard'],['notebook','/notebook'],['my-readings','/readings/mine'],['srs','/flashcards/review'],['quiz-session','/quiz/qa-quiz'],['login','/login'],['signup','/signup'],['check-email','/check-email?email=qa@example.test'],['confirm-email','/confirm-email?email=qa@example.test&token=qa'],['forgot','/forgot-password'],['reset','/reset-password?email=qa@example.test&token=qa'],['search','/dictionary'],['vocabulary','/dictionary/1?q=日本語'],['kanji-library','/kanji'],['kanji-detail','/kanji/学?q=学校'],['hiragana','/scripts/hiragana'],['katakana','/scripts/katakana'],['scripts-kanji','/scripts/kanji'],['grammar-list','/grammars'],['grammar-detail','/grammars/1'],['reading-aozora','/readings?source=aozora'],['reading-agency','/readings?source=digital-agency'],['reading-wikipedia','/readings?source=wikipedia'],['reading-detail','/readings/1'],['flashcards','/flashcards'],['deck','/flashcards/qa-deck'],['study','/flashcards/qa-deck/study'],['quiz','/quiz'],['admin','/admin/kanji-reviews'],['empty','/flashcards?qaState=empty'],['error','/dictionary/1?qaState=error'],['loading','/grammars?qaState=loading']]
  const only=process.argv.find(a=>a.startsWith('--only='))?.slice(7).split(',')
  const sizes=(process.argv.find(a=>a.startsWith('--widths='))?.slice(9)||'1440,390').split(',').map(Number)
  const findings=[]
@@ -61,6 +61,16 @@ try{
  }
  for(const [name,url]of routes.filter(([name])=>!only||only.includes(name)))for(const width of sizes)await inspect(name,url,width)
  for(const [name,url]of routes.filter(([name])=>!only&&['search','hiragana','reading-detail','study','signup','admin'].includes(name)))for(const width of [320,768])await inspect(name,url,width)
+
+ if(process.argv.includes('--learning')){
+  await inspect('notebook-modal-base','/notebook',390)
+  await js(`[...document.querySelectorAll('main button')].find(b=>/Thêm mục từ riêng|Create an entry/.test(b.textContent))?.click()`);await wait(200)
+  const notebookModal=await js(`(()=>{const d=document.querySelector('[role="dialog"]');return {open:!!d,focusInside:!!d?.contains(document.activeElement),fits:!!d&&d.getBoundingClientRect().right<=innerWidth&&d.getBoundingClientRect().left>=0,smallButtons:[...d?.querySelectorAll('button')??[]].filter(b=>{const r=b.getBoundingClientRect();return r.width<43||r.height<43}).length}})()`)
+  const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,'notebook-modal-'+locale+'-390.png'),Buffer.from(shot.data,'base64'))
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'});await wait(100)
+  notebookModal.closedWithEscape=await js(`!document.querySelector('[role="dialog"]')`)
+  console.log('Notebook modal: '+JSON.stringify(notebookModal))
+ }
  // Inspect actual keyboard-driven overlays without posting any data.
  await inspect('interaction-deck','/flashcards/qa-deck',390)
  await js(`document.querySelector('.fc-heading-actions button')?.click()`);await wait(200)
@@ -71,14 +81,16 @@ try{
  const menu=await js(`document.querySelector('.sidebar-toggle')?.getAttribute('aria-expanded')==='true'`)
  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'});await wait(100)
  const menuClosed=await js(`document.querySelector('.sidebar-toggle')?.getAttribute('aria-expanded')==='false'`)
- await js(`(()=>{const e=document.querySelector('.meaning-language select');e.value='en';e.dispatchEvent(new Event('change',{bubbles:true}))})()`);await wait(150)
- const english=await js(`document.documentElement.lang==='en'&&document.querySelector('.language-flag')?.getAttribute('src')==='/flags/gb.svg'`)
+ await js(`document.querySelector('.language-toggle')?.click()`);await wait(50)
+ await js(`Array.from(document.querySelectorAll('.language-menu [role=option]')).find(e=>e.textContent.includes('English'))?.click()`);await wait(150)
+ const english=await js(`document.documentElement.lang==='en'&&document.querySelector('.language-toggle img')?.getAttribute('src')==='/flags/gb.svg'`)
  await js(`document.querySelector('.fc-heading-actions .fc-add-icon')?.click()`);await wait(300)
  const composer=await js(`(()=>{const d=document.querySelector('.fc-composer');return {open:!!d,focusInside:!!d?.contains(document.activeElement),fits:!!d&&d.getBoundingClientRect().right<=innerWidth&&d.getBoundingClientRect().left>=0}})()`)
  if(composer.open){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,'composer-'+locale+'-390.png'),Buffer.from(shot.data,'base64'))}
  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'});await wait(100)
  composer.closedWithEscape=await js(`!document.querySelector('.fc-composer')`)
  await inspect('interaction-reading','/readings/1',390)
+ await js(`document.querySelector('.reading-content ruby')?.scrollIntoView({block:'center'})`);await wait(250)
  await js(`(()=>{const n=document.querySelector('.reading-content ruby');if(!n)return;const range=document.createRange();range.selectNodeContents(n);n.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));const selection=getSelection();selection.removeAllRanges();selection.addRange(range);n.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}))})()`);await wait(150)
  const lookup={prompt:await js(`!!document.querySelector('.reading-word-trigger')`)}
  await js(`document.querySelector('.reading-word-trigger')?.click()`);await wait(250)

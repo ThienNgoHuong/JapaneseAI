@@ -101,7 +101,7 @@ export default function ExampleSentences({
     keyword,
     limit = 5,
 }: ExampleSentencesProps) {
-  useUiLanguage();
+  const language = useUiLanguage();
 
     const [sentences, setSentences] = useState<ExampleSentence[]>([])
     const [loading, setLoading] = useState(true)
@@ -175,7 +175,7 @@ export default function ExampleSentences({
             )}
 
             {!loading && !error && sentences.length === 0 && (
-                <p className="example-sentences-status">{t("Chưa có câu ví dụ Nhật–Việt cho mục này.")} </p>
+                <p className="example-sentences-status">{t("Chưa có câu ví dụ cho mục này.")} </p>
             )}
 
             {!loading && !error && sentences.length > 0 && (
@@ -202,23 +202,22 @@ export default function ExampleSentences({
                                     )}
                             </p>
 
-                            <div className="example-sentence-translations">{sentence.vietnameseTranslations.map(
-                                (translation, index) => (
-                                    <p
-                                        className="example-sentence-vietnamese"
-                                        key={`${sentence.tatoebaId}-${index}`}
-                                    >
-                                        {translation}
-                                    </p>
-                                )
-                            )}</div>
+                            <div className="example-sentence-translations">
+                                {(() => {
+                                    const english = sentence.englishTranslations?.find(text => text.trim())
+                                    const vietnamese = sentence.vietnameseTranslations.find(text => text.trim())
+                                    const text = language === 'en' ? english ?? vietnamese : vietnamese ?? english
+                                    const locale = language === 'en' ? (english ? 'en' : 'vi') : (vietnamese ? 'vi' : 'en')
+                                    return text ? <p className="example-sentence-vietnamese" lang={locale}>{text}</p> : null
+                                })()}
+                            </div>
 
                             <a
                                 className="example-sentence-source"
                                 href={`https://tatoeba.org/en/sentences/show/${sentence.tatoebaId}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                            >{t("Nguồn: Tatoeba ↗")} </a>
+                            >{t("Nguồn: Tatoeba ↗")} · CC BY 2.0 FR</a>
                             </div>
                         </article>
                     ))}

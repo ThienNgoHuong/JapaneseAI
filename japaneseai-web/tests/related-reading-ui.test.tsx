@@ -36,7 +36,7 @@ it('switches related meanings without refetching and falls back for untranslated
   vi.stubGlobal('fetch',fetchMock)
   render(<MemoryRouter><MeaningLanguageSelect/><RelatedSearchCard mode="vocabulary" query="locale-fallback-test"/></MemoryRouter>)
   await screen.findByText('bản Việt; nghĩa duy nhất')
-  fireEvent.change(screen.getByRole('combobox',{name:'Ngôn ngữ'}),{target:{value:'en'}})
+  fireEvent.click(screen.getByRole('button',{name:'Ngôn ngữ'}));fireEvent.click(screen.getByRole('option',{name:'English'}))
   expect(screen.getByText('English selected; nghĩa duy nhất')).toBeTruthy()
   expect(screen.queryByText('bản Việt; nghĩa duy nhất')).toBeNull()
   expect(fetchMock).toHaveBeenCalledTimes(1)

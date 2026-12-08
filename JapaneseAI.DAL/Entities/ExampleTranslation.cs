@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -12,7 +12,9 @@ namespace JapaneseAI.DAL.Entities
 
         public int TatoebaId { get; set; }
 
-        public string VietnameseText { get; set; } = string.Empty;
+        public string Text { get; set; } = string.Empty;
+
+        public string Language { get; set; } = "vie";
 
         public ExampleSentence ExampleSentence { get; set; } = null!;
     }

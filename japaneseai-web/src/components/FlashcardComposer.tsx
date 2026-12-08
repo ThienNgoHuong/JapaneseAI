@@ -1,3 +1,4 @@
+import ActionButton from './ActionButton'
 import { useMeaningLanguage } from './MeaningLanguage'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
@@ -118,15 +119,15 @@ function ComposerPanel({request,close,done}:{request:OpenRequest;close:()=>void;
   return <>{createPortal(<div className="fc-overlay fc-centered" inert={newDeck} style={newDeck?{display:'none'}:undefined} onPointerDown={event=>{if(event.target===event.currentTarget)dismiss()}}><div className="fc-composer" ref={panel} role="dialog" aria-modal="true" aria-labelledby="fc-composer-title" tabIndex={-1}>
     <header className="fc-panel-heading"><div><span className="fc-eyebrow">単語帳 · Flashcards</span><h2 id="fc-composer-title">{request.card?t('Sửa flashcard'):t('Tạo flashcard')}</h2></div><button className="fc-close" onClick={dismiss} disabled={saving} aria-label={t("Đóng tạo flashcard")}>×</button></header>
     <form onSubmit={event=>void submit(event)}><fieldset className="fc-panel-fields" disabled={saving}>
-      {loading&&<LoadingSpinner label={t("Đang tải bộ thẻ…")}/>}{loadError&&<div role="alert"><p>{t(loadError)}</p><button type="button" onClick={()=>setRetry(x=>x+1)}>{t("Tải lại bộ thẻ")}</button></div>}
+      {loading&&<LoadingSpinner label={t("Đang tải bộ thẻ…")}/>}{loadError&&<div role="alert"><p>{t(loadError)}</p><ActionButton icon="retry" type="button" onClick={()=>setRetry(x=>x+1)}>{t("Tải lại bộ thẻ")}</ActionButton></div>}
       {!loading&&!loadError&&<div className="fc-deck-choice">
         {decks.length>0?<label>{t("Bộ thẻ *")}<select value={deckId} disabled={saving} onChange={event=>{dirty.current=true;setDeckId(event.target.value)}}><option value="">{t("Chọn bộ thẻ")}</option>{decks.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>:<p>{t("Bạn chưa có bộ thẻ nào. Hãy tạo bộ thẻ mới trước khi thêm từ.")}</p>}
-        <button type="button" className="fc-secondary" disabled={saving} onClick={()=>setNewDeck(true)}>{t("＋ Tạo bộ thẻ mới")}</button>
+        <ActionButton icon="plus" type="button" className="fc-secondary" disabled={saving} onClick={()=>setNewDeck(true)}>{t("＋ Tạo bộ thẻ mới")}</ActionButton>
       </div>}
       <fieldset className="fc-card-fields" disabled={!deckId||loading||!!loadError}>
       <label>{t("Mặt trước *")}<textarea lang="ja" value={draft.front} required maxLength={500} rows={2} onChange={event=>{lookupController.current?.abort();setLooking(false);setSuggestions([]);change('front',event.target.value)}} placeholder={t("Từ, câu hoặc mẫu ngữ pháp")}/></label>
       <label>{t("Cách đọc")}<input lang="ja" value={draft.reading} maxLength={500} onChange={event=>change('reading',event.target.value)} placeholder={t("Không bắt buộc")}/></label>
-      <div className="fc-field-heading"><span>{t("Mặt sau *")}</span><button type="button" className="fc-inline-action" onClick={()=>void lookup()} disabled={looking||!draft.front.trim()}>{looking?t('Đang tra…'):t('Tra nghĩa gợi ý')}</button></div>
+      <div className="fc-field-heading"><span>{t("Mặt sau *")}</span><ActionButton icon="search" pending={looking} type="button" className="fc-inline-action" onClick={()=>void lookup()} disabled={looking||!draft.front.trim()}>{looking?t('Đang tra…'):t('Tra nghĩa gợi ý')}</ActionButton></div>
       {suggestions.length>0&&<div className="fc-suggestions" aria-label={t("Nghĩa gợi ý")}>{suggestions.map(item=><button type="button" key={item.id} onClick={()=>{const values=vocabularyDraft(item);dirty.current=true;setDraft(previous=>({...previous,back:values.back.slice(0,8000),reading:values.reading?.slice(0,500)}));setSuggestions([])}}><strong lang="ja">{item.word}</strong><span>{item.readings.join('・')}</span><small>{item.senses.flatMap(meanings).slice(0,3).join('; ')}</small></button>)}</div>}
       <textarea aria-label={t("Mặt sau")} value={draft.back} required maxLength={8000} rows={5} onChange={event=>change('back',event.target.value)} placeholder={t("Nghĩa hoặc đáp án do bạn muốn ghi nhớ")}/>
       <details open={!!draft.example}><summary>{t("Ví dụ / ngữ cảnh")}</summary><textarea aria-label={t("Ví dụ hoặc ngữ cảnh")} lang="ja" value={draft.example} maxLength={4000} rows={3} onChange={event=>change('example',event.target.value)}/></details>
@@ -134,6 +135,6 @@ function ComposerPanel({request,close,done}:{request:OpenRequest;close:()=>void;
       {source&&<p className="fc-source">{t("Nguồn:")} <a href={source} target="_blank" rel="noreferrer">{draft.sourceLabel||draft.front} ↗</a></p>}
       </fieldset>
       {error&&<p className="fc-error" role="alert">{t(error)}</p>}
-    </fieldset><footer className="fc-panel-footer"><span>{t("Bạn có thể sửa nội dung theo cách học của mình.")}</span><button type="submit" className="fc-primary btn btn--primary" disabled={saving||loading||!!loadError||!deckId}>{saving?t('Đang lưu…'):t('Lưu thẻ')}</button></footer></form>
+    </fieldset><footer className="fc-panel-footer"><span>{t("Bạn có thể sửa nội dung theo cách học của mình.")}</span><ActionButton icon="save" pending={saving} type="submit" className="fc-primary btn btn--primary" disabled={saving||loading||!!loadError||!deckId}>{saving?t('Đang lưu…'):t('Lưu thẻ')}</ActionButton></footer></form>
   </div></div>,document.body)}{newDeck&&<FlashcardDeckEditor close={()=>{setNewDeck(false);requestAnimationFrame(()=>panel.current?.focus({preventScroll:true}))}} onSaved={deck=>{setDecks(rows=>[deck,...rows]);setDeckId(deck.id);setError('')}}/>}</>
 }

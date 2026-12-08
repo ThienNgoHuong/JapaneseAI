@@ -1,3 +1,4 @@
+import ActionButton from './ActionButton'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { useMeaningLanguage } from './MeaningLanguage'
 import LoadingSpinner from './LoadingSpinner'
@@ -89,9 +90,9 @@ export default function RelatedSearchCard({ mode, query, vocabularyId, sourceLab
     {!loading && !error && items.length === 0 && <p>{t("Không có kết quả liên quan.")}</p>}
     {error && <p role="alert">{t(error)}</p>}
     {loading && <p><LoadingSpinner label={t("Đang tải…")} /></p>}
-    {!loading && (hasMore || error) && <button type="button"
+    {!loading && (hasMore || error) && <ActionButton icon={error?'retry':'next'} type="button"
       onClick={() => { if (items.length) void more(); else setRevision(value => value + 1) }}>
       {error ? t('Thử lại') : t('Xem thêm')}
-    </button>}
+    </ActionButton>}
   </aside>
 }

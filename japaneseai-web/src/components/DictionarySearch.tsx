@@ -1,3 +1,4 @@
+import ActionButton from './ActionButton'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import LoadingSpinner from './LoadingSpinner'
 
@@ -287,7 +288,7 @@ export default function DictionarySearch({
                     )}
                 </div>
 
-                <button className="search-submit btn btn--primary" type="submit">{t("Tra cứu")} </button>
+                <ActionButton icon="search" className="search-submit btn btn--primary" type="submit">{t("Tra cứu")} </ActionButton>
             </form>
 
             <nav className="search-tabs" aria-label={t("Loại từ điển")}>

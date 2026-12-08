@@ -1,3 +1,4 @@
+import ActionButton from '../components/ActionButton'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { secureFetch } from '../api/authApi'
 import LoadingSpinner from '../components/LoadingSpinner'
@@ -167,7 +168,7 @@ export default function KanjiReviewAdminPage() {
               setPage(undefined)
               changePage(0)
             }} /> {t("Chỉ hiện Kanji cần xem lại")}</label>
-          {notice && !page && <div className="review-admin-recovery" role="alert"><p>{t(notice)}</p><button type="button" disabled={submitting} onClick={() => { setNotice(''); setAccess(undefined); setPage(undefined); setQueueAttempt(value => value + 1) }}>{t('Thử lại')}</button></div>}
+          {notice && !page && <div className="review-admin-recovery" role="alert"><p>{t(notice)}</p><ActionButton icon="retry" type="button" disabled={submitting} onClick={() => { setNotice(''); setAccess(undefined); setPage(undefined); setQueueAttempt(value => value + 1) }}>{t('Thử lại')}</ActionButton></div>}
           <ul className="review-admin-list">
             {page?.items.map(item => (
               <li key={item.id}>
@@ -185,9 +186,9 @@ export default function KanjiReviewAdminPage() {
             ))}
           </ul>
           {page?.items.length === 0 && <p className="review-admin-muted">{t("Chưa có hồ sơ trong hàng chờ này.")}</p>}
-          {cursor > 0 && <button type="button" disabled={submitting} onClick={() => changePage(0)}>{t("Trang đầu")}</button>}
+          {cursor > 0 && <ActionButton icon="home" type="button" disabled={submitting} onClick={() => changePage(0)}>{t("Trang đầu")}</ActionButton>}
           {page && page.nextAfterKanjiId !== null &&
-            <button type="button" disabled={submitting} onClick={() => changePage(page.nextAfterKanjiId!)}>{t("Trang tiếp")}</button>}
+            <ActionButton icon="next" type="button" disabled={submitting} onClick={() => changePage(page.nextAfterKanjiId!)}>{t("Trang tiếp")}</ActionButton>}
           <button className="review-admin-sample" type="button" aria-pressed={selected === 'sample'}
             disabled={submitting} onClick={() => { if (selected !== 'sample') selectReview('sample') }}>{t("Thử Kanji mẫu 亜")} </button>
         </section>
@@ -220,14 +221,14 @@ export default function KanjiReviewAdminPage() {
             </select></label>
             <label>{t("Ghi chú")} <textarea name="note" required={decision === 'Rejected' || decision === 'NeedsCorrection'} /></label>
             {decision === 'NeedsCorrection' && <label>{t("Nghĩa sửa, mỗi dòng một nghĩa")} <textarea name="meanings" required /></label>}
-            <button className="review-admin-primary" type="submit">{submitting ? t('Đang xử lý…') : t('Xem trước quyết định')}</button>
+            <ActionButton icon="eye" pending={submitting} className="review-admin-primary" type="submit">{submitting ? t('Đang xử lý…') : t('Xem trước quyết định')}</ActionButton>
             </fieldset>
           </form>
           {notice && <p className="review-admin-notice" role="status">{t(notice)}</p>}
           {review.canSave && previewBody && <form onSubmit={saveDecision}>
             <label>{t("Tên người duyệt")} <input value={reviewerName}
               onChange={event => setReviewerName(event.target.value)} maxLength={100} required /></label>
-            <button className="review-admin-primary" type="submit" disabled={submitting || !reviewerName.trim()}>{t("Xác nhận lưu vào database test")} </button>
+            <ActionButton icon="save" className="review-admin-primary" type="submit" disabled={submitting || !reviewerName.trim()}>{t("Xác nhận lưu vào database test")} </ActionButton>
           </form>}
         </section> : <section className="review-admin-card review-admin-placeholder">
           <p>{selected && !notice ? <LoadingSpinner label={t("Đang tải hồ sơ…")} /> : t('Chọn một Kanji trong hàng chờ để xem bản dịch.')}</p>

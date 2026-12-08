@@ -47,6 +47,7 @@ namespace JapaneseAI.DAL.Context
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+            modelBuilder.ConfigureLearning();
             modelBuilder.Entity<ApplicationUser>().ToTable("AspNetUsers","auth");
             modelBuilder.Entity<IdentityRole<Guid>>().ToTable("AspNetRoles","auth");
             modelBuilder.Entity<IdentityUserClaim<Guid>>().ToTable("AspNetUserClaims","auth");
@@ -335,7 +336,8 @@ namespace JapaneseAI.DAL.Context
                     x.TatoebaId
                 }).IsUnique();
 
-                entity.Property(x => x.VietnameseText).IsRequired();
+                entity.Property(x => x.Text).IsRequired();
+                entity.Property(x => x.Language).HasMaxLength(3).HasDefaultValue("vie").IsRequired();
             });
 
             modelBuilder.Entity<ExampleSentenceIndex>(entity =>

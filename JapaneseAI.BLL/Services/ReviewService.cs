@@ -5,19 +5,26 @@ using JapaneseAI.BLL.Translation.Services;
 using JapaneseAI.DAL.Entities;
 using JapaneseAI.DAL.Repositories.Interfaces;
 namespace JapaneseAI.BLL.Services;
-public sealed class ReviewService(IReviewRepository repository):IReviewService
+public sealed class ReviewService:IReviewService
+
 {
-    public bool CanSave=>repository.CanSave;
-    public async Task<object> ListAsync(int after,bool needsReview,CancellationToken token){const int size=25;var rows=await repository.ListAsync(after,needsReview,size+1,token);return new{Items=rows.Take(size).Select(x=>new{x.Id,x.Literal,x.AIQualityStatus}),NextAfterKanjiId=rows.Count>size?(int?)rows[size-1].Id:null};}
+    private readonly IReviewRepository _repository;
+    public ReviewService(IReviewRepository repository)
+    {
+        _repository = repository;
+    }
+
+    public bool CanSave=>_repository.CanSave;
+    public async Task<ReviewPageDto> ListAsync(int after,bool needsReview,CancellationToken token){const int size=25;var rows=await _repository.ListAsync(after,needsReview,size+1,token);return new(rows.Take(size).Select(x=>new ReviewListItemDto(x.Id,x.Literal,x.AIQualityStatus)).ToArray(),rows.Count>size?(int?)rows[size-1].Id:null);}
     public async Task<ReviewResponse> DetailAsync(int id,CancellationToken token){
-        var snapshot=await repository.ReadAsync(id,token);var audit=snapshot.Audit;
+        var snapshot=await _repository.ReadAsync(id,token);var audit=snapshot.Audit;
         if(snapshot.Literal is null||audit is null||audit.Status!="Completed"||audit.ReviewStatus!="PendingReview"||audit.AIQualityStatus is not ("Approved" or "NeedsReview")||audit.AIReviewJson is null||audit.AIReviewedAt is null||audit.AIReviewSourceHash is null)return new(ReviewOutcome.Missing);
         JsonElement evidence;try{evidence=JsonSerializer.Deserialize<JsonElement>(audit.AIReviewJson);if(evidence.ValueKind!=JsonValueKind.Object)return EvidenceError();}catch(JsonException){return EvidenceError();}
         return new(ReviewOutcome.Ok,new{KanjiId=id,Literal=snapshot.Literal,EnglishMeanings=snapshot.English,VietnameseMeanings=snapshot.Vietnamese,audit.AIQualityStatus,audit.AIReviewedAt,SourceHash=audit.AIReviewSourceHash,Evidence=evidence,CanSave});
     }
     public async Task<ReviewResponse> PreviewAsync(int id,ReviewPreviewRequest request,CancellationToken token){
         if(request.Decision is null||request.Decision.KanjiId!=id||(request.ReportItem is not null&&request.ReportItem.KanjiId!=id))return new(ReviewOutcome.Invalid);
-        var snapshot=await repository.ReadAsync(id,token);var result=Evaluate(snapshot,request.Decision,request.ReportItem);return new(result.IsAccepted?ReviewOutcome.Ok:ReviewOutcome.Conflict,result);
+        var snapshot=await _repository.ReadAsync(id,token);var result=Evaluate(snapshot,request.Decision,request.ReportItem);return new(result.IsAccepted?ReviewOutcome.Ok:ReviewOutcome.Conflict,result);
     }
     public async Task<ReviewResponse> SaveAsync(int id,ReviewSaveRequest request,CancellationToken token){
         if(!CanSave)return new(ReviewOutcome.Missing);
@@ -27,7 +34,7 @@ public sealed class ReviewService(IReviewRepository repository):IReviewService
         var initial=request.ReportItem is null?KanjiHumanReviewDecisionValidator.Validate(request.Decision):KanjiHumanReviewSourceValidator.Validate(request.Decision,request.ReportItem);
         if(initial.Count>0)return new(ReviewOutcome.Conflict,Reject(request.Decision,initial));
         var json=JsonSerializer.Serialize(new{ReviewerName=reviewer,RecordedAtUtc=DateTime.UtcNow,Decision=request.Decision});
-        var result=await repository.SaveTestAsync(id,request.Decision.Decision,json,snapshot=>{var preview=Evaluate(snapshot,request.Decision,request.ReportItem);return preview.IsAccepted?new List<string>():preview.Errors.Count>0?preview.Errors:new List<string>{"Review was not accepted."};},token);
+        var result=await _repository.SaveTestAsync(id,request.Decision.Decision,json,snapshot=>{var preview=Evaluate(snapshot,request.Decision,request.ReportItem);return preview.IsAccepted?new List<string>():preview.Errors.Count>0?preview.Errors:new List<string>{"Review was not accepted."};},token);
         var response=result.Saved?new KanjiHumanReviewWorkflowResult{KanjiId=id,Decision=request.Decision.Decision,Status="Saved",IsAccepted=true,DatabaseWritten=true}:Reject(request.Decision,result.Errors);
         return new(result.Saved?ReviewOutcome.Ok:ReviewOutcome.Conflict,response);
     }

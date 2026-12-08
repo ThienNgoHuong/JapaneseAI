@@ -4,30 +4,37 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 namespace JapaneseAI.DAL.Repositories;
-public sealed class AccountRepository(UserManager<ApplicationUser> users):IAccountRepository
+public sealed class AccountRepository:IAccountRepository
+
 {
-    public Task<ApplicationUser?> ByEmailAsync(string email)=>users.FindByEmailAsync(email);
-    public Task<ApplicationUser?> ByIdAsync(Guid id)=>users.FindByIdAsync(id.ToString());
+    private readonly UserManager<ApplicationUser> _users;
+    public AccountRepository(UserManager<ApplicationUser> users)
+    {
+        _users = users;
+    }
+
+    public Task<ApplicationUser?> ByEmailAsync(string email)=>_users.FindByEmailAsync(email);
+    public Task<ApplicationUser?> ByIdAsync(Guid id)=>_users.FindByIdAsync(id.ToString());
     public async Task<bool> CreateAsync(ApplicationUser user,string password)
     {
         try{
-            var created=await users.CreateAsync(user,password);if(!created.Succeeded)return false;
-            if((await users.AddToRoleAsync(user,"User")).Succeeded)return true;
-            await users.DeleteAsync(user);return false;
+            var created=await _users.CreateAsync(user,password);if(!created.Succeeded)return false;
+            if((await _users.AddToRoleAsync(user,"User")).Succeeded)return true;
+            await _users.DeleteAsync(user);return false;
         }catch(DbUpdateException e)when(e.InnerException is PostgresException{SqlState:"23505"}){return false;}
     }
     public async Task<bool> CheckPasswordAsync(ApplicationUser user,string password)
     {
-        if(!user.EmailConfirmed||user.TwoFactorEnabled||await users.IsLockedOutAsync(user))return false;
-        if(await users.CheckPasswordAsync(user,password)){await users.ResetAccessFailedCountAsync(user);return true;}
-        if(user.LockoutEnabled)await users.AccessFailedAsync(user);return false;
+        if(!user.EmailConfirmed||user.TwoFactorEnabled||await _users.IsLockedOutAsync(user))return false;
+        if(await _users.CheckPasswordAsync(user,password)){await _users.ResetAccessFailedCountAsync(user);return true;}
+        if(user.LockoutEnabled)await _users.AccessFailedAsync(user);return false;
     }
-    public Task<IList<string>> RolesAsync(ApplicationUser user)=>users.GetRolesAsync(user);
-    public Task<string> ConfirmationTokenAsync(ApplicationUser user)=>users.GenerateEmailConfirmationTokenAsync(user);
-    public async Task<bool> ConfirmAsync(ApplicationUser user,string token)=>(await users.ConfirmEmailAsync(user,token)).Succeeded;
-    public Task<string> ResetTokenAsync(ApplicationUser user)=>users.GeneratePasswordResetTokenAsync(user);
+    public Task<IList<string>> RolesAsync(ApplicationUser user)=>_users.GetRolesAsync(user);
+    public Task<string> ConfirmationTokenAsync(ApplicationUser user)=>_users.GenerateEmailConfirmationTokenAsync(user);
+    public async Task<bool> ConfirmAsync(ApplicationUser user,string token)=>(await _users.ConfirmEmailAsync(user,token)).Succeeded;
+    public Task<string> ResetTokenAsync(ApplicationUser user)=>_users.GeneratePasswordResetTokenAsync(user);
     public async Task<bool> ResetPasswordAsync(ApplicationUser user,string token,string password){
-        if(!(await users.ResetPasswordAsync(user,token,password)).Succeeded)return false;
-        await users.SetLockoutEndDateAsync(user,null);await users.ResetAccessFailedCountAsync(user);return true;
+        if(!(await _users.ResetPasswordAsync(user,token,password)).Succeeded)return false;
+        await _users.SetLockoutEndDateAsync(user,null);await _users.ResetAccessFailedCountAsync(user);return true;
     }
 }

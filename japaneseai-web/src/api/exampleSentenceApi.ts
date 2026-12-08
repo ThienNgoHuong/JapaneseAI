@@ -5,6 +5,7 @@ export interface ExampleSentence {
     japaneseText: string
     matchedText?: string | null
     vietnameseTranslations: string[]
+    englishTranslations?: string[]
     furigana: FuriganaPart[] | null
 }
 export interface FuriganaPart {

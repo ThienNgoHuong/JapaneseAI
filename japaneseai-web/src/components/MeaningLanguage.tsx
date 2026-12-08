@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { setLanguage, syncStoredLanguage, translate as t, useUiLanguage, type Language } from '../i18n/language'
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -25,5 +25,33 @@ export function MeaningLanguageProvider({children}: {children: ReactNode}) {
 export function useMeaningLanguage() {const language = useUiLanguage(); return (item: {vietnameseMeanings: string[]; englishMeanings: string[]}) => selectMeanings(item, language)}
 export function MeaningLanguageSelect() {
   const language = useUiLanguage()
-  return <label className="meaning-language"><span className="language-label">{language === 'vi' ? 'Ngôn ngữ' : 'Language'}</span><span className="language-control"><img className="language-flag" src={language === 'vi' ? '/flags/vn.svg' : '/flags/gb.svg'} width="24" height="16" alt="" aria-hidden="true"/><select aria-label={language === 'vi' ? 'Ngôn ngữ' : 'Language'} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="vi">Tiếng Việt</option><option value="en">English</option></select></span></label>
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const options = [{value:'vi' as const,label:'Tiếng Việt',flag:'vn'}, {value:'en' as const,label:'English',flag:'gb'}]
+  const selected = options.find(option => option.value === language)!
+  useEffect(() => {
+    const outside = (event:PointerEvent) => {if(!root.current?.contains(event.target as Node)) setOpen(false)}
+    document.addEventListener('pointerdown',outside)
+    return () => document.removeEventListener('pointerdown',outside)
+  },[])
+  useEffect(() => {if(open) root.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus()},[open])
+  function choose(value:Language){setLanguage(value);setOpen(false);trigger.current?.focus()}
+  return <div className="meaning-language" ref={root} onKeyDown={event=>{
+    if(event.key==='Escape'){setOpen(false);trigger.current?.focus()}
+    if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+      event.preventDefault()
+      if(!open){setOpen(true);return}
+      const buttons=Array.from(root.current!.querySelectorAll<HTMLButtonElement>('[role="option"]'))
+      const index=buttons.indexOf(document.activeElement as HTMLButtonElement)
+      buttons[(index+(event.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length]?.focus()
+    }
+    if(event.key==='Tab')setOpen(false)
+  }}>
+    <span className="language-label">{language==='vi'?'Ngôn ngữ':'Language'}</span>
+    <button ref={trigger} type="button" className="language-toggle" aria-label={language==='vi'?'Ngôn ngữ':'Language'} aria-haspopup="listbox" aria-expanded={open} onClick={()=>setOpen(!open)}>
+      <img src={'/flags/'+selected.flag+'.svg'} width="24" height="16" alt=""/>{selected.label}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    {open&&<div className="language-menu" role="listbox" aria-label={language==='vi'?'Ngôn ngữ':'Language'}>{options.map(option=><button key={option.value} type="button" role="option" aria-selected={language===option.value} onClick={()=>choose(option.value)}><img src={'/flags/'+option.flag+'.svg'} width="24" height="16" alt=""/>{option.label}<span aria-hidden="true">{language===option.value?'✓':''}</span></button>)}</div>}
+  </div>
 }

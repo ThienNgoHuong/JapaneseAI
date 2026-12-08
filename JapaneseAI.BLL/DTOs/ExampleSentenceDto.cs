@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -11,6 +11,7 @@ namespace JapaneseAI.BLL.DTOs
         public string JapaneseText { get; set; } = string.Empty;
 
         public List<string> VietnameseTranslations { get; set; } = new();
+        public List<string> EnglishTranslations { get; set; } = new();
         public string? MatchedText { get; set; }
         public List<FuriganaPartDto>? Furigana { get; set; }
     }

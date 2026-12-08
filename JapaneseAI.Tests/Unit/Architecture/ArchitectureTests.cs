@@ -25,5 +25,16 @@ public sealed class ArchitectureTests
         foreach(var entity in new[]{typeof(Kanji),typeof(Vocabulary),typeof(GrammarPoint),typeof(ReadingArticle),typeof(KanaCharacter),typeof(Flashcard)})Assert.True(db.Model.FindEntityType(entity)!.GetSchema() is null or "public");
         Assert.NotNull(db.Model.FindEntityType(typeof(AITranslationRecord))!.FindProperty("HumanReviewJson"));
     }
+    [Fact]public void ControllersDependOnBllInterfacesRatherThanConcreteServices()
+    {
+        var dependencies=typeof(ApiAssemblyMarker).Assembly.GetTypes().Where(t=>!t.IsAbstract&&typeof(ControllerBase).IsAssignableFrom(t)).SelectMany(t=>t.GetConstructors()).SelectMany(c=>c.GetParameters()).Select(p=>p.ParameterType);
+        Assert.DoesNotContain(dependencies,t=>(t.Namespace??"").StartsWith("JapaneseAI.BLL")&&!t.IsInterface);
+    }
+    [Fact]public void FeatureServicesExposeTheirContracts()
+    {
+        foreach(var feature in new[]{"Dashboard","LearningSettings","Notebook","PersonalReading","Srs","Quiz"}){
+            var assembly=typeof(AccountService).Assembly;var service=assembly.GetType("JapaneseAI.BLL.Services."+feature+"Service")!;var contract=assembly.GetType("JapaneseAI.BLL.Interfaces.I"+feature+"Service")!;Assert.True(contract.IsAssignableFrom(service));
+        }
+    }
     [Fact]public void UnifiedMigrationSnapshotMatchesCurrentModel(){using var db=new JapaneseAIDbContext(new DbContextOptionsBuilder<JapaneseAIDbContext>().UseNpgsql("Host=localhost;Database=japanese_ai_test_db;Username=unused").Options);Assert.False(db.Database.HasPendingModelChanges());}
 }

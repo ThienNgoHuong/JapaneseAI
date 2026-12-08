@@ -5,6 +5,7 @@ import { createRequestCache } from './requestCache'
 export type Stroke = {
     id: string
     d: string
+    viewBox?: string
     transform?: string
 }
 
@@ -29,7 +30,8 @@ export function getKanjiStrokes(literal: string, signal?: AbortSignal): Promise<
             .map(path => ({
                 id: path.id,
                 d: path.getAttribute('d')!,
-                transform: path.getAttribute('transform') ?? undefined,
+                viewBox: doc.documentElement.getAttribute('viewBox') ?? '0 0 109 109',
+                transform: (() => {const chain:string[]=[];let node:Element|null=path;while(node&&node!==doc.documentElement){const value=node.getAttribute('transform');if(value)chain.unshift(value);node=node.parentElement}return chain.join(' ')||undefined})(),
             }))
         if (!strokes.length) throw new Error(t('Không tìm thấy nét viết trong KanjiVG.'))
         return strokes

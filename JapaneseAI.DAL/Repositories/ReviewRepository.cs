@@ -6,12 +6,21 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 namespace JapaneseAI.DAL.Repositories;
-public sealed class ReviewRepository(JapaneseAIDbContext context,DbContextOptions<JapaneseAIDbContext> options):IReviewRepository
+public sealed class ReviewRepository:IReviewRepository
+
 {
-    public bool CanSave=>Environment.GetEnvironmentVariable("ENABLE_HUMAN_REVIEW_TEST_WRITE")=="YES"&&context.Database.IsNpgsql()&&context.Database.GetDbConnection().Database=="japanese_ai_test_db";
+    private readonly JapaneseAIDbContext _context;
+    private readonly DbContextOptions<JapaneseAIDbContext> _options;
+    public ReviewRepository(JapaneseAIDbContext context,DbContextOptions<JapaneseAIDbContext> options)
+    {
+        _context = context;
+        _options = options;
+    }
+
+    public bool CanSave=>Environment.GetEnvironmentVariable("ENABLE_HUMAN_REVIEW_TEST_WRITE")=="YES"&&_context.Database.IsNpgsql()&&_context.Database.GetDbConnection().Database=="japanese_ai_test_db";
     private static IQueryable<AITranslationRecord> Pending(JapaneseAIDbContext db)=>db.AITranslationRecords.AsNoTracking().Where(a=>a.EntityType=="Kanji"&&a.TargetLanguage=="vie"&&a.Status=="Completed"&&a.ReviewStatus=="PendingReview"&&(a.AIQualityStatus=="Approved"||a.AIQualityStatus=="NeedsReview")&&a.AIReviewJson!=null&&a.AIReviewedAt!=null&&a.AIReviewSourceHash!=null);
-    public Task<List<ReviewQueueItem>> ListAsync(int after,bool needsReview,int limit,CancellationToken token)=>(from audit in Pending(context) join kanji in context.Kanjis.AsNoTracking() on audit.EntityId equals kanji.Id where kanji.Id>after&&(!needsReview||audit.AIQualityStatus=="NeedsReview") orderby kanji.Id select new ReviewQueueItem(kanji.Id,kanji.Literal,audit.AIQualityStatus)).Take(limit).ToListAsync(token);
-    public async Task<ReviewSnapshot> ReadAsync(int id,CancellationToken token){await using var db=new JapaneseAIDbContext(options);await using var tx=await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead,token);await db.Database.ExecuteSqlRawAsync("SET TRANSACTION READ ONLY",token);return await Read(db,id,false,token);}
+    public Task<List<ReviewQueueItem>> ListAsync(int after,bool needsReview,int limit,CancellationToken token)=>(from audit in Pending(_context) join kanji in _context.Kanjis.AsNoTracking() on audit.EntityId equals kanji.Id where kanji.Id>after&&(!needsReview||audit.AIQualityStatus=="NeedsReview") orderby kanji.Id select new ReviewQueueItem(kanji.Id,kanji.Literal,audit.AIQualityStatus)).Take(limit).ToListAsync(token);
+    public async Task<ReviewSnapshot> ReadAsync(int id,CancellationToken token){await using var db=new JapaneseAIDbContext(_options);await using var tx=await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead,token);await db.Database.ExecuteSqlRawAsync("SET TRANSACTION READ ONLY",token);return await Read(db,id,false,token);}
     private static async Task<ReviewSnapshot> Read(JapaneseAIDbContext db,int id,bool lockAudit,CancellationToken token){
         var literal=await db.Kanjis.AsNoTracking().Where(x=>x.Id==id).Select(x=>x.Literal).SingleOrDefaultAsync(token);
         var audit=lockAudit?await db.AITranslationRecords.FromSqlInterpolated($"SELECT * FROM \"AITranslationRecords\" WHERE \"EntityType\"='Kanji' AND \"EntityId\"={id} AND \"TargetLanguage\"='vie' FOR UPDATE").SingleOrDefaultAsync(token):await db.AITranslationRecords.AsNoTracking().SingleOrDefaultAsync(x=>x.EntityType=="Kanji"&&x.EntityId==id&&x.TargetLanguage=="vie",token);
@@ -20,7 +29,7 @@ public sealed class ReviewRepository(JapaneseAIDbContext context,DbContextOption
     }
     public async Task<ReviewStoreResult> SaveTestAsync(int id,string decision,string reviewJson,Func<ReviewSnapshot,IReadOnlyList<string>> validate,CancellationToken token){
         if(!CanSave)return new(false,["Human Review writes are available only on the enabled test database."]);
-        await using var db=new JapaneseAIDbContext(options);await using var tx=await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,token);
+        await using var db=new JapaneseAIDbContext(_options);await using var tx=await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,token);
         try{
             await using var check=db.Database.GetDbConnection().CreateCommand();check.Transaction=tx.GetDbTransaction();check.CommandText="SELECT current_database()";
             if(!Equals(await check.ExecuteScalarAsync(token),"japanese_ai_test_db"))return new(false,["Unexpected database target."]);

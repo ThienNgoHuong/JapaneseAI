@@ -56,6 +56,25 @@ builder.Services.AddScoped<IAccountService,AccountService>();
 builder.Services.AddScoped<IAccountEmailSender,JapaneseAI.Api.Auth.AuthEmailSender>();
 builder.Services.AddScoped<JapaneseAI.Api.Auth.CookieAccountSession>();
 
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IStudyUnitOfWork,StudyUnitOfWork>();
+builder.Services.AddScoped<IStudyActivityRepository,StudyActivityRepository>();
+builder.Services.AddScoped<IStudyDictionaryRepository,StudyDictionaryRepository>();
+builder.Services.AddScoped<ILearningSettingsRepository,LearningSettingsRepository>();
+builder.Services.AddScoped<ILearningSettingsService,LearningSettingsService>();
+builder.Services.AddScoped<INotebookRepository,NotebookRepository>();
+builder.Services.AddScoped<INotebookService,NotebookService>();
+builder.Services.AddScoped<IPersonalReadingRepository,PersonalReadingRepository>();
+builder.Services.AddScoped<IPersonalReadingService,PersonalReadingService>();
+builder.Services.AddScoped<ISrsRepository,SrsRepository>();
+builder.Services.AddScoped<ISrsService,SrsService>();
+builder.Services.AddScoped<IQuizRepository,QuizRepository>();
+builder.Services.AddScoped<IQuizService,QuizService>();
+builder.Services.AddScoped<IDashboardRepository,DashboardRepository>();
+builder.Services.AddScoped<IDashboardService,DashboardService>();
+builder.Services.AddScoped<IWritingPracticeRepository,WritingPracticeRepository>();
+builder.Services.AddScoped<IWritingPracticeService,WritingPracticeService>();
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -107,6 +126,18 @@ if (args.Length >= 2 && args[0] == "--import-kanjidic")
 
     Console.WriteLine($"KANJIDIC2 import completed. New Kanji: {importedCount}");
 
+    return;
+}
+
+if (args.Length >= 2 && args[0] == "--import-tatoeba-english")
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<JapaneseAIDbContext>();
+    var target = db.Database.GetDbConnection().Database;
+    if (target is not ("japanese_ai_db" or "japanese_ai_test_db")) throw new InvalidOperationException("Unexpected Tatoeba import database.");
+    if ((await db.Database.GetPendingMigrationsAsync()).Any()) throw new InvalidOperationException("Apply migrations before importing Tatoeba.");
+    Console.WriteLine("TATOEBA English import target: " + target);
+    await scope.ServiceProvider.GetRequiredService<ITatoebaImportService>().ImportEnglishAsync(args[1]);
     return;
 }
 

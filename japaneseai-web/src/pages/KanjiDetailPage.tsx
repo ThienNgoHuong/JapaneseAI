@@ -1,3 +1,4 @@
+import { NotebookButton } from '../components/NotebookComposer'
 import PageFeedback from '../components/PageFeedback'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { useMeaningLanguage } from '../components/MeaningLanguage'
@@ -96,6 +97,7 @@ export default function KanjiDetailPage() {
                                 </p>
 
 
+                                <NotebookButton draft={{word:kanji.literal,kind:"kanji",sourceId:kanji.literal,reading:kanji.sinoVietnameseReadings.join('・'),vietnamese:kanji.vietnameseMeanings.join('; '),english:kanji.englishMeanings.join('; ')}}/>
                                 <div className="kanji-meta">
                                     <span>
                                         <strong>{kanji.strokeCount || '—'}</strong>{t("Số nét")} </span>
