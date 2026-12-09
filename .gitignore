@@ -588,3 +588,6 @@ japaneseai-web/dist/
 /JapaneseAI.Api/appsettings.json
 /JapaneseAI.Api/appsettings.*.json
 !/JapaneseAI.Api/appsettings.example.json
+
+# Local agent instructions
+/AGENTS.md
