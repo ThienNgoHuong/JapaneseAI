@@ -11,7 +11,7 @@ import { useLearning } from '../components/useLearning'
 import { renameUser,setUserStatus,type AdminUser,type AdminUserPage,type AdminOverview } from '../api/adminApi'
 import { translate as t,useUiLanguage } from '../i18n/language'
 import './AdminPages.css'
-const sections:{to:string;title:string;icon:ActionIconName}[]=[{to:'/admin',title:'Tổng quan',icon:'home'},{to:'/admin/users',title:'Người dùng',icon:'user'},{to:'/admin/kanji-reviews',title:'Bản dịch AI',icon:'check'},{to:'/admin/ai',title:'AI & Usage',icon:'settings'}]
+const sections:{to:string;title:string;icon:ActionIconName}[]=[{to:'/admin/dokkai',title:'AI Dokkai',icon:'book'},{to:'/admin',title:'Tổng quan',icon:'home'},{to:'/admin/users',title:'Người dùng',icon:'user'},{to:'/admin/kanji-reviews',title:'Bản dịch AI',icon:'check'},{to:'/admin/ai',title:'AI & Usage',icon:'settings'}]
 export function AdminLayout(){
  useUiLanguage();const {user,signOut}=useAuth();const [menu,setMenu]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('')
  async function logout(){setBusy(true);try{await signOut()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}

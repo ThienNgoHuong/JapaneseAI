@@ -1,0 +1,47 @@
+.dokkai-page{max-width:1280px;margin:auto;padding:var(--space-24px);color:var(--ink)}
+.dokkai-page header{margin-bottom:var(--space-24px)}.dokkai-eyebrow{color:var(--sage);font-family:var(--font-mono);font-size:var(--font-size-14px)}
+.dokkai-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--space-24px);margin-bottom:var(--space-24px);min-width:0}
+.dokkai-filters,.dokkai-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-16px)}
+.dokkai-filters label,.dokkai-modal-backdrop label{display:flex;flex-direction:column;gap:var(--space-8px)}
+.dokkai-page input:not([type=radio]):not([type=checkbox]),.dokkai-page textarea{width:100%;box-sizing:border-box;padding:var(--space-12px);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);font:inherit}
+.dokkai-actions{display:flex;gap:var(--space-12px);flex-wrap:wrap;align-items:center;margin:var(--space-16px) 0}
+.dokkai-study{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--space-24px);align-items:start}
+.dokkai-passage{font-family:var(--font-japanese-serif);line-height:2.2;white-space:pre-wrap;overflow-wrap:anywhere}
+.dokkai-option{display:flex;align-items:baseline;gap:var(--space-12px);padding:var(--space-12px);border:1px solid var(--line);border-radius:var(--r-sm);margin:var(--space-8px) 0;cursor:pointer}
+.dokkai-option.selected{background:var(--accent-soft);border-color:var(--accent)}.dokkai-feedback{border-top:1px solid var(--line);padding-top:var(--space-16px)}
+.dokkai-page progress{width:100%;accent-color:var(--sage)}.dokkai-muted{color:var(--muted)}.dokkai-table{overflow-x:auto}.dokkai-table table{width:100%;text-align:left}.dokkai-table td,.dokkai-table th{padding:var(--space-12px);border-bottom:1px solid var(--line)}
+.dokkai-modal-backdrop{position:fixed;inset:0;background:var(--color-ink-shadow-35);display:grid;place-items:center;z-index:1000;padding:var(--space-16px)}.dokkai-modal-backdrop>section{width:min(100%,520px);max-height:85vh;overflow:auto;box-sizing:border-box}
+@media(max-width:800px){.dokkai-study{grid-template-columns:1fr}.dokkai-page{padding:var(--space-16px)}}
+
+/* Pro Max: independent Usage view, clear request/job feedback and full-width forms.
+   Taste: preserve existing tokens and shared controls. */
+.dokkai-page{width:100%;box-sizing:border-box;min-width:0}
+.dokkai-page>header h1{margin:var(--space-12px) 0}
+.dokkai-filters>label{min-width:0;justify-content:flex-end}
+.dokkai-filters .filter-select{width:100%;box-sizing:border-box}
+.dokkai-filters .dokkai-toggle{flex-direction:row;align-items:center;justify-content:flex-start;gap:var(--space-12px);background:var(--soft);padding:var(--space-12px);border-radius:var(--r-sm)}
+.dokkai-actions .is-selected{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.dokkai-job-status{display:inline-flex;align-items:center;gap:var(--space-8px);color:var(--ink-soft)}
+.dokkai-job-spinner{display:inline-block;width:16px;height:16px;box-sizing:border-box;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:dokkai-spin .8s linear infinite}
+.dokkai-spinning.action-button>.action-icon.is-pending{animation:dokkai-spin .8s linear infinite}
+.dokkai-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-16px)}
+.dokkai-stat-grid article{display:flex;flex-direction:column;gap:var(--space-12px);margin:0}.dokkai-stat-grid strong{font-family:var(--font-mono);font-size:var(--font-size-24px)}
+.dokkai-stat-grid>p{grid-column:1/-1}.dokkai-page fieldset{min-inline-size:0}.dokkai-page legend{max-width:100%;overflow-wrap:anywhere;line-height:1.8}
+.dokkai-table td{overflow-wrap:anywhere;vertical-align:top}.dokkai-table td:last-child .action-button{margin:var(--space-4px)}
+@keyframes dokkai-spin{to{transform:rotate(360deg)}}
+@media(max-width:800px){.dokkai-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dokkai-filters{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.dokkai-job-spinner,.dokkai-spinning.action-button>.action-icon.is-pending{animation:none}}
+
+.dokkai-generation{text-align:center;padding:var(--space-16px)}.dokkai-mascot{width:min(100%,260px);height:190px;display:block;margin:auto}.dokkai-mascot-float{animation:dokkai-float 2.4s ease-in-out infinite;transform-origin:center}.dokkai-sparkles{animation:dokkai-twinkle 1.2s ease-in-out infinite alternate}.dokkai-generation.is-success .dokkai-mascot-float{animation:none}.dokkai-quota{font-family:var(--font-mono);color:var(--sage)}
+@keyframes dokkai-float{50%{transform:translateY(-7px) rotate(2deg)}}@keyframes dokkai-twinkle{to{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.dokkai-mascot-float,.dokkai-sparkles{animation:none}}
+
+.dokkai-generation-progress{height:8px;overflow:hidden;background:var(--soft);border-radius:var(--r-sm);margin:var(--space-16px) 0}.dokkai-generation-progress>span{display:block;width:35%;height:100%;background:var(--accent);border-radius:inherit;animation:dokkai-progress 1.6s ease-in-out infinite}.dokkai-generation-progress.is-complete>span{width:100%;background:var(--sage);animation:none}.dokkai-generation-stage{display:block;margin:var(--space-12px) 0}.dokkai-queue-items{display:flex;flex-wrap:wrap;gap:var(--space-8px);justify-content:center}
+@keyframes dokkai-progress{from{transform:translateX(-100%)}to{transform:translateX(390%)}}
+@media(prefers-reduced-motion:reduce){.dokkai-generation-progress>span{animation:none;width:100%;opacity:.6}}
+
+.dokkai-generation.is-error .dokkai-mascot-float{animation:dokkai-sigh 3s ease-in-out infinite;transform-origin:50% 85%}.dokkai-generation.is-error .dokkai-sparkles{display:none}.dokkai-teardrop{animation:dokkai-tear 2s ease-in-out infinite}.dokkai-generation.is-error .action-button{margin:var(--space-4px)}
+@keyframes dokkai-sigh{50%{transform:translateY(3px) rotate(-3deg)}}@keyframes dokkai-tear{0%{opacity:0;transform:translateY(-2px)}40%{opacity:.8}100%{opacity:0;transform:translateY(9px)}}
+@media(prefers-reduced-motion:reduce){.dokkai-generation.is-error .dokkai-mascot-float,.dokkai-teardrop{animation:none}}
+
+.dokkai-paragraphs>p{margin:0 0 var(--space-16px);text-indent:1em}.dokkai-paragraphs>p:last-child{margin-bottom:0}

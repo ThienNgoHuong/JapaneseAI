@@ -48,6 +48,7 @@ namespace JapaneseAI.DAL.Context
         {
             base.OnModelCreating(modelBuilder);
             modelBuilder.ConfigureLearning();
+            modelBuilder.ConfigureDokkai();
             modelBuilder.Entity<ApplicationUser>().ToTable("AspNetUsers","auth");
             modelBuilder.Entity<IdentityRole<Guid>>().ToTable("AspNetRoles","auth");
             modelBuilder.Entity<IdentityUserClaim<Guid>>().ToTable("AspNetUserClaims","auth");

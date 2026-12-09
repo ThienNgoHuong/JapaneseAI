@@ -1,0 +1,10 @@
+# Dokkai UX decisions
+Pro Max: separate generation/library from attempts; server jobs survive navigation; quota and error recovery are visible; no answers before full submission. Admin has settings, jobs, reports and actual usage. Taste implementation uses existing tokens, ActionButton and FilterSelect; no landing animations or palette replacement. Japanese passages use spacious line height, questions stack below on mobile. Report stays reachable on results.
+
+UI follow-up: separate /admin/ai usage-only statistics from /admin/dokkai content/settings/jobs/reports. Specific submitting spinner only on the active action; persistent generation status has an independent spinner. Full-width border-box layout, wrapping legends and horizontal checkbox rows. Keep shared tokens.
+
+Generation popup update: animated local SVG kitten; success stays until manually closed; user remaining quota/Admin infinity. Closing a loading popup explicitly cancels its job (including Running), releases app quota and invalidates the worker lease. The worker polls cancellation and aborts the provider request; provider tokens already spent cannot be refunded. Completion/cancel serialize under the DB lock: cancellation after a committed success shows success instead of claiming a refund. Closing the browser tab itself still follows the existing durable-job behavior.
+
+Queue correction: the generation queue lives only in the generation modal, including restored active jobs after reload. Remove the inline queue card. Use an indeterminate animated progress bar for provider work (no invented percentage), completed bar at success, explicit queued/running/retry states. Preserve cancellation and manual success dismissal.
+
+Error UX: technical diagnostics are restricted to admin job endpoints and admin views; learning job DTOs redact Error. User error popup shows sad kitten/sigh/tear animation, gentle text and Try again; no raw provider error in popup or failure history. Retry uses failed job level/type/topic and a new operation ID after accepted jobs.

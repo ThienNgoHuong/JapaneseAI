@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-export type ActionIconName='search'|'plus'|'edit'|'trash'|'retry'|'save'|'close'|'next'|'back'|'play'|'eye'|'eyeOff'|'book'|'brush'|'hint'|'undo'|'check'|'bookmark'|'login'|'user'|'mail'|'clock'|'settings'|'pause'|'home'|'external'|'filter'|'globe'
+export type ActionIconName='search'|'plus'|'edit'|'trash'|'retry'|'save'|'close'|'next'|'back'|'play'|'eye'|'eyeOff'|'book'|'brush'|'hint'|'undo'|'check'|'bookmark'|'login'|'user'|'mail'|'clock'|'settings'|'pause'|'home'|'external'|'filter'|'globe'|'flag'
 const paths:Record<ActionIconName,ReactNode>={
+ flag:<path d="M5 22V3c5-4 9 4 15 0v12c-6 4-10-4-15 0"/>,
  search:<><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></>,
  plus:<><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 7v10M7 12h10"/></>,
  edit:<><path d="m15 4 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14zM13 20h8"/></>,

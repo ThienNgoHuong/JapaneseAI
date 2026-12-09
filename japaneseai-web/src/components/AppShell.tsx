@@ -133,6 +133,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               </button>
             </div>
             {readingOpen && <ul id="reading-submenu" className="sidebar-submenu" aria-label={t("Các nguồn bài đọc")}>
+              <li><Link to="/readings/jlpt" onClick={()=>setMenuOpen(false)}>JLPT Dokkai · AI</Link></li>
               <li><Link to="/readings/mine" aria-current={pathname==='/readings/mine'?'page':undefined} onClick={()=>setMenuOpen(false)}>{t('Bài đọc của tôi')}</Link></li>
               {readingItems.map(child => {
                 const selected = isReading && readingSource === child.source

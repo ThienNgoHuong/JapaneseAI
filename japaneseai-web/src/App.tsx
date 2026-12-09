@@ -10,7 +10,7 @@ const AdminLayout=lazy(()=>import('./pages/AdminPages').then(m=>({default:m.Admi
 const AdminOverviewPage=lazy(()=>import('./pages/AdminPages').then(m=>({default:m.AdminOverviewPage})))
 const AdminUsersPage=lazy(()=>import('./pages/AdminPages').then(m=>({default:m.AdminUsersPage})))
 const AdminTranslationReviewPage=lazy(()=>import('./pages/AdminPages').then(m=>({default:m.AdminTranslationReviewPage})))
-const AdminAiPage=lazy(()=>import('./pages/AdminPages').then(m=>({default:m.AdminAiPage})))
+
 const KanjiReviewAdminPage=lazy(()=>import('./pages/KanjiReviewAdminPage'))
 import DictionaryLayout from './components/DictionaryLayout'
 import AppShell from './components/AppShell'
@@ -23,6 +23,10 @@ import FlashcardProvider from './components/FlashcardComposer'
 import { FlashcardDecksPage, FlashcardDeckPage, FlashcardStudyPage } from './pages/FlashcardPages'
 import { AuthProvider, RequireAuth, RequireAdmin, useAuth } from './components/AuthContext'
 import AuthPages from './pages/AuthPages'
+const DokkaiLibraryPage=lazy(()=>import('./pages/DokkaiPages').then(m=>({default:m.DokkaiLibraryPage})))
+const DokkaiAttemptPage=lazy(()=>import('./pages/DokkaiPages').then(m=>({default:m.DokkaiAttemptPage})))
+const AdminAiUsagePage=lazy(()=>import('./pages/DokkaiPages').then(m=>({default:m.AdminAiUsagePage})))
+const AdminDokkaiPage=lazy(()=>import('./pages/DokkaiPages').then(m=>({default:m.AdminDokkaiPage})))
 import './App.css'
 import './components/AppShell.css'
 import './JapaneseTheme.css'
@@ -33,7 +37,7 @@ export default function App() {
   return <MeaningLanguageProvider><AuthProvider><Suspense fallback={<LoadingSpinner/>}><Routes>
       {['login','signup','check-email','confirm-email','forgot-password','reset-password'].map(path=><Route key={path} path={'/'+path} element={<AuthPages/>}/>)}
       <Route element={<PublicScriptsLayout/>}><Route path="/scripts" element={<Navigate to="/scripts/hiragana" replace />}/><Route path="/scripts/:script" element={<ScriptsPage/>}/></Route>
-      <Route element={<RequireAuth/>}><Route element={<RequireAdmin/>}><Route path="/admin" element={<AdminLayout/>}><Route index element={<AdminOverviewPage/>}/><Route path="users" element={<AdminUsersPage/>}/><Route path="kanji-reviews" element={<AdminTranslationReviewPage/>}/><Route path="kanji-quality-reviews" element={<KanjiReviewAdminPage/>}/><Route path="ai" element={<AdminAiPage/>}/></Route></Route></Route>
+      <Route element={<RequireAuth/>}><Route element={<RequireAdmin/>}><Route path="/admin" element={<AdminLayout/>}><Route index element={<AdminOverviewPage/>}/><Route path="users" element={<AdminUsersPage/>}/><Route path="kanji-reviews" element={<AdminTranslationReviewPage/>}/><Route path="kanji-quality-reviews" element={<KanjiReviewAdminPage/>}/><Route path="ai" element={<AdminAiUsagePage/>}/><Route path="dokkai" element={<AdminDokkaiPage/>}/></Route></Route></Route>
       <Route element={<RequireAuth/>}><Route element={<LearningLayout/>}>
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route element={<DictionaryLayout />}>
@@ -45,6 +49,7 @@ export default function App() {
       <Route path="/grammars" element={<GrammarListPage />} />
       <Route path="/grammars/:id" element={<GrammarDetailPage />} />
       <Route path="/dashboard" element={<DashboardPage/>}/><Route path="/notebook" element={<NotebookPage/>}/><Route path="/readings/mine" element={<MyReadingsPage/>}/><Route path="/readings" element={<ReadingListPage />} />
+      <Route path="/readings/jlpt" element={<DokkaiLibraryPage/>}/><Route path="/readings/jlpt/attempts/:id" element={<DokkaiAttemptPage/>}/>
       <Route path="/readings/:id" element={<ReadingDetailPage />} />
       <Route path="/flashcards/review" element={<SrsReviewPage/>}/><Route path="/flashcards/:id/review" element={<SrsReviewPage/>}/><Route path="/flashcards" element={<FlashcardDecksPage />} />
       <Route path="/flashcards/:id" element={<FlashcardDeckPage />} />

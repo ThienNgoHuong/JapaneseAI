@@ -1,0 +1,96 @@
+using System.Text.Json;
+using JapaneseAI.BLL.DTOs.Dokkai;
+using JapaneseAI.BLL.Interfaces;
+using JapaneseAI.DAL.Entities;
+using JapaneseAI.DAL.Repositories.Interfaces;
+namespace JapaneseAI.BLL.Services;
+public sealed class DokkaiService:IDokkaiService {
+ private readonly IDokkaiRepository _repository;private readonly IDokkaiLlm _llm;private readonly TimeProvider _clock;
+ public DokkaiService(IDokkaiRepository repository,IDokkaiLlm llm,TimeProvider clock){_repository=repository;_llm=llm;_clock=clock;}
+ private DateTimeOffset Now=>_clock.GetUtcNow();
+ private static readonly JsonSerializerOptions Json=new(JsonSerializerDefaults.Web);
+ private static bool Active(DokkaiJob j)=>j.Status is "Queued" or "Running" or "Waiting";
+ private static DokkaiJobView View(DokkaiJob j)=>new(j.Id,j.Level,j.Kind,j.Topic,j.Status,j.Calls,"",j.ArticleId,j.CreatedAt);
+ private static DokkaiConfig View(DokkaiSettings s)=>new(s.Enabled,s.Paused,s.Model,s.DailyLimit,s.Concurrency,s.RequestsPerMinute,s.Capacity,s.TimeoutSeconds,s.Retries,s.LifetimeMinutes,s.Version);
+ private static DokkaiArticleView View(DokkaiArticle a)=>new(a.Id,a.Level,a.Kind,a.Topic,a.Title,a.Hidden,a.CreatedAt);
+ public Task<DokkaiQuota> Quota(Guid o,bool admin,CancellationToken ct)=>_repository.Locked(async()=>{
+ var s=await _repository.Settings(ct);var jobs=await _repository.Jobs(o,ct);foreach(var expired in jobs.Where(x=>Active(x)&&x.ExpiresAt<=Now)){expired.Status="Failed";expired.Error="Generation expired. Quota released.";}var day=DokkaiPolicy.Day(Now);
+ return new DokkaiQuota(s.DailyLimit,jobs.Count(x=>x.QuotaDate==day&&x.Status=="Succeeded"),jobs.Count(x=>x.QuotaDate==day&&Active(x)),new DateTimeOffset(day.AddDays(1).ToDateTime(TimeOnly.MinValue),TimeSpan.FromHours(7)),admin);},ct);
+ public Task<DokkaiJobView> Generate(Guid o,bool admin,GenerateDokkai i,CancellationToken ct){
+ DokkaiPolicy.Count(i.Level,i.Kind);if(i.OperationId==Guid.Empty||i.Topic is null||i.Topic.Length>200)throw new ArgumentException("Enter a topic (1–200 characters) and operation ID.");
+ return _repository.Locked(async()=>{
+ var s=await _repository.Settings(ct);var jobs=await _repository.Jobs(null,ct);foreach(var expired in jobs.Where(x=>Active(x)&&x.ExpiresAt<=Now)){expired.Status="Failed";expired.Error="Generation expired. Quota released.";}var prior=jobs.FirstOrDefault(x=>x.OwnerId==o&&x.OperationId==i.OperationId);
+ if(prior!=null){if(prior.Level!=i.Level||prior.Kind!=i.Kind||(!string.IsNullOrWhiteSpace(i.Topic)&&prior.Topic!=i.Topic.Trim()))throw new LearningConflictException("Request ID already used.");return View(prior);}
+ if(!s.Enabled)throw new LearningConflictException("Generation is temporarily disabled.");
+ if(!admin&&jobs.Any(x=>x.OwnerId==o&&Active(x)))throw new LearningConflictException("You already have an active generation.");
+ if(jobs.Count(Active)>=s.Capacity)throw new LearningConflictException("The generation queue is full. Try later.");
+ var day=DokkaiPolicy.Day(Now);if(!admin&&jobs.Count(x=>x.OwnerId==o&&x.QuotaDate==day&&(Active(x)||x.Status=="Succeeded"))>=s.DailyLimit)throw new LearningConflictException("Daily generation limit reached.");
+ var j=new DokkaiJob{OwnerId=o,OperationId=i.OperationId,Level=i.Level,Kind=i.Kind,Topic=string.IsNullOrWhiteSpace(i.Topic)?DokkaiPolicy.RandomTopic():i.Topic.Trim(),Exempt=admin,QuotaDate=day,CreatedAt=Now,ExpiresAt=Now.AddMinutes(s.LifetimeMinutes),NextAt=Now};_repository.Add(j);return View(j);},ct);
+ }
+ public async Task<DokkaiJobView[]> Jobs(Guid? o,CancellationToken ct)=>(await _repository.Jobs(o,ct)).Take(100).Select(j=>View(j) with{Error=o==null?j.Error:""}).ToArray();
+ public async Task<DokkaiArticleView[]> Library(Guid? o,CancellationToken ct)=>(await _repository.Articles(o,ct)).Select(View).ToArray();
+ private DokkaiAttemptView AttemptView(DokkaiAttempt a,DokkaiArticle article){var c=JsonSerializer.Deserialize<DokkaiContent>(article.ContentJson,Json)!;var done=a.SubmittedAt!=null;return new(a.Id,article.Id,article.Title,c.Passages,c.Questions.Select(q=>new DokkaiAnswerView(q.Prompt,q.Options,done?q.Correct:null,done?q.ExplanationVi:null,done?q.ExplanationEn:null,done?q.Evidence:null)).ToArray(),JsonSerializer.Deserialize<int?[]>(a.AnswersJson)!,done,done?a.Score:null,a.Version);}
+ public Task<DokkaiAttemptView> Start(Guid o,Guid? id,int? level,string? kind,string? topic,CancellationToken ct)=>_repository.Locked(async()=>{
+ var attempts=await _repository.Attempts(o,ct);DokkaiArticle? a;
+ if(id.HasValue){a=await _repository.Article(id.Value,ct);if(a==null||(a.OwnerId!=o&&!attempts.Any(x=>x.ArticleId==id)))throw new LearningMissingException();}
+ else{var all=(await _repository.Articles(null,ct)).Where(x=>!x.Hidden&&(!level.HasValue||x.Level==level)&&(string.IsNullOrEmpty(kind)||x.Kind==kind)&&(string.IsNullOrWhiteSpace(topic)||(DokkaiPolicy.TopicGroup(topic)=="Other"?x.Topic.Contains(topic,StringComparison.OrdinalIgnoreCase):DokkaiPolicy.TopicGroup(x.Topic)==DokkaiPolicy.TopicGroup(topic)))).ToArray();var fresh=all.Where(x=>attempts.All(t=>t.ArticleId!=x.Id)).ToArray();if(fresh.Length==0)throw new LearningConflictException("No unattempted matching article. Change filters or reopen a previous article.");var groups=fresh.GroupBy(x=>DokkaiPolicy.TopicGroup(x.Topic)).ToArray();var pool=groups[Random.Shared.Next(groups.Length)].ToArray();a=pool[Random.Shared.Next(pool.Length)];}
+ var active=attempts.FirstOrDefault(x=>x.ArticleId==a.Id&&x.SubmittedAt==null);if(active!=null)return AttemptView(active,a);
+ var count=JsonSerializer.Deserialize<DokkaiContent>(a.ContentJson,Json)!.Questions.Length;var item=new DokkaiAttempt{OwnerId=o,ArticleId=a.Id,CreatedAt=Now,AnswersJson=JsonSerializer.Serialize(new int?[count])};_repository.Add(item);return AttemptView(item,a);},ct);
+ public async Task<DokkaiAttemptView> Get(Guid o,Guid id,CancellationToken ct){var a=await _repository.Attempt(o,id,ct)??throw new LearningMissingException();return AttemptView(a,(await _repository.Article(a.ArticleId,ct))!);}
+ public async Task<DokkaiAttemptView[]> History(Guid o,CancellationToken ct){var items=await _repository.Attempts(o,ct);var result=new List<DokkaiAttemptView>();foreach(var a in items.Take(100))result.Add(AttemptView(a,(await _repository.Article(a.ArticleId,ct))!));return result.ToArray();}
+ public Task<DokkaiAttemptView> Answer(Guid o,Guid id,DokkaiAnswerInput i,CancellationToken ct)=>_repository.Locked(async()=>{
+ var a=await _repository.Attempt(o,id,ct)??throw new LearningMissingException();var article=(await _repository.Article(a.ArticleId,ct))!;
+ if(a.SubmittedAt!=null)return AttemptView(a,article);if(a.Version!=i.Version)throw new LearningConflictException("Attempt changed. Reload before saving.");
+ var c=JsonSerializer.Deserialize<DokkaiContent>(article.ContentJson,Json)!;
+ if(i.Answers==null||i.Answers.Length!=c.Questions.Length||i.Answers.Any(x=>x.HasValue&&(x<0||x>3))||(i.Submit&&i.Answers.Any(x=>!x.HasValue)))throw new ArgumentException("Answer every question before submitting.");
+ a.AnswersJson=JsonSerializer.Serialize(i.Answers);a.Version=Guid.NewGuid();if(i.Submit){a.SubmittedAt=Now;a.Score=c.Questions.Where((q,n)=>i.Answers[n]==q.Correct).Count();}return AttemptView(a,article);},ct);
+ public Task<bool> Report(Guid o,Guid id,DokkaiReportInput i,CancellationToken ct)=>_repository.Locked(async()=>{
+ var a=await _repository.Article(id,ct)??throw new LearningMissingException();if(a.OwnerId!=o&&!(await _repository.Attempts(o,ct)).Any(x=>x.ArticleId==id))throw new LearningMissingException();
+ if(i.Reason is not("content" or "answer" or "ambiguous" or "level" or "inappropriate" or "other")||i.Description==null||i.Description.Length>2000)throw new ArgumentException("Invalid report.");
+ var count=JsonSerializer.Deserialize<DokkaiContent>(a.ContentJson,Json)!.Questions.Length;if(i.Question.HasValue&&(i.Question<0||i.Question>=count))throw new ArgumentException("Invalid question.");
+ if((await _repository.Reports(ct)).Any(x=>x.OwnerId==o&&x.ArticleId==id&&x.Question==i.Question&&x.Status=="Open"))return true;
+ _repository.Add(new DokkaiReport{OwnerId=o,ArticleId=id,Question=i.Question,Reason=i.Reason,Description=i.Description,CreatedAt=Now});return true;},ct);
+ public async Task<DokkaiReportView[]> Reports(CancellationToken ct)=>(await _repository.Reports(ct)).Select(x=>new DokkaiReportView(x.Id,x.ArticleId,x.Question,x.Reason,x.Description,x.Status,x.CreatedAt)).ToArray();
+ public Task<bool> Resolve(Guid id,string status,CancellationToken ct)=>_repository.Locked(async()=>{if(status is not("Open" or "Reviewing" or "Resolved" or "Dismissed"))throw new ArgumentException("Invalid status.");var r=(await _repository.Reports(ct)).SingleOrDefault(x=>x.Id==id)??throw new LearningMissingException();r.Status=status;return true;},ct);
+ public async Task<DokkaiContent> Inspect(Guid id,CancellationToken ct){var a=await _repository.Article(id,ct)??throw new LearningMissingException();return JsonSerializer.Deserialize<DokkaiContent>(a.ContentJson,Json)!;}
+ public Task<Guid> Edit(Guid owner,Guid id,DokkaiContent input,CancellationToken ct)=>_repository.Locked(async()=>{var a=await _repository.Article(id,ct)??throw new LearningMissingException();var content=DokkaiPolicy.Validate(input,a.Level,a.Kind);var next=new DokkaiArticle{OwnerId=owner,Level=a.Level,Kind=a.Kind,Topic=a.Topic,Title=content.Title!,ContentJson=JsonSerializer.Serialize(content,Json),Model=a.Model,PromptVersion=a.PromptVersion+"-admin",CreatedAt=Now};a.Hidden=true;_repository.Add(next);return next.Id;},ct);
+ public async Task<DokkaiJobView> Retry(Guid owner,bool admin,Guid id,CancellationToken ct){var prior=(await _repository.Jobs(admin?null:owner,ct)).SingleOrDefault(x=>x.Id==id)??throw new LearningMissingException();if(prior.Status!="Failed")throw new LearningConflictException("Only failed jobs can be retried.");return await Generate(prior.OwnerId,prior.Exempt,new(prior.Id,prior.Level,prior.Kind,prior.Topic),ct);}
+ public Task<bool> Hide(Guid id,bool hidden,CancellationToken ct)=>_repository.Locked(async()=>{var a=await _repository.Article(id,ct)??throw new LearningMissingException();a.Hidden=hidden;return true;},ct);
+ public Task<DokkaiConfig> Config(CancellationToken ct)=>_repository.Locked(async()=>View(await _repository.Settings(ct)),ct);
+ public Task<DokkaiConfig> Configure(Guid o,DokkaiConfig i,CancellationToken ct)=>_repository.Locked(async()=>{
+ if(i.DailyLimit is <1 or >100||i.Concurrency is <1 or >10||i.RequestsPerMinute is <1 or >100||i.Capacity is <1 or >1000||i.TimeoutSeconds is <10 or >300||i.Retries is <0 or >2||i.LifetimeMinutes is <1 or >60||string.IsNullOrWhiteSpace(i.Model)||i.Model.Length>100||!System.Text.RegularExpressions.Regex.IsMatch(i.Model,@"^gemini-[a-z0-9.\-]+$"))throw new ArgumentException("Invalid AI settings.");
+ var s=await _repository.Settings(ct);if(s.Version!=i.Version)throw new LearningConflictException("Settings changed. Reload.");var before=JsonSerializer.Serialize(View(s));s.Enabled=i.Enabled;s.Paused=i.Paused;s.Model=i.Model;s.DailyLimit=i.DailyLimit;s.Concurrency=i.Concurrency;s.RequestsPerMinute=i.RequestsPerMinute;s.Capacity=i.Capacity;s.TimeoutSeconds=i.TimeoutSeconds;s.Retries=i.Retries;s.LifetimeMinutes=i.LifetimeMinutes;s.Version=Guid.NewGuid();_repository.Add(new DokkaiSettingAudit{OwnerId=o,BeforeJson=before,AfterJson=JsonSerializer.Serialize(View(s)),CreatedAt=Now});return View(s);},ct);
+ public async Task<DokkaiUsageView[]> Usage(CancellationToken ct)=>(await _repository.Usage(ct)).Select(x=>new DokkaiUsageView(x.JobId,x.Model,x.Status,x.InputTokens,x.OutputTokens,x.ThinkingTokens,x.DurationMs,x.CreatedAt)).ToArray();
+ public Task<bool> Cancel(Guid o,bool admin,Guid id,CancellationToken ct)=>_repository.Locked(async()=>{var j=(await _repository.Jobs(admin?null:o,ct)).SingleOrDefault(x=>x.Id==id)??throw new LearningMissingException();if(j.Status=="Cancelled")return true;if(!Active(j))throw new LearningConflictException("Generation already finished. Refresh to see its result.");j.Status="Cancelled";j.LeaseToken=null;return true;},ct);
+ public async Task Process(CancellationToken ct){
+ var claim=await _repository.Locked(async()=>{
+ var s=await _repository.Settings(ct);var jobs=await _repository.Jobs(null,ct);
+ foreach(var stale in jobs.Where(x=>Active(x)&&(x.ExpiresAt<=Now||(x.Status=="Running"&&x.LeaseUntil<=Now&&x.Calls>s.Retries)))){stale.Status="Failed";stale.Error="Generation expired. Quota released.";}
+ if(s.Paused)return ((DokkaiJob Job,DokkaiSettings Settings)?)null;
+ var running=jobs.Count(x=>x.Status=="Running"&&x.LeaseUntil>Now);if(running>=s.Concurrency)return null;
+ // Starts are durably spaced under the same database lock across all instances.
+ var last=jobs.Where(x=>x.LastStartedAt!=null).Select(x=>x.LastStartedAt!.Value).DefaultIfEmpty(DateTimeOffset.MinValue).Max();
+ if((Now-last).TotalSeconds<60.0/s.RequestsPerMinute)return null;
+ var j=jobs.Where(x=>Active(x)&&x.ExpiresAt>Now&&x.NextAt<=Now&&(x.Status!="Running"||x.LeaseUntil<=Now)).OrderBy(x=>x.CreatedAt).FirstOrDefault();if(j==null)return null;
+ j.Status="Running";j.Calls++;j.LastStartedAt=Now;j.LeaseToken=Guid.NewGuid();j.LeaseUntil=Now.AddSeconds(s.TimeoutSeconds+30);if(j.Model=="")j.Model=s.Model;
+ return (j,s);},ct);
+ if(claim==null)return;var (job,settings)=claim.Value;var token=job.LeaseToken;var started=Now;LlmDokkaiResult? result=null;string? error=null;var retry=false;var delay=30;
+ using var timeout=CancellationTokenSource.CreateLinkedTokenSource(ct);timeout.CancelAfter(TimeSpan.FromSeconds(settings.TimeoutSeconds));
+ using var monitorStop=CancellationTokenSource.CreateLinkedTokenSource(ct);var cancelled=false;
+ async Task Watch(){try{while(!monitorStop.IsCancellationRequested){await Task.Delay(1000,monitorStop.Token);if(!await _repository.LeaseActive(job.Id,token!.Value,monitorStop.Token)){cancelled=true;timeout.Cancel();return;}}}catch(OperationCanceledException)when(monitorStop.IsCancellationRequested){} }
+ var monitor=Watch();
+ try{var references=await _repository.References(job.Level,job.Topic,timeout.Token);result=await _llm.Generate(job.Model,new(job.Level,job.Kind,job.Topic,DokkaiPolicy.Count(job.Level,job.Kind),DokkaiPolicy.Length(job.Level,job.Kind),references),timeout.Token);result=result with{Content=DokkaiPolicy.Validate(result.Content,job.Level,job.Kind)};}
+ catch(OperationCanceledException)when(!ct.IsCancellationRequested){error=cancelled?"Cancelled":"Provider timeout.";retry=!cancelled;}
+ catch(DokkaiProviderException e){error=e.Message;retry=e.Retryable;delay=e.DelaySeconds;}
+ catch(Exception e)when(e is ArgumentException or JsonException or HttpRequestException){error=e is JsonException?"Invalid provider JSON or missing required fields.":e is HttpRequestException?"Provider network request failed.":"Invalid provider content: "+e.Message;retry=job.Calls<2;}
+ finally{monitorStop.Cancel();await monitor;}
+ if(ct.IsCancellationRequested)return;
+ await _repository.Locked(async()=>{
+ var current=(await _repository.Jobs(null,ct)).Single(x=>x.Id==job.Id);
+ _repository.Add(new DokkaiUsage{JobId=job.Id,Model=job.Model,Status=current.Status=="Cancelled"?"Cancelled":error??"Succeeded",InputTokens=result?.InputTokens,OutputTokens=result?.OutputTokens,ThinkingTokens=result?.ThinkingTokens,CreatedAt=started,DurationMs=(long)(Now-started).TotalMilliseconds});
+ if(current.LeaseToken!=token||current.Status!="Running")return false;
+ if(error==null&&result!=null){var content=DokkaiPolicy.Validate(result.Content,job.Level,job.Kind);var a=new DokkaiArticle{OwnerId=job.OwnerId,Level=job.Level,Kind=job.Kind,Topic=job.Topic,Title=content.Title!,ContentJson=JsonSerializer.Serialize(content,Json),Model=job.Model,CreatedAt=Now};_repository.Add(a);current.ArticleId=a.Id;current.Status="Succeeded";current.Error="";}
+ else{current.Error=error??"Generation failed.";current.Status=retry&&current.Calls<=settings.Retries&&Now.AddSeconds(delay)<current.ExpiresAt?"Waiting":"Failed";current.NextAt=Now.AddSeconds(delay);}
+ return true;},ct);
+ }
+}

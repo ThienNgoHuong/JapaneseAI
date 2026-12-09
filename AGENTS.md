@@ -177,3 +177,16 @@ Quy trình UI bắt buộc: đọc [DESIGN.md](japaneseai-web/DESIGN.md) và [to
 - Original Kanji quality UI moved to `/admin/kanji-quality-reviews`; original `/api/admin/kanji-reviews` API and local/test/evidence write guards remain unchanged. This does not authorize main-DB human-review writes.
 - Kana default selection is empty (explicit resume symbol is supported); tile click only selects, separate speaker plays. No audio spinner when selecting. Group change clears selection. Preserve this behavior when changing Scripts UI.
 - context/Translation_Queue_Visibility.md: root cause, contracts, read-only main-data probe and verification. No schema change; 382 backend and 154 frontend tests passed.
+
+
+## AI Dokkai — 2026-12-09
+
+- Controller -> DokkaiService -> DokkaiRepository, same JapaneseAIDbContext. Seven new tables, unified Dokkai migration; model now 47 tables. See context/Dokkai.md and context/Dokkai_UX.md.
+- Gemini key is separate DokkaiAi:ApiKey, allowed models DokkaiAi:AllowedModels; do not change Gemini worker config. Admin /admin/ai now shows live Dokkai settings/jobs/reports/usage.
+- User quota is successful jobs per Vietnam server day (default 3), not user/browser timezone. DB reservations, leases and global dispatch lock protect multi-instance concurrency. No provider calls under transaction.
+- Article IDs are immutable content versions; attempts pin article ID. Pre-submit DTOs redact answer keys and explanations. Never return full ContentJson to a learning client before submission.
+- No live provider call or worker restart is part of automated verification.
+
+Admin generation exemption update: Admin bypasses daily quota AND the per-account single-active-job restriction. Ordinary users keep both restrictions. Shared queue capacity, dispatch concurrency/RPM and provider quota still apply; do not disable these global safeguards.
+
+Generation popup update: animated local SVG kitten; success stays until manually closed; user remaining quota/Admin infinity. Closing a loading popup explicitly cancels its job (including Running), releases app quota and invalidates the worker lease. The worker polls cancellation and aborts the provider request; provider tokens already spent cannot be refunded. Completion/cancel serialize under the DB lock: cancellation after a committed success shows success instead of claiming a refund. Closing the browser tab itself still follows the existing durable-job behavior.
