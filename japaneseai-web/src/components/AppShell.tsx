@@ -11,6 +11,7 @@ const sections = [
   { label: 'Search', path: '/dictionary', icon: 'search' },
   { label: 'Japanese Scripts', path: '/scripts', icon: 'scripts' },
   { label: 'Grammars', path: '/grammars', icon: 'grammar' },
+  { label: 'JLPT Dokkai AI', path: '/readings/jlpt', icon: 'dokkai' },
   { label: 'Readings', path: '/readings', icon: 'reading' },
   { label: 'Flashcards', path: '/flashcards', icon: 'cards' },
   { label: 'Sổ từ của tôi', path: '/notebook', icon: 'notebook' },
@@ -26,6 +27,7 @@ function Icon({ name }: { name: string }) {
     search: <><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.2 4.2" /></>,
     scripts: <text x="12" y="18" textAnchor="middle" fontSize="19" fill="currentColor" stroke="none">あ</text>,
     grammar: <><path d="M4 4.5h6a3 3 0 0 1 3 3V21a4.5 4.5 0 0 0-4-2H4zM13 7a3 3 0 0 1 3-2.5h4V19h-4a4 4 0 0 0-3 2" /><path d="M7 9h3M7 12h3M16 9h1M16 12h1" /></>,
+    dokkai: <><path d="M4 4h6l2 2 2-2h6v15h-6l-2 2-2-2H4zM12 6v15M19 2v5M16.5 4.5h5"/></>,
     reading: <><rect x="4" y="3" width="16" height="18" rx="2.5" /><path d="M8 8h8M8 12h8M8 16h5" /></>,
     cards: <><path d="m5 4 13 2a2 2 0 0 1 1.7 2.3l-1.5 10" /><rect x="3" y="7" width="14" height="14" rx="2" /><path d="m10 10-2.5 4h3L9 18" /></>,
     quiz: <><path d="M9 3h6v4H9zM9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3" /><path d="m8 14 3 3 5-6" /></>,
@@ -53,7 +55,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const [scriptsExpanded, setScriptsExpanded] = useState<boolean | null>(null)
   const scriptsOpen = scriptsExpanded ?? isScripts
   const scriptItems = ['hiragana', 'katakana', 'kanji']
-  const isReading = pathname === '/readings' || pathname.startsWith('/readings/')
+  const isReading = (pathname === '/readings' || pathname.startsWith('/readings/')) && !pathname.startsWith('/readings/jlpt')
   const [readingExpanded, setReadingExpanded] = useState<boolean | null>(null)
   const readingOpen = readingExpanded ?? isReading
   const sourceParam = new URLSearchParams(search).get('source')
@@ -106,7 +108,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <nav className="sidebar-nav" aria-label={t("Điều hướng chính")}>
         <p className="sidebar-nav-label">{t("Khám phá")}</p>
         {sections.map(item => {
-          const active = item.path === '/dictionary' ? isSearch : (pathname === item.path || pathname.startsWith(item.path + '/'))
+          const active = item.path === '/readings' ? isReading : item.path === '/dictionary' ? isSearch : (pathname === item.path || pathname.startsWith(item.path + '/'))
           if (item.path === '/scripts') return <div key={item.path} className="sidebar-reading-group">
             <div className={`sidebar-reading-row${active ? ' is-active' : ''}`}>
               <Link to="/scripts/hiragana" className={`sidebar-link${active ? ' is-active' : ''}`}
@@ -133,7 +135,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
               </button>
             </div>
             {readingOpen && <ul id="reading-submenu" className="sidebar-submenu" aria-label={t("Các nguồn bài đọc")}>
-              <li><Link to="/readings/jlpt" onClick={()=>setMenuOpen(false)}>JLPT Dokkai · AI</Link></li>
               <li><Link to="/readings/mine" aria-current={pathname==='/readings/mine'?'page':undefined} onClick={()=>setMenuOpen(false)}>{t('Bài đọc của tôi')}</Link></li>
               {readingItems.map(child => {
                 const selected = isReading && readingSource === child.source

@@ -6,7 +6,7 @@ import { translate as t, useUiLanguage } from '../i18n/language'
 const Context=createContext<((draft:NotebookDraft)=>void)|null>(null)
 export function NotebookButton({draft,preserveSelection=false,onOpened}:{draft:NotebookDraft;preserveSelection?:boolean;onOpened?:()=>void}){
   useUiLanguage();const open=useContext(Context);if(!open)return null
-  return <button type="button" className="learn-save-word btn btn--secondary" onPointerDown={e=>{if(preserveSelection)e.preventDefault()}} onMouseDown={e=>{if(preserveSelection)e.preventDefault()}} onClick={()=>{open(draft);onOpened?.()}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M5 3h14v18l-7-4-7 4z"/></svg>{t('Lưu vào sổ từ')}</button>
+  return <button type="button" className="learn-save-word btn btn--secondary" aria-label={t('Lưu vào sổ từ')} title={t('Lưu vào sổ từ')} onPointerDown={e=>{if(preserveSelection)e.preventDefault()}} onMouseDown={e=>{if(preserveSelection)e.preventDefault()}} onClick={()=>{open(draft);onOpened?.()}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M4 3h13v18H4zM8 7h5M8 11h3"/><circle cx="19" cy="17" r="5" fill="var(--surface)"/><path d="M19 14v6m-3-3h6"/></svg><span>{t('Sổ từ của tôi')}</span></button>
 }
 export default function NotebookProvider({children}:{children:ReactNode}){
   useUiLanguage();

@@ -29,17 +29,19 @@ public class DokkaiPersistenceTests {
  await service.Process(default);var job=(await service.Jobs(owner,default)).Single();Assert.Equal("Succeeded",job.Status);Assert.NotNull(job.ArticleId);
  Assert.Empty(await service.Library(other,default));
  await Assert.ThrowsAsync<LearningMissingException>(()=>service.Start(other,job.ArticleId,null,null,null,default));
- var attempt=await service.Start(owner,job.ArticleId,null,null,null,default);Assert.Null(attempt.Questions[0].Correct);Assert.Null(attempt.Questions[0].ExplanationVi);
+ var attempt=await service.Start(owner,job.ArticleId,null,null,null,default);Assert.Null(attempt.Questions[0].Correct);Assert.Null(attempt.Questions[0].ExplanationVi);var card=(await service.Library(owner,default)).Single();Assert.Equal("InProgress",card.Status);Assert.Equal(attempt.Id,card.ActiveAttemptId);
  await Assert.ThrowsAsync<LearningMissingException>(()=>service.Get(other,attempt.Id,default));
- var done=await service.Answer(owner,attempt.Id,new(attempt.Version,[0],true),default);Assert.Equal(1,done.Score);Assert.Equal(0,done.Questions[0].Correct);
+ var done=await service.Answer(owner,attempt.Id,new(attempt.Version,[0],true),default);Assert.Equal(1,done.Score);Assert.Equal(0,done.Questions[0].Correct);var finishedCard=(await service.Library(owner,default)).Single();Assert.Equal("Completed",finishedCard.Status);Assert.Equal(1,finishedCard.CompletedCount);Assert.Equal(1,finishedCard.LatestScore);
  Assert.Equal(done.Version,(await service.Answer(owner,attempt.Id,new(attempt.Version,[0],true),default)).Version);
  await service.Report(owner,job.ArticleId!.Value,new(0,"answer","Fixture report"),default);await service.Report(owner,job.ArticleId.Value,new(0,"answer","Fixture report"),default);
  Assert.Single(await service.Reports(default),x=>x.ArticleId==job.ArticleId);
  var next=await service.Start(owner,job.ArticleId,null,null,null,default);Assert.NotEqual(attempt.Id,next.Id);
  clock.Value=clock.Value.AddMinutes(1);var badJob=await service.Generate(other,false,new(Guid.NewGuid(),5,"short","Daily life"),default);
+ // Simulate the pre-v2 persisted setting: it must still allow only one retry.
+ await db.Set<DokkaiSettings>().ExecuteUpdateAsync(update=>update.SetProperty(s=>s.Retries,2));
  var bad=new DokkaiService(new DokkaiRepository(db),new Fake(true),clock);
  for(var i=0;i<3;i++){await bad.Process(default);clock.Value=clock.Value.AddMinutes(1);}
- Assert.Equal("Failed",(await service.Jobs(other,default)).Single().Status);var quota=await service.Quota(other,false,default);Assert.Equal(0,quota.Used);Assert.Equal(0,quota.Reserved);
+ Assert.Equal("Failed",(await service.Jobs(other,default)).Single().Status);Assert.Equal(2,(await service.Jobs(other,default)).Single().Calls);var quota=await service.Quota(other,false,default);Assert.Equal(0,quota.Used);Assert.Equal(0,quota.Reserved);
  Assert.Empty(await service.Library(other,default));
  Assert.All(await service.Jobs(other,default),j=>Assert.Equal("",j.Error));
  Assert.Contains(await service.Jobs(null,default),j=>j.Id==badJob.Id&&!string.IsNullOrWhiteSpace(j.Error));
@@ -56,6 +58,7 @@ public class DokkaiPersistenceTests {
  finally{late.Release.TrySetResult();}
  await processing;Assert.Equal("Cancelled",(await service.Jobs(other,default)).Single(x=>x.Id==cancellationJob.Id).Status);Assert.Empty(await service.Library(other,default));Assert.Equal(0,(await service.Quota(other,false,default)).Reserved);Assert.Equal(0,(await service.Quota(other,false,default)).Used);
 
+ var legacy=new DokkaiArticle{OwnerId=other,Level=1,Kind="long",Topic="Legacy",Title="Old",ContentJson=JsonSerializer.Serialize(new DokkaiContent("Old",["old single-block text"],Enumerable.Range(0,4).Select(n=>new DokkaiQuestion("Q",["A","B","C","D"],0,"Old",null,"old")).ToArray()),new JsonSerializerOptions(JsonSerializerDefaults.Web)),CreatedAt=clock.Value};db.Add(legacy);await db.SaveChangesAsync();db.ChangeTracker.Clear();var before=(await db.Set<DokkaiArticle>().SingleAsync(x=>x.Id==legacy.Id)).ContentJson;var legacyAttempt=await service.Start(other,legacy.Id,null,null,null,default);Assert.Equal("old single-block text",legacyAttempt.Passages.Single());db.ChangeTracker.Clear();Assert.Equal(before,(await db.Set<DokkaiArticle>().SingleAsync(x=>x.Id==legacy.Id)).ContentJson);
  var randomOperation=Guid.NewGuid();var randomTopicJob=await service.Generate(other,false,new(randomOperation,5,"short",""),default);Assert.Contains(randomTopicJob.Topic,DokkaiPolicy.Topics);var sameRandomTopic=await service.Generate(other,false,new(randomOperation,5,"short",""),default);Assert.Equal(randomTopicJob.Id,sameRandomTopic.Id);Assert.Equal(randomTopicJob.Topic,sameRandomTopic.Topic);await service.Cancel(other,false,randomTopicJob.Id,default);
  }finally{
  db.ChangeTracker.Clear();var ids=await db.Set<DokkaiJob>().Where(x=>x.OwnerId==owner||x.OwnerId==other).Select(x=>x.Id).ToListAsync();

@@ -5,7 +5,7 @@ public record DokkaiQuestion([property:JsonRequired]string Prompt,[property:Json
 public record DokkaiContent(string? Title,[property:JsonRequired]string[] Passages,[property:JsonRequired]DokkaiQuestion[] Questions);
 public record DokkaiAnswerView(string Prompt,string[] Options,int? Correct,string? ExplanationVi,string? ExplanationEn,string? Evidence);
 public record DokkaiAttemptView(Guid Id,Guid ArticleId,string Title,string[] Passages,DokkaiAnswerView[] Questions,int?[] Answers,bool Submitted,int? Score,Guid Version);
-public record DokkaiArticleView(Guid Id,int Level,string Kind,string Topic,string Title,bool Hidden,DateTimeOffset CreatedAt);
+public record DokkaiArticleView(Guid Id,int Level,string Kind,string Topic,string Title,bool Hidden,DateTimeOffset CreatedAt,string Status="New",Guid? ActiveAttemptId=null,int Answered=0,int Total=0,int? LatestScore=null,int CompletedCount=0,Guid? LatestAttemptId=null);
 public record DokkaiJobView(Guid Id,int Level,string Kind,string Topic,string Status,int Calls,string Error,Guid? ArticleId,DateTimeOffset CreatedAt);
 public record DokkaiQuota(int Limit,int Used,int Reserved,DateTimeOffset ResetsAt,bool Exempt);
 public record DokkaiAnswerInput(Guid Version,int?[] Answers,bool Submit);

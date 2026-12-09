@@ -84,6 +84,8 @@ builder.Services.AddScoped<IDokkaiService,DokkaiService>();
 builder.Services.AddScoped<IDokkaiLlm,JapaneseAI.Api.Dokkai.GeminiDokkaiProvider>();
 builder.Services.AddHttpClient("DokkaiGemini",client=>client.Timeout=Timeout.InfiniteTimeSpan);
 builder.Services.AddHostedService<JapaneseAI.Api.Dokkai.DokkaiWorker>();
+builder.Services.AddScoped<IPracticeHistoryRepository,PracticeHistoryRepository>();
+builder.Services.AddScoped<IPracticeHistoryService,PracticeHistoryService>();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

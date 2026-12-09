@@ -1,5 +1,6 @@
 // UI copy only. Learning content and user input are never translated here.
 export const messages: Record<string,string> = {
+"Lịch sử bài làm":"Practice history",
 "Chọn chữ để học, nhấn biểu tượng loa để nghe phát âm.":"Choose a character to study, then use the speaker to hear its pronunciation.",
 "Bản dịch AI":"AI translations",
 "Bản dịch AI đã lưu":"Saved AI translation",

@@ -3,7 +3,7 @@ public class DokkaiSettings {
  public int Id {get;set;}=1; public bool Enabled {get;set;}=true; public bool Paused {get;set;}
  public string Model {get;set;}="gemini-3.5-flash-lite"; public int DailyLimit {get;set;}=3;
  public int Concurrency {get;set;}=1; public int RequestsPerMinute {get;set;}=2; public int Capacity {get;set;}=100;
- public int TimeoutSeconds {get;set;}=120; public int Retries {get;set;}=2; public int LifetimeMinutes {get;set;}=15;
+ public int TimeoutSeconds {get;set;}=120; public int Retries {get;set;}=1; public int LifetimeMinutes {get;set;}=15;
  public Guid Version {get;set;}=Guid.NewGuid();
 }
 public class DokkaiJob {
@@ -18,7 +18,7 @@ public class DokkaiArticle {
  public Guid Id {get;set;}=Guid.NewGuid(); public Guid OwnerId {get;set;} public int Level {get;set;}
  public string Kind {get;set;}=""; public string Topic {get;set;}=""; public string Title {get;set;}="";
  public string ContentJson {get;set;}="{}"; public bool Hidden {get;set;} public string Model {get;set;}="";
- public string PromptVersion {get;set;}="dokkai-v1"; public DateTimeOffset CreatedAt {get;set;}
+ public string PromptVersion {get;set;}="dokkai-v2"; public DateTimeOffset CreatedAt {get;set;}
 }
 public class DokkaiAttempt {
  public Guid Id {get;set;}=Guid.NewGuid(); public Guid OwnerId {get;set;} public Guid ArticleId {get;set;}

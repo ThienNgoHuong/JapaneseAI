@@ -87,10 +87,10 @@ export default function VocabularyDetailPage() {
                           <div className="vocabulary-identity">
                             <h1 lang="ja">{vocabulary.word}</h1>
                             <p className="reading" lang="ja">{vocabulary.readings.join('、') || vocabulary.word}</p>
-                            <NotebookButton draft={{word:vocabulary.word,kind:"vocabulary",sourceId:String(vocabulary.id),reading:vocabulary.readings.join('・'),vietnamese:vocabulary.senses.flatMap(x=>x.vietnameseMeanings).join('; '),english:vocabulary.senses.flatMap(x=>x.englishMeanings).join('; ')}}/>
+
                             {vocabulary.jlptLevel && <span className="jlpt">JLPT N{vocabulary.jlptLevel}</span>}
                           </div>
-                          <div className="detail-card-action"><FlashcardButton draft={vocabularyDraft(vocabulary)} /></div>
+                          <div className="detail-card-action"><NotebookButton draft={{word:vocabulary.word,kind:"vocabulary",sourceId:String(vocabulary.id),reading:vocabulary.readings.join('・'),vietnamese:vocabulary.senses.flatMap(x=>x.vietnameseMeanings).join('; '),english:vocabulary.senses.flatMap(x=>x.englishMeanings).join('; ')}}/><FlashcardButton draft={vocabularyDraft(vocabulary)} /></div>
                         </header>
                         <div className="vocabulary-information-grid">
                           <div className="vocabulary-facts">

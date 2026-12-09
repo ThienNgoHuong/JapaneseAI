@@ -1,3 +1,4 @@
+import './styles/practice.css'
 import { MeaningLanguageProvider } from './components/MeaningLanguage'
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import DictionaryPage from './pages/DIctionaryPage'

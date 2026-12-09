@@ -97,7 +97,7 @@ export default function KanjiDetailPage() {
                                 </p>
 
 
-                                <NotebookButton draft={{word:kanji.literal,kind:"kanji",sourceId:kanji.literal,reading:kanji.sinoVietnameseReadings.join('・'),vietnamese:kanji.vietnameseMeanings.join('; '),english:kanji.englishMeanings.join('; ')}}/>
+
                                 <div className="kanji-meta">
                                     <span>
                                         <strong>{kanji.strokeCount || '—'}</strong>{t("Số nét")} </span>
@@ -113,7 +113,7 @@ export default function KanjiDetailPage() {
 
                                 </div>
                             </div>
-                            <div className="detail-card-action"><FlashcardButton draft={{front:kanji.literal,back:[kanji.vietnameseMeanings.join('; '),kanji.englishMeanings.join('; '),kanji.onReadings.length?`On: ${kanji.onReadings.join('・')}`:'',kanji.kunReadings.length?`Kun: ${kanji.kunReadings.join('・')}`:'',kanji.nanoriReadings.length?`Nanori: ${kanji.nanoriReadings.join('・')}`:''].filter(Boolean).join('\n'),reading:kanji.sinoVietnameseReadings.join(' · '),sourceKind:'kanji',sourceId:kanji.literal,sourceLabel:kanji.literal}} /></div>
+                            <div className="detail-card-action"><NotebookButton draft={{word:kanji.literal,kind:"kanji",sourceId:kanji.literal,reading:kanji.sinoVietnameseReadings.join('・'),vietnamese:kanji.vietnameseMeanings.join('; '),english:kanji.englishMeanings.join('; ')}}/><FlashcardButton draft={{front:kanji.literal,back:[kanji.vietnameseMeanings.join('; '),kanji.englishMeanings.join('; '),kanji.onReadings.length?`On: ${kanji.onReadings.join('・')}`:'',kanji.kunReadings.length?`Kun: ${kanji.kunReadings.join('・')}`:'',kanji.nanoriReadings.length?`Nanori: ${kanji.nanoriReadings.join('・')}`:''].filter(Boolean).join('\n'),reading:kanji.sinoVietnameseReadings.join(' · '),sourceKind:'kanji',sourceId:kanji.literal,sourceLabel:kanji.literal}} /></div>
                         </header>
 
                         <div className="kanji-detail-grid">
