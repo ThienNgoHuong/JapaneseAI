@@ -8,7 +8,7 @@ import { useAuth } from '../components/AuthContext'
 import './AuthPages.css'
 
 // eslint-disable-next-line react-refresh/only-export-components -- Pure redirect helper tested independently.
-export function safeReturnUrl(value:string|null){return value?.startsWith('/')&&!value.startsWith('//')&&!value.includes('\\')&&!Array.from(value).some(c=>c.charCodeAt(0)<32)?value:'/dashboard'}
+export function safeReturnUrl(value:string|null,fallback='/dashboard'){return value?.startsWith('/')&&!value.startsWith('//')&&!value.includes('\\')&&!Array.from(value).some(c=>c.charCodeAt(0)<32)?value:fallback}
 const titles:Record<string,string>={login:'Chào mừng bạn trở lại',signup:'Bắt đầu học cùng OhlaJapa','check-email':'Kiểm tra hộp thư của bạn','confirm-email':'Xác nhận email','forgot-password':'Quên mật khẩu?','reset-password':'Tạo mật khẩu mới'}
 export default function AuthPages(){
   useUiLanguage();
@@ -21,13 +21,13 @@ function AuthForm({page}:{page:string}){
   const [confirmTouched,setConfirmTouched]=useState(false)
   const mismatch=(page==='signup'||page==='reset-password')&&confirmTouched&&password!==confirm
   const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [message,setMessage]=useState('')
-  if(user&&(page==='login'||page==='signup'))return <Navigate to={safeReturnUrl(params.get('returnUrl'))} replace/>
+  if(user&&(page==='login'||page==='signup'))return <Navigate to={safeReturnUrl(params.get('returnUrl'),user.roles.includes('Admin')?'/admin':'/dashboard')} replace/>
   async function submit(event:React.FormEvent){
     event.preventDefault();if(busy)return;setError('');setMessage('')
     if((page==='signup'||page==='reset-password')&&password!==confirm){setConfirmTouched(true);document.getElementById('auth-confirm-password')?.focus();return}
     setBusy(true)
     try{
-      if(page==='login'){const account=await login(email,password,remember);setUser(account);navigate(safeReturnUrl(params.get('returnUrl')),{replace:true});return}
+      if(page==='login'){const account=await login(email,password,remember);setUser(account);navigate(safeReturnUrl(params.get('returnUrl'),account.roles.includes('Admin')?'/admin':'/dashboard'),{replace:true});return}
       if(page==='signup'){await authRequest('register',{email,password,displayName:name});navigate('/check-email?email='+encodeURIComponent(email));return}
       const route=page==='check-email'?'resend-confirmation':page
       const result=await authRequest<{message:string}>(route,{email,...(page==='confirm-email'||page==='reset-password'?{token:params.get('token')??''}:{}),...(page==='reset-password'?{password}:{})})
@@ -43,7 +43,7 @@ function AuthForm({page}:{page:string}){
     <form onSubmit={event=>void submit(event)}><fieldset aria-busy={busy} disabled={busy||((page==='confirm-email'||page==='reset-password')&&!!message)}>
       {page==='signup'&&<label>{t("Tên hiển thị")}<input value={name} onChange={e=>setName(e.target.value)} required maxLength={80} autoComplete="nickname"/></label>}
       <label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required maxLength={254} autoComplete="email" readOnly={page==='confirm-email'||page==='reset-password'}/></label>
-      {passwordPage&&<><label>{t("Mật khẩu")}<div className="auth-password"><input type={show?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} required minLength={page==='login'?1:10} maxLength={128} autoComplete={page==='login'?'current-password':'new-password'} aria-describedby={page==='login'?undefined:'password-rules'}/><ActionButton icon={show?'eyeOff':'eye'} type="button" onClick={()=>setShow(x=>!x)} aria-label={show?t('Ẩn mật khẩu'):t('Hiện mật khẩu')}>{show?t('Ẩn'):t('Hiện')}</ActionButton></div></label>{page!=='login'&&<><p className="auth-hint" id="password-rules">{t("Ít nhất 10 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.")}</p><label>{t("Nhập lại mật khẩu")}<input id="auth-confirm-password" onBlur={()=>setConfirmTouched(true)} type={show?'text':'password'} value={confirm} onChange={e=>setConfirm(e.target.value)} required minLength={10} maxLength={128} autoComplete="new-password" aria-invalid={mismatch || undefined} aria-describedby={mismatch?"password-match-error":undefined}/></label>{mismatch&&<p id="password-match-error" className="auth-error" role="alert">{t("Hai mật khẩu chưa khớp.")}</p>}</>}</>}
+      {passwordPage&&<><label>{t("Mật khẩu")}<div className="auth-password"><input type={show?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} required minLength={8} maxLength={128} autoComplete={page==='login'?'current-password':'new-password'} aria-describedby={page==='login'?undefined:'password-rules'}/><ActionButton icon={show?'eyeOff':'eye'} type="button" onClick={()=>setShow(x=>!x)} aria-label={show?t('Ẩn mật khẩu'):t('Hiện mật khẩu')}>{show?t('Ẩn'):t('Hiện')}</ActionButton></div></label>{page!=='login'&&<><p className="auth-hint" id="password-rules">{t("Tối thiểu 8 ký tự.")}</p><label>{t("Nhập lại mật khẩu")}<input id="auth-confirm-password" onBlur={()=>setConfirmTouched(true)} type={show?'text':'password'} value={confirm} onChange={e=>setConfirm(e.target.value)} required minLength={8} maxLength={128} autoComplete="new-password" aria-invalid={mismatch || undefined} aria-describedby={mismatch?"password-match-error":undefined}/></label>{mismatch&&<p id="password-match-error" className="auth-error" role="alert">{t("Hai mật khẩu chưa khớp.")}</p>}</>}</>}
       {page==='login'&&<div className="auth-options"><label><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/>{t("Ghi nhớ đăng nhập")}</label><ActionLink icon="mail" to="/forgot-password">{t("Quên mật khẩu?")}</ActionLink></div>}
       {error&&<p role="alert" className="auth-error">{t(error)}</p>}{message&&<p role="status" className="auth-message">{t(message)}</p>}
       <ActionButton icon={page==='login'?'login':page==='signup'?'user':page==='reset-password'?'save':page==='confirm-email'?'check':'mail'} pending={busy} type="submit" className="auth-submit btn btn--primary">{busy?t('Đang xử lý…'):page==='login'?t('Đăng nhập'):page==='signup'?t('Tạo tài khoản'):page==='check-email'?t('Gửi lại email xác nhận'):page==='confirm-email'?t('Xác nhận email'):page==='reset-password'?t('Lưu mật khẩu mới'):t('Gửi hướng dẫn')}</ActionButton>

@@ -1,4 +1,5 @@
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Authentication;
 using JapaneseAI.DAL.Context;
 using JapaneseAI.DAL.Entities;
 using Microsoft.AspNetCore.Authorization;
@@ -23,7 +24,7 @@ public static class AuthRegistration
         var services=builder.Services;var configuration=builder.Configuration;
         services.AddIdentity<ApplicationUser,IdentityRole<Guid>>(o=>{
             o.User.RequireUniqueEmail=true;o.SignIn.RequireConfirmedEmail=true;
-            o.Password.RequiredLength=10;o.Lockout.MaxFailedAccessAttempts=5;o.Lockout.DefaultLockoutTimeSpan=TimeSpan.FromMinutes(15);
+            o.Password.RequiredLength=8;o.Password.RequireUppercase=false;o.Password.RequireLowercase=false;o.Password.RequireDigit=false;o.Password.RequireNonAlphanumeric=false;o.Lockout.MaxFailedAccessAttempts=5;o.Lockout.DefaultLockoutTimeSpan=TimeSpan.FromMinutes(15);
             o.Tokens.PasswordResetTokenProvider="PasswordReset";
         }).AddEntityFrameworkStores<JapaneseAIDbContext>().AddDefaultTokenProviders().AddTokenProvider<ResetTokenProvider>("PasswordReset");
         services.Configure<DataProtectionTokenProviderOptions>(o=>o.TokenLifespan=TimeSpan.FromHours(24));
@@ -32,6 +33,17 @@ public static class AuthRegistration
             o.Cookie.Name="JapaneseAI.Session";o.Cookie.HttpOnly=true;o.Cookie.SameSite=SameSiteMode.Lax;
             o.Cookie.SecurePolicy=builder.Environment.IsDevelopment()?CookieSecurePolicy.None:CookieSecurePolicy.Always;
             o.ExpireTimeSpan=TimeSpan.FromHours(8);o.SlidingExpiration=false;
+            o.Events.OnValidatePrincipal=async context=>{
+                await SecurityStampValidator.ValidatePrincipalAsync(context);
+                if(context.Principal?.Identity?.IsAuthenticated!=true)return;
+                var identity=context.HttpContext.RequestServices.GetRequiredService<IOptions<IdentityOptions>>().Value;
+                var claim=context.Principal.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                var stamp=context.Principal.FindFirst(identity.ClaimsIdentity.SecurityStampClaimType)?.Value;
+                var service=context.HttpContext.RequestServices.GetRequiredService<JapaneseAI.BLL.Interfaces.IAdminUserService>();
+                if(!Guid.TryParse(claim,out var id)||!await service.SessionValidAsync(id,stamp,context.HttpContext.RequestAborted)){
+                    context.RejectPrincipal();await context.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+                }
+            };
             o.Events.OnRedirectToLogin=context=>{context.Response.StatusCode=401;return Task.CompletedTask;};
             o.Events.OnRedirectToAccessDenied=context=>{context.Response.StatusCode=403;return Task.CompletedTask;};
         });

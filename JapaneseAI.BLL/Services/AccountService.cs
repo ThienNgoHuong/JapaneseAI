@@ -23,7 +23,7 @@ public sealed class AccountService:IAccountService
     public async Task<AuthResult> RegisterAsync(RegisterInput input,CancellationToken token){
         var name=input.DisplayName.Trim();if(name.Length==0)return new(AuthOutcome.Invalid,"Hãy nhập tên hiển thị.");
         var user=new ApplicationUser{Id=Guid.NewGuid(),Email=input.Email.Trim(),UserName=input.Email.Trim(),DisplayName=name};
-        if(!await _repository.CreateAsync(user,input.Password))return new(AuthOutcome.Invalid,"Không thể tạo tài khoản. Kiểm tra email và mật khẩu (ít nhất 10 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt).");
+        if(!await _repository.CreateAsync(user,input.Password))return new(AuthOutcome.Invalid,"Không thể tạo tài khoản. Kiểm tra email và mật khẩu (tối thiểu 8 ký tự).");
         return await SendConfirmation(user,token)?new(AuthOutcome.Accepted,"Đã tạo tài khoản. Hãy xác nhận email trước khi đăng nhập."):new(AuthOutcome.Unavailable,"Tài khoản đã tạo nhưng chưa gửi được email. Hãy dùng Gửi lại email xác nhận.");
     }
     public async Task<AuthResult> LoginAsync(LoginInput input){

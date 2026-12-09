@@ -25,7 +25,7 @@ function KanaChart({ data, writing, initialSymbol }: { data: KanaPage; writing: 
 
   const [group, setGroup] = useState(data.items.find(item=>item.symbol===initialSymbol)?.group??'basic')
   const [romaji, setRomaji] = useState(true)
-  const [selected, setSelected] = useState<KanaCharacter | undefined>(data.items.find(item=>item.symbol===initialSymbol)??data.items[0])
+  const [selected, setSelected] = useState<KanaCharacter | undefined>(data.items.find(item=>item.symbol===initialSymbol))
   const [playing, setPlaying] = useState<string | null>(null)
   const [loading, setLoading] = useState<string | null>(null)
   const [error, setError] = useState('')
@@ -34,24 +34,24 @@ function KanaChart({ data, writing, initialSymbol }: { data: KanaPage; writing: 
   useEffect(() => { const player = playerRef.current; const pending = requestRef; return () => { pending.current++; player?.pause() } }, [])
   const items = data.items.filter(item => item.group === group)
   const rows = [...new Set(items.map(item => item.rowOrder))]
-  function stop() { requestRef.current++; playerRef.current?.pause(); setPlaying(null); setLoading(null); setError('') }
+  function stop() { requestRef.current++; playerRef.current?.pause(); playerRef.current?.removeAttribute('src'); playerRef.current?.load(); setPlaying(null); setLoading(null); setError('') }
   async function play(item: KanaCharacter) {
     stop(); setSelected(item)
     const player = playerRef.current
     if (!player) return
     if (!item.audio) { player.removeAttribute('src'); player.load(); return }
     const request = requestRef.current
-    player.dataset.soundKey = item.soundKey
+    player.dataset.soundKey = String(item.id)
     player.src = item.audio.url
-    setLoading(item.soundKey)
+    setLoading(String(item.id))
     try {
       await player.play()
-      if (request === requestRef.current) { setLoading(null); setPlaying(item.soundKey) }
+      if (request === requestRef.current) { setLoading(null); setPlaying(String(item.id)) }
     } catch {
       if (request === requestRef.current) { setLoading(null); setError(t('Chưa phát được audio. Hãy nhấn Nghe để thử lại.')) }
     }
   }
-  function changeGroup(next: string) { stop(); setGroup(next); setSelected(data.items.find(item => item.group === next)); if (playerRef.current) { playerRef.current.removeAttribute('src'); playerRef.current.load() } }
+  function changeGroup(next: string) { stop(); setGroup(next); setSelected(undefined); if (playerRef.current) { playerRef.current.removeAttribute('src'); playerRef.current.load() } }
   if (!data.items.length) return <p className="scripts-feedback">{t("Bảng chữ đang được chuẩn bị. Hãy tải lại sau.")}</p>
   return <>
     {data.items.some(item => !item.audio) && <p className="kana-coverage">{data.items.filter(item => item.audio).length}/{data.items.length} {t("âm đã có bản thu. Audio đang được bổ sung; tải lại trang để cập nhật.")}</p>}
@@ -61,18 +61,17 @@ function KanaChart({ data, writing, initialSymbol }: { data: KanaPage; writing: 
       <div className="kana-column-headings">{['a', 'i', 'u', 'e', 'o'].map(vowel => <span key={vowel}>{vowel}</span>)}</div>
       {rows.map(row => <div className="kana-row" key={row}>{[0, 1, 2, 3, 4].map(column => {
         const item = items.find(item => item.rowOrder === row && item.column === column)
-        return item ? <button key={column} className={`kana-tile${selected?.id === item.id ? ' is-selected' : ''}${playing === item.soundKey ? ' is-playing' : ''}`}
-          aria-label={`${item.symbol} · ${item.romaji} · ${item.audio ? t('Nghe') : t('Xem chữ')}`} aria-pressed={selected?.id === item.id} onClick={() => {if(writing){stop();setSelected(item)}else void play(item)}}>
+        return item ? <div key={column} className="kana-cell"><button className={`kana-tile${selected?.id === item.id ? ' is-selected' : ''}${playing === String(item.id) ? ' is-playing' : ''}`}
+          aria-label={`${item.symbol} · ${item.romaji} · ${t('Xem chữ')}`} aria-pressed={selected?.id === item.id} onClick={() => {stop();setSelected(item)}}>
           <span className="kana-symbol" lang="ja">{item.symbol}</span>{romaji && <span className="kana-romaji">{item.romaji}</span>}
-          <span className="kana-tile-audio">{loading === item.soundKey ? <LoadingSpinner label={t("Đang tải audio…")} /> : item.audio ? <Speaker /> : <span>—</span>}</span>
-        </button> : <span key={column} className="kana-empty" aria-hidden="true" />
+        </button>{!writing&&item.audio&&<button type="button" className="kana-tile-listen" aria-label={t('Nghe âm {0}',[item.symbol])} aria-busy={loading===String(item.id)} disabled={loading===String(item.id)} onClick={()=>void play(item)}><Speaker/></button>}</div> : <span key={column} className="kana-empty" aria-hidden="true" />
       })}</div>)}
     </section>
-    <aside className="kana-detail" aria-label={t("Chữ đang học")}>
+    <aside className="kana-detail" aria-label={t("Chữ đang học")}><p hidden={!!selected} className="kana-selection-prompt">{t("Chọn một chữ để bắt đầu học hoặc luyện viết.")}</p>
       {writing && selected ? <WritingPractice key={selected.symbol} script={data.script as WritingScript} symbol={selected.symbol} onNext={()=>{const index=items.findIndex(item=>item.id===selected.id);stop();setSelected(items[(index+1)%items.length])}}/> : <>
       {selected && <><span className="kana-detail-eyebrow">{label(data.script)} · {t(groups.find(g => g.key === selected.group)?.label ?? '')}</span>
         <div className="kana-detail-symbol" lang="ja">{selected.symbol}</div><h2>{selected.romaji}</h2>
-        <button className="kana-play" aria-label={t("Nghe phát âm")} title={t("Nghe phát âm")} aria-busy={loading === selected.soundKey} disabled={!selected.audio || loading === selected.soundKey} onClick={() => void play(selected)}>{loading === selected.soundKey ? <LoadingSpinner label={t("Đang tải audio…")} /> : <Speaker />}</button>
+        <button className="kana-play" aria-label={t("Nghe phát âm")} title={t("Nghe phát âm")} aria-busy={loading === String(selected.id)} disabled={!selected.audio || loading === String(selected.id)} onClick={() => void play(selected)}><Speaker /></button>
         {!selected.audio && <p className="kana-note">{t("Bản thu cho âm này đang được bổ sung.")}</p>}
       </>}
       <audio ref={playerRef} hidden preload="none"
@@ -97,7 +96,7 @@ export default function ScriptsPage() {
   const [params,setParams]=useSearchParams()
   const writing=params.get('practice')==='1'
   function setWriting(value:boolean){const next=new URLSearchParams(params);if(value)next.set('practice','1');else next.delete('practice');setParams(next,{replace:true})}
-  const [kanji,setKanji]=useState(params.get('symbol')||'日')
+  const [kanji,setKanji]=useState(params.get('symbol')||'')
   const key = `${script}:${retry}`
   const [result, setResult] = useState<{ key: string; data?: KanaPage; error?: string }>({ key: '' })
   useEffect(() => {
@@ -110,7 +109,7 @@ export default function ScriptsPage() {
   if (!tabs.includes(script)) return <Navigate to="/scripts/hiragana" replace />
   const loading = result.key !== key
   return <main id="main-content" className={`container scripts-page scripts-page--${script}`} tabIndex={-1}>
-    <header className="scripts-intro"><span>{t("JAPANESE SCRIPTS")}</span><h1>{label(script)}</h1><p>{script === 'kanji' ? t('Khám phá chữ Hán trong tiếng Nhật.') : t('Chạm vào một chữ để nghe, quan sát và ghi nhớ cách đọc.')}</p></header>
+    <header className="scripts-intro"><span>{t("JAPANESE SCRIPTS")}</span><h1>{label(script)}</h1><p>{script === 'kanji' ? t('Khám phá chữ Hán trong tiếng Nhật.') : t('Chọn chữ để học, nhấn biểu tượng loa để nghe phát âm.')}</p></header>
     <nav className="scripts-tabs" aria-label={t("Hệ chữ")}>{tabs.map(tab => <Link key={tab} to={`/scripts/${tab}`} aria-current={script === tab ? 'page' : undefined}>{label(tab)}</Link>)}</nav>
     <div className="scripts-practice-modes" aria-label={t('Chế độ học chữ')}><ActionButton icon="book" aria-pressed={!writing} onClick={()=>setWriting(false)}>{t('Học')}</ActionButton><ActionButton icon="brush" aria-pressed={writing} onClick={()=>setWriting(true)}>{t('Luyện viết')}</ActionButton></div>
     {script === 'kanji' ? writing ? <KanjiWriting selected={kanji} onSelect={setKanji}/> : <KanjiStudy /> : <>

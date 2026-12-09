@@ -1,3 +1,4 @@
+import FilterSelect from '../components/FilterSelect'
 import ActionButton, { ActionLink } from '../components/ActionButton'
 import ReadingPersonalTools from '../components/ReadingPersonalTools'
 import { translate as t, useUiLanguage } from '../i18n/language'
@@ -69,10 +70,10 @@ export function ReadingListPage() {
         <Link key={s.key} to={`?${url({ source: s.key })}`} aria-current={s.key === source ? 'page' : undefined}>{s.name}<span>{result.sources?.find(item => item.key === s.key)?.count ?? '—'}</span></Link>)}
     </nav>
     <div className="reading-filter-row"><SearchForm key={`${query}:${source}:${length}:${page}`} query={query} submit={q => setParams(url({ query: q }))} />
-      <label className="reading-length">{t("Độ dài")}<select value={length} onChange={e => setParams(url({ length: e.target.value }))}>
+      <label className="reading-length">{t("Độ dài")}<FilterSelect value={length} onChange={e => setParams(url({ length: e.target.value }))}>
         <option value="">{t("Không giới hạn độ dài")}</option><option value="short">{t("Ngắn · dưới 2.000 ký tự")}</option>
         <option value="medium">{t("Vừa · 2.000–5.999 ký tự")}</option><option value="long">{t("Dài · từ 6.000 ký tự")}</option>
-      </select></label></div>
+      </FilterSelect></label></div>
     {loading && <LoadingSpinner className="reading-loading" label={t("Đang tải bài đọc…")} />}
     {!loading && result.error && <div role="alert" className="reading-status"><p>{t(result.error)}</p><ActionButton icon="retry" onClick={() => setRetry(r => r + 1)}>{t("Thử lại")}</ActionButton></div>}
     {data && <><div className="reading-results-heading"><h2>{t("Thư viện bài đọc")}</h2><span>{data.totalCount} {t("bài · Tiếng Nhật nguyên bản")}</span></div>

@@ -70,3 +70,7 @@ it('identifies a mismatched confirmation next to the field and preserves its val
   expect(document.getElementById(confirm.getAttribute('aria-describedby')!)?.textContent).toBe('Hai mật khẩu chưa khớp.')
   expect(confirm.value).toBe('OtherPassword!2026')
 })
+
+it('takes a newly signed-in Admin to administration by default',async()=>{
+ vi.mocked(login).mockResolvedValue({...user,roles:['User','Admin']});mount('/login');fireEvent.change(screen.getByLabelText('Email'),{target:{value:user.email}});fireEvent.change(screen.getByLabelText('Mật khẩu'),{target:{value:'MyPassword!2026'}});fireEvent.click(screen.getByRole('button',{name:'Đăng nhập'}));expect(await screen.findByText('Admin content')).toBeTruthy()
+})

@@ -30,7 +30,7 @@ try{
  const results=[]
  for(const width of [1440,390]) for(const script of (saveState?['kanji']:['hiragana','katakana','kanji'])){
   await send('Emulation.setDeviceMetricsOverride',{width,height:width<600?844:1000,deviceScaleFactor:1,mobile:false})
-  await send('Page.navigate',{url:`http://127.0.0.1:5277/scripts/${script}?practice=1&${saveState?'qaWriting='+saveState:'qaGuest=1'}`})
+  await send('Page.navigate',{url:`http://127.0.0.1:5277/scripts/${script}?practice=1&symbol=${script==='kanji'?'日':script==='katakana'?'ア':'あ'}&${saveState?'qaWriting='+saveState:'qaGuest=1'}`})
   let ready=false
   for(let i=0;i<100;i++){await wait(100);ready=await js("!!document.querySelector('.writing-board')");if(ready)break}
   if(!ready)throw Error('No writing board '+script+' '+await js('document.body.innerText'))

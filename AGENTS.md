@@ -53,7 +53,7 @@ Tên bảng PostgreSQL phân biệt hoa/thường: khi viết SQL dùng schema v
 
 ## Auth và kiểm tra
 
-- Đăng nhập bằng email/mật khẩu đã đăng ký và xác nhận email; không có Admin/mật khẩu mặc định. API hiện lưu account trong DB chính.
+- Đăng nhập bằng email/mật khẩu đã đăng ký và xác nhận email; Admin có thể được tạo lần đầu từ AdminBootstrap; không có mật khẩu hardcode. API hiện lưu account trong DB chính.
 - Mail local: mở file .eml trong `data/auth-mail/` để lấy link confirm/reset; không đưa token vào log/chat.
 - `/api/account/me` và `/api/auth/me` đọc chính account đang đăng nhập. Cookie adapter ở API, AccountService ở BLL, AccountRepository ở DAL.
 - Lệnh chạy từ repo root:
@@ -152,3 +152,28 @@ Quy trình UI bắt buộc: đọc [DESIGN.md](japaneseai-web/DESIGN.md) và [to
 - Shared buttons preserve native submit type and forward handlers/ref/ARIA; use type="button" for form actions that must not submit. pending exposes aria-busy and prevents duplicate clicks. Existing tokens/palette/font stay authoritative.
 - Writing board cursor asset is `/cursors/writing-brush.svg`, hotspot 2 30; data-writing-enabled=false restores default cursor. Do not alter pointer geometry to implement the cursor.
 - context/Action_UI_Refresh.md records UX decisions, 145 passing frontend tests and browser checks across main routes plus writing save states. No API/schema/DB changes in this UI refresh.
+
+
+## Admin MVP — 2026-12-09
+
+- `/admin` has a dedicated layout: overview, users, existing Kanji review, AI & Usage UI preview. Admin login defaults to /admin; ordinary users default to Dashboard; safe internal returnUrl takes precedence. Admin frontend code is lazy loaded separately.
+- AdminUsersController → IAdminUserService/AdminUserService → IAdminUserRepository/AdminUserRepository + Identity. List/search/page/details, rename display name, disable/enable ordinary users only. No deletion, email/password/role editing, no disabling self or any Admin account. Writes require Admin + CSRF and a concurrency Version.
+- ApplicationUser.IsDisabled is persistent admin suspension, independent of temporary lockout. CheckPasswordAsync rejects disabled users; cookie validation calls service to reject disabled users or mismatching security stamps on every request. Password reset must not clear IsDisabled.
+- Migration `20261209101419_AdminAccountStatus` added auth.AspNetUsers.IsDisabled, default false, to both main/test. Still 40 mapped tables. Backup before main migration: `data/database-backups/20261209T102520Z/`. Existing accounts remain enabled; no main-account seed was performed in this task.
+- AdminBootstrap in ignored API appsettings: Enabled, Email, DisplayName, Password. Disabled by default; owner fills credentials and enables it to create an email-confirmed Admin once through Identity. Subsequent starts do not change password/name; collision with a normal user fails without promotion. No credentials in Git/logs/chat. User explicitly authorized this configuration-driven administrator setup; do not invent a password or silently enable it.
+- AI page is disconnected UI only: no model config writes, worker startup, key exposure or invented usage data. Kanji review keeps Development/loopback/test-write guards unchanged.
+- See context/Admin_MVP.md for contracts/configuration/test results. AuthFactory explicitly disables main-config bootstrap when testing; tests use isolated credentials and test database only.
+
+
+## Password policy — 2026-12-09
+
+- User requested minimum 8 characters only. Identity password creation/reset/bootstrap must not require uppercase, lowercase, digit or special character. Max length remains 128. Login still validates the stored password, not merely its length; existing passwords/hashes are unchanged. Keep lockout, cookie, CSRF and Admin bootstrap create-once behavior.
+
+
+## Translation queue visibility / Kana selection — 2026-12-09
+
+- Sidebar AI translations at `/admin/kanji-reviews` lists Completed/PendingReview vie audits of Kanji and VocabularySense, including NotReviewed. VocabularySense EntityId is a sense ID. Main read-only inventory: 10,384 Kanji and 253,984 senses. Do not confuse translation completion with AI quality evidence or autoapprove these rows.
+- New read-only Admin TranslationQueue controller/service/repository, cursor paging, snapshot/current meanings detail. Never include VocabularyJlpt audits; the user's JLPT worker may still be running. No worker/code/config restart or status writes were authorized/performed in this task.
+- Original Kanji quality UI moved to `/admin/kanji-quality-reviews`; original `/api/admin/kanji-reviews` API and local/test/evidence write guards remain unchanged. This does not authorize main-DB human-review writes.
+- Kana default selection is empty (explicit resume symbol is supported); tile click only selects, separate speaker plays. No audio spinner when selecting. Group change clears selection. Preserve this behavior when changing Scripts UI.
+- context/Translation_Queue_Visibility.md: root cause, contracts, read-only main-data probe and verification. No schema change; 382 backend and 154 frontend tests passed.

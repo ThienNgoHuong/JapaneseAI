@@ -157,7 +157,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           <span className="user-avatar" role="img" aria-label={t("Ảnh đại diện {0}", [user?.displayName??t("Khách")])}>{initials}</span>
           <span className="user-details"><strong>{user?.displayName??t("Khách")}</strong><span>{!user?t("Luyện thử"):user.roles.includes('Admin')?t('Admin'):t('Học viên')}</span></span>
         </div>
-        {user?.roles.includes('Admin')&&<Link className="sidebar-admin" to="/admin/kanji-reviews">{t("Duyệt bản dịch Kanji")}</Link>}
+        {user?.roles.includes('Admin')&&<ActionLink icon="settings" variant="primary" className="sidebar-admin sidebar-admin-switch" to="/admin">{t("Chuyển sang chế độ Admin")}</ActionLink>}
         {user?<button className="sidebar-logout" disabled={loggingOut} onClick={()=>void endSession()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5H5v14h4M14 8l4 4-4 4M9 12h9"/></svg>{loggingOut?t('Đang đăng xuất…'):t('Đăng xuất')}</button>:<ActionLink icon="login" className="sidebar-logout" to="/login">{t("Đăng nhập")}</ActionLink>}{logoutError&&<p className="sidebar-session-error" role="alert">{t(logoutError)}</p>}
         <p className="sidebar-note">{t("Mỗi ngày, thêm một điều mới.")}</p>
       </div>

@@ -29,7 +29,7 @@ public sealed class AuthFactory(bool expireConfirmation=false,bool expireReset=f
         if(new Npgsql.NpgsqlConnectionStringBuilder(connection).Database!="japanese_ai_test_db")throw new InvalidOperationException("Test database only.");
         builder.UseEnvironment("Development");
         builder.ConfigureAppConfiguration((_,configuration)=>configuration.AddInMemoryCollection(new Dictionary<string,string?>{
-            ["ConnectionStrings:DefaultConnection"]=connection,["Mail:Mode"]=failMail?"DisabledForTest":"Local",["Mail:PickupDirectory"]=Outbox,["Auth:FrontendUrl"]="http://localhost:5173"
+            ["AdminBootstrap:Enabled"]="false",["ConnectionStrings:DefaultConnection"]=connection,["Mail:Mode"]=failMail?"DisabledForTest":"Local",["Mail:PickupDirectory"]=Outbox,["Auth:FrontendUrl"]="http://localhost:5173"
         }));
         builder.ConfigureServices(services=>{
             services.AddSingleton<IStartupFilter,LoopbackStartup>();
@@ -170,6 +170,16 @@ public sealed class AuthTests:IAsyncLifetime
         }finally{
             db.ChangeTracker.Clear();await db.Set<WritingAttempt>().Where(x=>x.OwnerId==owner).ExecuteDeleteAsync();await db.Set<StudyActivity>().Where(x=>x.OwnerId==owner).ExecuteDeleteAsync();await db.Set<LearningSettings>().Where(x=>x.OwnerId==owner).ExecuteDeleteAsync();if(added)await db.Kanjis.Where(x=>x.Id==fixture.Id).ExecuteDeleteAsync();
         }
+    }
+
+    [AuthDatabaseFact]public async Task EightPlainCharactersAreAcceptedButSevenAreRejected()
+    {
+        var f=Factory();using var client=Client(f);var email="eight-"+Guid.NewGuid().ToString("N")+"@example.test";emails.Add(email);
+        Assert.Equal(HttpStatusCode.BadRequest,(await Post(client,"/api/auth/register",new{email,password="abcdefg",displayName="Eight fixture"})).StatusCode);
+        Assert.Equal(HttpStatusCode.Accepted,(await Post(client,"/api/auth/register",new{email,password="abcdefgh",displayName="Eight fixture"})).StatusCode);
+        Assert.Equal(HttpStatusCode.OK,(await Post(client,"/api/auth/confirm-email",new{email,token=MailToken(f,email,"confirm-email")})).StatusCode);
+        Assert.Equal(HttpStatusCode.OK,(await Post(client,"/api/auth/login",new{email,password="abcdefgh"})).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized,(await Post(client,"/api/auth/login",new{email,password="ijklmnop"})).StatusCode);
     }
 
     public async Task DisposeAsync()

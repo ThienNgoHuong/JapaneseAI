@@ -1,3 +1,4 @@
+import FilterSelect from './FilterSelect'
 import ActionButton, { ActionLink } from './ActionButton'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { useEffect, useState } from 'react'
@@ -57,7 +58,7 @@ export default function KanjiStudy({ queryParam = 'q', onPractice, practiceSymbo
   return <div className="kanji-study">
     <div className="kanji-study-toolbar"><label className="kanji-study-search"><span>{t("Tìm trong cấp độ đang chọn")}</span><input type="search" maxLength={100} value={query} placeholder={t("Chữ Hán, nghĩa hoặc âm đọc…")} onChange={event => change(queryParam, event.target.value, true)} /></label>
       <div className="kanji-study-controls"><nav aria-label={t("Cấp độ JLPT")}>{levelNumbers.map(n => { const count = counts.find(x => x.level === n)?.count; const name = levelLabel(n); return <button key={n} aria-label={count === undefined ? name : `${name} ${count.toLocaleString('en-US')}`} aria-pressed={level === n} onClick={() => change('level', String(n))}>{name}<span>{count === undefined ? '…' : count.toLocaleString('en-US')}</span></button> })}</nav>
-        <div className="kanji-study-options"><label>{t("Sắp xếp")}<select value={sort} onChange={event => change('sort', event.target.value)}><option value="common">{t("Độ phổ biến")}</option><option value="strokes">{t("Số nét")}</option></select></label><ActionButton icon="eye" aria-pressed={reading} onClick={() => setReading(value => !value)}>{reading ? t('Hiện Hán Việt') : t('Hiện âm đọc')}</ActionButton></div></div>
+        <div className="kanji-study-options"><label>{t("Sắp xếp")}<FilterSelect value={sort} onChange={event => change('sort', event.target.value)}><option value="common">{t("Độ phổ biến")}</option><option value="strokes">{t("Số nét")}</option></FilterSelect></label><ActionButton icon="eye" aria-pressed={reading} onClick={() => setReading(value => !value)}>{reading ? t('Hiện Hán Việt') : t('Hiện âm đọc')}</ActionButton></div></div>
     </div>
     <Results key={`${level}:${query}:${sort}`} level={level} query={query} sort={sort} reading={reading} onMetadata={setCounts} onPractice={onPractice} practiceSymbol={practiceSymbol} onPracticeItems={onPracticeItems} />
     <footer className="kanji-study-credit"><p>{t("Hiển thị toàn bộ Kanji trong database, nhóm theo cấp JLPT hiện có. Chọn chữ để xem âm đọc, nghĩa, nét viết và từ vựng liên quan.")}</p><ActionLink icon="external" to="/kanji">{t("Mở từ điển Kanji ↗")}</ActionLink></footer>

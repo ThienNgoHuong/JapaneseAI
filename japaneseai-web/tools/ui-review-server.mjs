@@ -40,6 +40,13 @@ function bodyFor(path,url,empty){
  if(path==='/api/flashcards/decks')return empty?[]:[deck,{...deck,id:'qa-deck-2',name:'Ngữ pháp N5',cardCount:12}]
  if(path.startsWith('/api/flashcards/decks/'))return {deck,items:empty?[]:cards,total:empty?0:3,offset:0,hasMore:false}
  if(path==='/api/example-sentences/search')return empty?[]:[{tatoebaId:1,japaneseText:'毎日、日本語を勉強します。',vietnameseTranslations:['Tôi học tiếng Nhật mỗi ngày.','Mỗi ngày tôi học tiếng Nhật.'],englishTranslations:['I study Japanese every day.','Every day, I study Japanese.'],furigana:null,matchedText:'日本語'}]
+ const adminUser={id:'qa-learner',email:'learner@example.test',displayName:'Học viên thử nghiệm',emailConfirmed:true,isDisabled:false,createdAt:'2026-12-09T00:00:00Z',roles:['User'],version:'qa-version',lockoutEnd:null}
+ if(path==='/api/admin/overview')return {totalUsers:143,disabledUsers:4,confirmedUsers:130,admins:1}
+ if(path==='/api/admin/users')return {items:empty?[]:Array.from({length:8},(_,i)=>({...adminUser,id:'qa-learner-'+i,email:'learner'+i+'@example.test',displayName:'Học viên '+(i+1),isDisabled:i===2,roles:i===0?['Admin']:['User']})),total:empty?0:143,page:1,pageSize:20}
+ if(path.startsWith('/api/admin/users/'))return adminUser
+ const auditItem={auditId:1,entityType:url.searchParams.get('type')||'Kanji',entityId:40,dictionaryId:40,title:'日',reading:'にち',senseOrder:1,aiQualityStatus:'NotReviewed',model:'fixture-model',completedAt:'2026-12-09T00:00:00Z'}
+ if(path==='/api/admin/translation-queue')return {items:empty?[]:[auditItem],total:auditItem.entityType==='Kanji'?10384:253984,nextAfter:null}
+ if(path.startsWith('/api/admin/translation-queue/'))return {item:auditItem,english:['day','sun'],currentVietnamese:['ngày','mặt trời'],translatedVietnamese:['ngày','mặt trời'],translationReadable:true,hasQualityEvidence:false}
  if(path==='/api/admin/kanji-reviews')return {items:empty?[]:[{id:1,literal:'学',aiQualityStatus:'NeedsReview'},{id:2,literal:'日',aiQualityStatus:'Approved'}],nextAfterKanjiId:null}
  if(path.startsWith('/api/admin/kanji-reviews/'))return {kanjiId:1,literal:'学',englishMeanings:['study','learning'],vietnameseMeanings:['học','học tập'],sourceHash:'qa',canSave:false,evidence:{ReviewReason:'Bản dịch cần được đối chiếu theo ngữ cảnh.',SuggestedMeanings:[],QualityWarnings:[]}}
  return []

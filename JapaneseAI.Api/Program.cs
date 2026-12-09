@@ -74,6 +74,10 @@ builder.Services.AddScoped<IDashboardRepository,DashboardRepository>();
 builder.Services.AddScoped<IDashboardService,DashboardService>();
 builder.Services.AddScoped<IWritingPracticeRepository,WritingPracticeRepository>();
 builder.Services.AddScoped<IWritingPracticeService,WritingPracticeService>();
+builder.Services.AddScoped<IAdminUserRepository,AdminUserRepository>();
+builder.Services.AddScoped<IAdminUserService,AdminUserService>();
+builder.Services.AddScoped<ITranslationQueueRepository,TranslationQueueRepository>();
+builder.Services.AddScoped<ITranslationQueueService,TranslationQueueService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -165,6 +169,10 @@ if (args.Length >= 2 && args[0] == "--import-jpn-indices")
 
     return;
 }
+// Configuration-driven, create-once administrator provisioning; no migrations at startup.
+using(var bootstrapScope=app.Services.CreateScope())
+    await bootstrapScope.ServiceProvider.GetRequiredService<IAdminUserService>().BootstrapAsync(
+        builder.Configuration.GetSection("AdminBootstrap").Get<JapaneseAI.BLL.DTOs.Accounts.AdminBootstrapInput>()??new(),CancellationToken.None);
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {

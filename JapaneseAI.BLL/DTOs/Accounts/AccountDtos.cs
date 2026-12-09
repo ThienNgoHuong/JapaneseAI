@@ -1,10 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 namespace JapaneseAI.BLL.DTOs.Accounts;
-public sealed record RegisterInput([Required,EmailAddress,MaxLength(254)]string Email,[Required,MinLength(10),MaxLength(128)]string Password,[Required,MaxLength(80)]string DisplayName);
-public sealed record LoginInput([Required,EmailAddress,MaxLength(254)]string Email,[Required,MaxLength(128)]string Password,bool RememberMe=false);
+public sealed record RegisterInput([Required,EmailAddress,MaxLength(254)]string Email,[Required,MinLength(8),MaxLength(128)]string Password,[Required,MaxLength(80)]string DisplayName);
+public sealed record LoginInput([Required,EmailAddress,MaxLength(254)]string Email,[Required,MinLength(8),MaxLength(128)]string Password,bool RememberMe=false);
 public sealed record EmailInput([Required,EmailAddress,MaxLength(254)]string Email);
 public sealed record EmailTokenInput([Required,EmailAddress,MaxLength(254)]string Email,[Required,MaxLength(4096)]string Token);
-public sealed record ResetInput([Required,EmailAddress,MaxLength(254)]string Email,[Required,MaxLength(4096)]string Token,[Required,MinLength(10),MaxLength(128)]string Password);
+public sealed record ResetInput([Required,EmailAddress,MaxLength(254)]string Email,[Required,MaxLength(4096)]string Token,[Required,MinLength(8),MaxLength(128)]string Password);
 public sealed record AccountDto(Guid Id,string Email,string DisplayName,IList<string> Roles);
 public enum AuthOutcome { Ok, Accepted, Invalid, Unauthorized, Unavailable }
 public sealed record AuthResult(AuthOutcome Outcome,string Message,AccountDto? Account=null);

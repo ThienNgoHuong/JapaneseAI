@@ -25,7 +25,7 @@ public sealed class AccountRepository:IAccountRepository
     }
     public async Task<bool> CheckPasswordAsync(ApplicationUser user,string password)
     {
-        if(!user.EmailConfirmed||user.TwoFactorEnabled||await _users.IsLockedOutAsync(user))return false;
+        if(user.IsDisabled||!user.EmailConfirmed||user.TwoFactorEnabled||await _users.IsLockedOutAsync(user))return false;
         if(await _users.CheckPasswordAsync(user,password)){await _users.ResetAccessFailedCountAsync(user);return true;}
         if(user.LockoutEnabled)await _users.AccessFailedAsync(user);return false;
     }

@@ -4,7 +4,14 @@ import DictionaryPage from './pages/DIctionaryPage'
 import VocabularyDetailPage from './pages/VocabularyDetailPage'
 import KanjiPage from './pages/KanjiPage'
 import KanjiDetailPage from './pages/KanjiDetailPage'
-import KanjiReviewAdminPage from './pages/KanjiReviewAdminPage'
+import { lazy,Suspense } from 'react'
+import LoadingSpinner from './components/LoadingSpinner'
+const AdminLayout=lazy(()=>import('./pages/AdminPages').then(m=>({default:m.AdminLayout})))
+const AdminOverviewPage=lazy(()=>import('./pages/AdminPages').then(m=>({default:m.AdminOverviewPage})))
+const AdminUsersPage=lazy(()=>import('./pages/AdminPages').then(m=>({default:m.AdminUsersPage})))
+const AdminTranslationReviewPage=lazy(()=>import('./pages/AdminPages').then(m=>({default:m.AdminTranslationReviewPage})))
+const AdminAiPage=lazy(()=>import('./pages/AdminPages').then(m=>({default:m.AdminAiPage})))
+const KanjiReviewAdminPage=lazy(()=>import('./pages/KanjiReviewAdminPage'))
 import DictionaryLayout from './components/DictionaryLayout'
 import AppShell from './components/AppShell'
 import NotebookProvider from './components/NotebookComposer'
@@ -23,9 +30,10 @@ import './styles/application.css'
 import './styles/details.css'
 
 export default function App() {
-  return <MeaningLanguageProvider><AuthProvider><Routes>
+  return <MeaningLanguageProvider><AuthProvider><Suspense fallback={<LoadingSpinner/>}><Routes>
       {['login','signup','check-email','confirm-email','forgot-password','reset-password'].map(path=><Route key={path} path={'/'+path} element={<AuthPages/>}/>)}
       <Route element={<PublicScriptsLayout/>}><Route path="/scripts" element={<Navigate to="/scripts/hiragana" replace />}/><Route path="/scripts/:script" element={<ScriptsPage/>}/></Route>
+      <Route element={<RequireAuth/>}><Route element={<RequireAdmin/>}><Route path="/admin" element={<AdminLayout/>}><Route index element={<AdminOverviewPage/>}/><Route path="users" element={<AdminUsersPage/>}/><Route path="kanji-reviews" element={<AdminTranslationReviewPage/>}/><Route path="kanji-quality-reviews" element={<KanjiReviewAdminPage/>}/><Route path="ai" element={<AdminAiPage/>}/></Route></Route></Route>
       <Route element={<RequireAuth/>}><Route element={<LearningLayout/>}>
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route element={<DictionaryLayout />}>
@@ -42,10 +50,10 @@ export default function App() {
       <Route path="/flashcards/:id" element={<FlashcardDeckPage />} />
       <Route path="/flashcards/:id/study" element={<FlashcardStudyPage />} />
       <Route path="/quiz" element={<QuizSetupPage/>}/><Route path="/quiz/:id" element={<QuizSessionPage/>}/>
-      <Route element={<RequireAdmin/>}><Route path="/admin/kanji-reviews" element={<KanjiReviewAdminPage />} /></Route>
+
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Route></Route>
-    </Routes></AuthProvider></MeaningLanguageProvider>
+    </Routes></Suspense></AuthProvider></MeaningLanguageProvider>
 }
 
 function LearningLayout(){const {user}=useAuth();return <FlashcardProvider key={user!.id}><NotebookProvider><AppShell><Outlet/></AppShell></NotebookProvider></FlashcardProvider>}
