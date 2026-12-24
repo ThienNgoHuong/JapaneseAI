@@ -166,3 +166,7 @@ Dự án sử dụng hoặc nhập dữ liệu từ JMdict, KANJIDIC, Tatoeba, H
 - [Quy tắc giao diện và design tokens](japaneseai-web/DESIGN.md)
 
 Xem hướng dẫn từng worker/importer trước khi chạy; không tự bật worker chỉ để khởi động ứng dụng web.
+
+## Frontend environment
+
+Copy japaneseai-web/.env.example to japaneseai-web/.env (ignored). Configure VITE_API_BASE_URL=/api and DEV_API_PROXY_TARGET for local development. VITE_* values are public build-time settings: never put API keys or passwords there. Restart Vite after changes; rebuild for production. See [environment and pre-demo checks](context/Frontend_Environment.md).

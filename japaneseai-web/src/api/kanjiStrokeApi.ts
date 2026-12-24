@@ -1,3 +1,4 @@
+import { kanjiVgBaseUrl } from './apiConfig'
 import { translate as t } from '../i18n/language'
 import { secureFetch } from './authApi'
 import { createRequestCache } from './requestCache'
@@ -16,7 +17,7 @@ export function getKanjiStrokes(literal: string, signal?: AbortSignal): Promise<
     if (codePoint === undefined) return Promise.reject(new Error(t('Kanji không hợp lệ.')))
 
     const fileName = `${codePoint.toString(16).padStart(5, '0')}.svg`
-    const url = `https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@master/kanji/${fileName}`
+    const url = `${kanjiVgBaseUrl}/${fileName}`
 
     return strokeRequests(url, async requestSignal => {
         const response = await secureFetch(url, { signal: requestSignal })

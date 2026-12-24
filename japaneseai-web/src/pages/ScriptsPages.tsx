@@ -1,3 +1,4 @@
+import { resolveApiUrl } from '../api/apiConfig'
 import ActionButton from '../components/ActionButton'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { useEffect, useRef, useState } from 'react'
@@ -42,7 +43,7 @@ function KanaChart({ data, writing, initialSymbol }: { data: KanaPage; writing: 
     if (!item.audio) { player.removeAttribute('src'); player.load(); return }
     const request = requestRef.current
     player.dataset.soundKey = String(item.id)
-    player.src = item.audio.url
+    player.src = resolveApiUrl(item.audio.url)
     setLoading(String(item.id))
     try {
       await player.play()

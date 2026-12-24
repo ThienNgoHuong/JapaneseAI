@@ -1,3 +1,4 @@
+import { resolveApiUrl } from './apiConfig'
 import { translate as t } from '../i18n/language'
 import { getCachedJson } from './requestCache'
 
@@ -16,7 +17,7 @@ export interface ReadingDetail {
   sourceUrl: string; revision: string; license: string; licenseUrl: string; attribution: string; credits: string
   sections: { id: number; heading: string; blocks: ReadingBlock[] }[]; media: ReadingMedia[]
 }
-export const readingImageUrl = (id: number, thumbnail = false) => `/api/readings/media/${id}/${thumbnail ? 'thumbnail' : 'original'}`
+export const readingImageUrl = (id: number, thumbnail = false) => resolveApiUrl(`/api/readings/media/${id}/${thumbnail ? 'thumbnail' : 'original'}`)
 export const readingSources = (signal: AbortSignal) => getCachedJson<ReadingSource[]>('/api/readings/sources', t('Không tải được các nguồn đọc.'), signal)
 export const searchReadings = (params: URLSearchParams, signal: AbortSignal) => getCachedJson<ReadingPage>(`/api/readings?${params}`, t('Không tải được danh sách bài đọc.'), signal)
 export const readingDetail = (id: string, signal: AbortSignal) => getCachedJson<ReadingDetail>(`/api/readings/${id}`, t('Không tải được bài đọc.'), signal, t('Không tìm thấy bài đọc này.'))
