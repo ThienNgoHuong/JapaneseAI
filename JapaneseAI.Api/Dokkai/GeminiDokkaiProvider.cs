@@ -24,7 +24,7 @@ public sealed class GeminiDokkaiProvider:IDokkaiLlm {
  using var request=new HttpRequestMessage(HttpMethod.Post,$"https://generativelanguage.googleapis.com/v1beta/models/{Uri.EscapeDataString(model)}:generateContent");request.Headers.Add("x-goog-api-key",key);
  request.Content=JsonContent.Create(new{systemInstruction=new{parts=new[]{new{text=prompt}}},contents=new[]{new{role="user",parts=new[]{new{text=JsonSerializer.Serialize(input)}}}},generationConfig=new{responseMimeType="application/json",responseSchema=schema,maxOutputTokens=12000,temperature=0.4}});
  using var response=await _clients.CreateClient("DokkaiGemini").SendAsync(request,ct);
- if(!response.IsSuccessStatusCode){var code=(int)response.StatusCode;var delay=(int)Math.Clamp(response.Headers.RetryAfter?.Delta?.TotalSeconds??30,1,86400);throw new DokkaiProviderException($"Gemini HTTP {code}",code==429||code>=500,delay);}
+ if(!response.IsSuccessStatusCode){var code=(int)response.StatusCode;var delay=(int)Math.Clamp(response.Headers.RetryAfter?.Delta?.TotalSeconds??30,1,86400);var diagnostic=await GeminiErrorDiagnostic.Describe(response.Content,code,ct);throw new DokkaiProviderException(diagnostic,code==429||code>=500,delay);}
  using var doc=JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));var root=doc.RootElement;
  if(!root.TryGetProperty("candidates",out var candidates)||candidates.GetArrayLength()==0)throw new DokkaiProviderException("Provider returned no candidate.",false);
  var candidate=candidates[0];var finish=candidate.TryGetProperty("finishReason",out var f)?f.GetString():null;
