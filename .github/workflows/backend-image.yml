@@ -1,4 +1,4 @@
-name: Build and push backend image
+name: Build and deploy backend
 
 on:
   push:
@@ -18,12 +18,14 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
-    timeout-minutes: 30
+    timeout-minutes: 40
 
     env:
       ACR_NAME: ${{ vars.AZURE_ACR_NAME }}
       ACR_SERVER: ${{ vars.AZURE_ACR_LOGIN_SERVER }}
       IMAGE_NAME: ohlajapa-api
+      AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      AZURE_CONTAINER_APP: ${{ vars.AZURE_CONTAINER_APP }}
 
     steps:
       - name: Checkout source
@@ -59,6 +61,35 @@ jobs:
       - name: Login to Container Registry
         run: az acr login --name "$ACR_NAME"
 
+      - name: Check production migrations (read only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$AZURE_RESOURCE_GROUP" = "rg-japaneseai-prod"
+          test "$AZURE_CONTAINER_APP" = "ohlajapa-api-prod"
+          db_connection="$(az containerapp secret list \
+            --resource-group "$AZURE_RESOURCE_GROUP" \
+            --name "$AZURE_CONTAINER_APP" \
+            --show-values \
+            --query "[?name=='postgres-connection'].value | [0]" \
+            --output tsv --only-show-errors)"
+          if [ -z "$db_connection" ] || [ "$db_connection" = "None" ]; then
+            echo "::error::Production database secret is missing."
+            exit 1
+          fi
+          masked="${db_connection//'%'/'%25'}"
+          masked="${masked//$'\r'/'%0D'}"
+          masked="${masked//$'\n'/'%0A'}"
+          echo "::add-mask::$masked"
+          export ConnectionStrings__DefaultConnection="$db_connection"
+          unset db_connection masked
+          docker run --rm \
+            --env ConnectionStrings__DefaultConnection \
+            --env DokkaiWorker__Enabled=false \
+            --env AdminBootstrap__Enabled=false \
+            "$ACR_SERVER/$IMAGE_NAME:$GITHUB_SHA" --check-migrations
+          unset ConnectionStrings__DefaultConnection
+
       - name: Push Docker image
         run: docker push "$ACR_SERVER/$IMAGE_NAME:$GITHUB_SHA"
 
@@ -66,3 +97,48 @@ jobs:
         run: |
           echo "### Backend image published" >> "$GITHUB_STEP_SUMMARY"
           echo "$ACR_SERVER/$IMAGE_NAME:$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Deploy image (preserve runtime configuration)
+        shell: bash
+        run: |
+          set -euo pipefail
+          suffix="ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          az containerapp update \
+            --resource-group "$AZURE_RESOURCE_GROUP" \
+            --name "$AZURE_CONTAINER_APP" \
+            --container-name ohlajapa-api-prod \
+            --image "$ACR_SERVER/$IMAGE_NAME:$GITHUB_SHA" \
+            --revision-suffix "$suffix" \
+            --output none --only-show-errors
+          echo "DEPLOYED_REVISION=$AZURE_CONTAINER_APP--$suffix" >> "$GITHUB_ENV"
+
+      - name: Verify deployed revision and API
+        shell: bash
+        run: |
+          set -euo pipefail
+          ready=false
+          for attempt in $(seq 1 60); do
+            latest_ready="$(az containerapp show \
+              --resource-group "$AZURE_RESOURCE_GROUP" \
+              --name "$AZURE_CONTAINER_APP" \
+              --query properties.latestReadyRevisionName --output tsv --only-show-errors)"
+            if [ "$latest_ready" = "$DEPLOYED_REVISION" ]; then
+              ready=true
+              break
+            fi
+            sleep 10
+          done
+          if [ "$ready" != true ]; then
+            echo "::error::The new revision did not become ready. Check Azure revision logs."
+            exit 1
+          fi
+          fqdn="$(az containerapp show \
+            --resource-group "$AZURE_RESOURCE_GROUP" \
+            --name "$AZURE_CONTAINER_APP" \
+            --query properties.configuration.ingress.fqdn --output tsv --only-show-errors)"
+          curl --fail --silent --show-error --max-time 60 \
+            --retry 5 --retry-delay 5 --retry-all-errors \
+            "https://$fqdn/api/auth/csrf" \
+            | python3 -c 'import json,sys; assert json.load(sys.stdin).get("token"), "Missing CSRF token"'
+          echo "### Backend deployed and verified" >> "$GITHUB_STEP_SUMMARY"
+          echo "$DEPLOYED_REVISION" >> "$GITHUB_STEP_SUMMARY"

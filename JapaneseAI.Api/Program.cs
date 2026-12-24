@@ -6,7 +6,9 @@ using JapaneseAI.DAL.Repositories;
 using JapaneseAI.DAL.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
+var checkingMigrations = args.Length == 1 && args[0] == "--check-migrations";
 var builder = WebApplication.CreateBuilder(args);
+if (checkingMigrations) builder.Logging.ClearProviders();
 builder.AddJapaneseAuth();
 
 
@@ -99,6 +101,33 @@ builder.Services.AddDbContext<JapaneseAIDbContext>(options =>
 
 
 var app = builder.Build();
+
+// Read-only deployment gate. Runs before bootstrap and hosted workers.
+if (checkingMigrations)
+{
+    try
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        await using var scope = app.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<JapaneseAIDbContext>();
+        var pending = (await db.Database.GetPendingMigrationsAsync(timeout.Token)).ToArray();
+        var modelChanged = db.Database.HasPendingModelChanges();
+        if (pending.Length > 0 || modelChanged)
+        {
+            Console.Error.WriteLine("Deployment blocked: apply pending migrations manually, or create a migration for model changes.");
+            foreach (var migration in pending) Console.Error.WriteLine(migration);
+            if (modelChanged) Console.Error.WriteLine("The model differs from the migration snapshot.");
+            Environment.ExitCode = 1;
+        }
+        else Console.WriteLine("Migration check passed. No database writes performed.");
+    }
+    catch (Exception error)
+    {
+        Console.Error.WriteLine($"Migration check failed ({error.GetType().Name}); deployment blocked. Connection details are omitted.");
+        Environment.ExitCode = 2;
+    }
+    return;
+}
 
 if (args.Length >= 2 && args[0] == "--import-jmdict")
 {
