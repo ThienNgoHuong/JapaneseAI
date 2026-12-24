@@ -1,0 +1,68 @@
+name: Build and push backend image
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: backend-production
+  cancel-in-progress: false
+
+jobs:
+  build-push:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+
+    env:
+      ACR_NAME: ${{ vars.AZURE_ACR_NAME }}
+      ACR_SERVER: ${{ vars.AZURE_ACR_LOGIN_SERVER }}
+      IMAGE_NAME: ohlajapa-api
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Run backend unit tests
+        run: |
+          dotnet test JapaneseAI.Tests/JapaneseAI.Tests.csproj \
+            --configuration Release \
+            --filter "Category=Unit" \
+            --verbosity minimal
+
+      - name: Build Docker image
+        run: |
+          docker build --pull \
+            --tag "$ACR_SERVER/$IMAGE_NAME:$GITHUB_SHA" \
+            .
+
+      - name: Login to Azure
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Login to Container Registry
+        run: az acr login --name "$ACR_NAME"
+
+      - name: Push Docker image
+        run: docker push "$ACR_SERVER/$IMAGE_NAME:$GITHUB_SHA"
+
+      - name: Show published image
+        run: |
+          echo "### Backend image published" >> "$GITHUB_STEP_SUMMARY"
+          echo "$ACR_SERVER/$IMAGE_NAME:$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
