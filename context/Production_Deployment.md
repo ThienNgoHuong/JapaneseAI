@@ -1,6 +1,6 @@
 # Production deployment
 
-Frontend: https://ohlajapa.vercel.app (Vercel Git integration). Backend: ohlajapa-api-prod in ohlajapa-env-standard, East Asia. Keep the old Express app until the replacement deployment is verified.
+Frontend: https://ohlajapa.vercel.app (Vercel Git integration). Backend: ohlajapa-api-prod in ohlajapa-env-kr, Korea Central. Keep the old Express app until the replacement deployment is verified.
 
 The backend workflow runs on main pushes and manual dispatch from main. GitHub environment production supplies AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, AZURE_RESOURCE_GROUP=rg-japaneseai-prod, AZURE_CONTAINER_APP=ohlajapa-api-prod, AZURE_ACR_NAME and AZURE_ACR_LOGIN_SERVER. OIDC identity needs deployment rights and permission to read the app database secret; the current resource-group Contributor assignment includes that permission.
 
@@ -28,3 +28,14 @@ For initial use, set DokkaiWorker__Lanes=1 and DokkaiWorker__PollIntervalSeconds
 Scale-to-zero saves idle resources but does not guarantee processing while no replica is running. Durable pending jobs resume on a later wake-up, subject to their existing expiration and retry limits. Keep the generation page open for the first test. Always-on processing requires a running worker or a separate wake-up/job architecture and compute-budget planning. Neon compute is consumed whenever background DB polling is active.
 
 Suggested initial Admin settings: daily successful generations 3 for ordinary users, concurrency 1, RPM 1 (subject to the actual Google quota), queue capacity 10, retries at most 1. Check/cancel stale restored jobs in Admin before enabling processing. Admin bypasses personal daily quota, not provider limits. Start with one N5 short passage and verify persistence, answers/history and AI usage. Automated tests never call Gemini.
+
+
+## Korea Central cutover — 2026-12-25
+
+The owner authorized downtime and deletion/recreation of the production Container App and standard environment. The old standard environment ohlajapa-env-standard was deleted; production now uses ohlajapa-env-kr in koreacentral. App name and resource group remain ohlajapa-api-prod / rg-japaneseai-prod, so GitHub target variables and the workflow target guards stay valid. Vercel /api routes to https://ohlajapa-api-prod.salmonmushroom-40f6c293.koreacentral.azurecontainerapps.io. Public frontend remains https://ohlajapa.vercel.app.
+
+The Azure Students policy currently permits eastasia, indiasouthcentral, koreacentral, malaysiawest and uaenorth. This subscription has a separate GLOBAL cap of one standard Container Apps environment; a free per-region quota does not imply a second environment can be created. Check both before proposing a migration. East Asia outbound Gemini requests were explicitly rejected as unsupported location; a minimal request made INSIDE the new Korea container returned HTTP 200.
+
+Neon, ACR, Storage Account, existing Data Protection keys, audio/images and both user-assigned identities are retained. Three encrypted application secrets were round-trip verified before deletion and restored without logging their values. The encrypted backup and migration tooling stay outside Git. Three file shares are reused across regions, with the previous UID/GID and access modes. Mount file reads and the CSRF endpoint were verified in Korea. Existing Express quickstart app/environment are separate and were not deleted in this cutover.
+
+Cross-region ACR/Files usage can incur latency and transfer costs. Min replicas remains 0/max 1; Dokkai polling is 1 lane every 5 seconds. Do not put any secret into Vercel configuration or source files.

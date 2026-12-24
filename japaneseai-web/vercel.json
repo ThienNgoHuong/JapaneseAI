@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://ohlajapa-api-prod.blueglacier-0161d66a.eastasia.azurecontainerapps.io/api/:path*"
+      "destination": "https://ohlajapa-api-prod.salmonmushroom-40f6c293.koreacentral.azurecontainerapps.io/api/:path*"
     },
     {
       "source": "/(.*)",
