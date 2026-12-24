@@ -37,9 +37,14 @@ public sealed class GeminiDokkaiProvider:IDokkaiLlm {
 }
 public sealed class DokkaiWorker:BackgroundService {
  private readonly IServiceScopeFactory _scopes;private readonly ILogger<DokkaiWorker> _logger;
- public DokkaiWorker(IServiceScopeFactory scopes,ILogger<DokkaiWorker> logger){_scopes=scopes;_logger=logger;}
- protected override Task ExecuteAsync(CancellationToken stoppingToken)=>Task.WhenAll(Enumerable.Range(0,10).Select(_=>Lane(stoppingToken)));
+ private readonly int _lanes;private readonly TimeSpan _pollInterval;
+ public DokkaiWorker(IServiceScopeFactory scopes,ILogger<DokkaiWorker> logger,IConfiguration configuration){
+ _scopes=scopes;_logger=logger;
+ _lanes=Math.Clamp(configuration.GetValue<int>("DokkaiWorker:Lanes",10),1,10);
+ _pollInterval=TimeSpan.FromSeconds(Math.Clamp(configuration.GetValue<int>("DokkaiWorker:PollIntervalSeconds",2),1,60));
+ }
+ protected override Task ExecuteAsync(CancellationToken stoppingToken)=>Task.WhenAll(Enumerable.Range(0,_lanes).Select(_=>Lane(stoppingToken)));
  private async Task Lane(CancellationToken stoppingToken){
- while(!stoppingToken.IsCancellationRequested){try{using var scope=_scopes.CreateScope();await scope.ServiceProvider.GetRequiredService<IDokkaiService>().Process(stoppingToken);}catch(OperationCanceledException)when(stoppingToken.IsCancellationRequested){break;}catch(Exception e){_logger.LogWarning("Dokkai scheduler unavailable ({Type}); retrying without logging request data.",e.GetType().Name);}await Task.Delay(2000,stoppingToken);}
+ while(!stoppingToken.IsCancellationRequested){try{using var scope=_scopes.CreateScope();await scope.ServiceProvider.GetRequiredService<IDokkaiService>().Process(stoppingToken);}catch(OperationCanceledException)when(stoppingToken.IsCancellationRequested){break;}catch(Exception e){_logger.LogWarning("Dokkai scheduler unavailable ({Type}); retrying without logging request data.",e.GetType().Name);}await Task.Delay(_pollInterval,stoppingToken);}
  }
 }

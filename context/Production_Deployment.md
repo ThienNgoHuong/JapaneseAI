@@ -17,3 +17,14 @@ Auth__FrontendUrl must be https://ohlajapa.vercel.app. Email requires production
 ## Verification — 2026-12-25
 
 454 backend tests passed, including isolated PostgreSQL fixtures. Workflow YAML and all eight shell scripts parsed successfully. Read-only migration checks against the test database returned 0 for up-to-date history and 1 with history hidden by a separate search path; an unreachable database returned 2 without connection details. Docker image built; its migration command also returned the expected redacted exit 2 against a deliberately unreachable endpoint. Gitleaks found no secrets in the pending changes. The updated workflow has not yet been run on GitHub or deployed to production.
+
+
+## Dokkai production activation
+
+Store the Gemini key as the Azure Container App secret dokkai-gemini-key; bind DokkaiAi__ApiKey to that secret. Set DokkaiAi__AllowedModels__0=gemini-3.5-flash-lite only when available to the selected Google project. Admin settings must use the same model. Verify RPM, TPM and daily request limits in AI Studio; application quotas do not replace provider limits.
+
+For initial use, set DokkaiWorker__Lanes=1 and DokkaiWorker__PollIntervalSeconds=5, with replica min 0/max 1. Code defaults remain 10 lanes/2 seconds for compatibility. Lane count is clamped to 1–10 and interval to 1–60 seconds. The global DB concurrency/RPM limits and lease/cancel checks are unchanged. Enable with DokkaiWorker__Enabled=true only after checking the restored queue and configuring Admin limits. Real provider calls consume tokens even when a result fails validation or a request is cancelled.
+
+Scale-to-zero saves idle resources but does not guarantee processing while no replica is running. Durable pending jobs resume on a later wake-up, subject to their existing expiration and retry limits. Keep the generation page open for the first test. Always-on processing requires a running worker or a separate wake-up/job architecture and compute-budget planning. Neon compute is consumed whenever background DB polling is active.
+
+Suggested initial Admin settings: daily successful generations 3 for ordinary users, concurrency 1, RPM 1 (subject to the actual Google quota), queue capacity 10, retries at most 1. Check/cancel stale restored jobs in Admin before enabling processing. Admin bypasses personal daily quota, not provider limits. Start with one N5 short passage and verify persistence, answers/history and AI usage. Automated tests never call Gemini.
