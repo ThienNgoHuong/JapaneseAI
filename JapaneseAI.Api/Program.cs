@@ -81,6 +81,8 @@ builder.Services.AddScoped<IAdminUserService,AdminUserService>();
 builder.Services.AddScoped<ITranslationQueueRepository,TranslationQueueRepository>();
 builder.Services.AddScoped<ITranslationQueueService,TranslationQueueService>();
 
+builder.Services.AddScoped<IAiUsageRepository,AiUsageRepository>();
+builder.Services.AddScoped<IAiUsageService,AiUsageService>();
 builder.Services.AddScoped<IDokkaiRepository,DokkaiRepository>();
 builder.Services.AddScoped<IDokkaiService,DokkaiService>();
 builder.Services.AddScoped<IDokkaiLlm,JapaneseAI.Api.Dokkai.GeminiDokkaiProvider>();

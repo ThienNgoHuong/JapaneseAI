@@ -10,7 +10,7 @@ const user={id:'user-a',email:'test@example.test',displayName:'Học viên',role
 beforeEach(()=>{vi.mocked(currentUser).mockResolvedValue(null)})
 afterEach(()=>{cleanup();vi.resetAllMocks()})
 function mount(path='/login'){
-  render(<MemoryRouter initialEntries={[path]}><AuthProvider><Routes><Route path="/login" element={<AuthPages/>}/><Route path="/signup" element={<AuthPages/>}/><Route path="/confirm-email" element={<AuthPages/>}/><Route element={<RequireAuth/>}><Route path="/readings/42" element={<h1>Bài đọc riêng</h1>}/><Route element={<RequireAdmin/>}><Route path="/admin" element={<h1>Admin content</h1>}/></Route></Route></Routes></AuthProvider></MemoryRouter>)
+  render(<MemoryRouter initialEntries={[path]}><AuthProvider><Routes><Route path="/login" element={<AuthPages/>}/><Route path="/signup" element={<AuthPages/>}/><Route path="/confirm-email" element={<AuthPages/>}/><Route path="/email-confirmed" element={<AuthPages/>}/><Route element={<RequireAuth/>}><Route path="/readings/42" element={<h1>Bài đọc riêng</h1>}/><Route element={<RequireAdmin/>}><Route path="/admin" element={<h1>Admin content</h1>}/></Route></Route></Routes></AuthProvider></MemoryRouter>)
 }
 it('redirects guests from protected pages to login',async()=>{mount('/readings/42');expect(await screen.findByRole('heading',{name:'Chào mừng bạn trở lại'})).toBeTruthy();expect(screen.queryByText('Bài đọc riêng')).toBeNull()})
 it('logs in and returns to the original protected page',async()=>{
@@ -27,10 +27,19 @@ it('validates password confirmation before signup',async()=>{
   fireEvent.click(screen.getByRole('button',{name:'Tạo tài khoản'}));expect(await screen.findByRole('alert')).toBeTruthy();expect(authRequest).not.toHaveBeenCalled()
 })
 it.each(['https://evil.example','//evil.example','/\\evil.example','/\n/evil.example'] )('rejects an external or malformed return URL %s',value=>{expect(safeReturnUrl(value)).toBe('/dashboard')})
-it('waits for a user click to confirm email and never logs in automatically',async()=>{
+it('automatically confirms without editable email or a confirmation button, then shows success',async()=>{
   vi.mocked(authRequest).mockResolvedValue({message:'Đã xác nhận'});mount('/confirm-email?email=test%40example.test&token=abc')
-  expect(authRequest).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'Xác nhận email'}));await screen.findByRole('status')
+  expect(screen.queryByLabelText('Email')).toBeNull()
+  expect(await screen.findByRole('heading',{name:'Sẵn sàng học cùng OhlaJapa!'})).toBeTruthy()
+  expect(authRequest).toHaveBeenCalledTimes(1)
   expect(authRequest).toHaveBeenCalledWith('confirm-email',{email:user.email,token:'abc'});expect(login).not.toHaveBeenCalled()
+})
+it('does not submit an activation link missing its token',async()=>{
+  mount('/confirm-email?email=test%40example.test');expect(await screen.findByRole('alert')).toBeTruthy();expect(authRequest).not.toHaveBeenCalled();expect(screen.queryByLabelText('Email')).toBeNull()
+})
+it('lets the user retry a failed automatic confirmation',async()=>{
+  vi.mocked(authRequest).mockRejectedValueOnce(new Error('Link không hợp lệ')).mockResolvedValueOnce({})
+  mount('/confirm-email?email=test%40example.test&token=abc');await screen.findByRole('alert');fireEvent.click(screen.getByRole('button',{name:'Thử lại'}));expect(await screen.findByRole('heading',{name:'Sẵn sàng học cùng OhlaJapa!'})).toBeTruthy();expect(authRequest).toHaveBeenCalledTimes(2)
 })
 
 it('does not let a slow initial session check undo a successful login',async()=>{

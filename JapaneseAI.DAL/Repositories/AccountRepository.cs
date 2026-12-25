@@ -31,7 +31,17 @@ public sealed class AccountRepository:IAccountRepository
     }
     public Task<IList<string>> RolesAsync(ApplicationUser user)=>_users.GetRolesAsync(user);
     public Task<string> ConfirmationTokenAsync(ApplicationUser user)=>_users.GenerateEmailConfirmationTokenAsync(user);
-    public async Task<bool> ConfirmAsync(ApplicationUser user,string token)=>(await _users.ConfirmEmailAsync(user,token)).Succeeded;
+    public async Task<bool> ConfirmAsync(ApplicationUser user,string token)
+    {
+        // Verify even on a replay: knowing an email must never be enough to confirm it.
+        if (!await _users.VerifyUserTokenAsync(user,_users.Options.Tokens.EmailConfirmationTokenProvider,UserManager<ApplicationUser>.ConfirmEmailTokenPurpose,token)) return false;
+        if (user.EmailConfirmed) return true;
+        var result=await _users.ConfirmEmailAsync(user,token);
+        if (result.Succeeded) return true;
+        // Concurrent confirmations may lose the optimistic concurrency update.
+        var fresh=await _users.Users.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==user.Id);
+        return fresh is {EmailConfirmed:true} && await _users.VerifyUserTokenAsync(fresh,_users.Options.Tokens.EmailConfirmationTokenProvider,UserManager<ApplicationUser>.ConfirmEmailTokenPurpose,token);
+    }
     public Task<string> ResetTokenAsync(ApplicationUser user)=>_users.GeneratePasswordResetTokenAsync(user);
     public async Task<bool> ResetPasswordAsync(ApplicationUser user,string token,string password){
         if(!(await _users.ResetPasswordAsync(user,token,password)).Succeeded)return false;

@@ -10,15 +10,17 @@ public sealed class KanjiTranslationReviewer
     private readonly HttpClient _httpClient;
     private readonly string _apiKey;
     private readonly string _model;
+    private readonly JapaneseAI.BLL.Interfaces.IAiUsageService? _usage;
 
     public KanjiTranslationReviewer(
         HttpClient httpClient,
         string apiKey,
-        string model)
+        string model, JapaneseAI.BLL.Interfaces.IAiUsageService? usage=null)
     {
         _httpClient = httpClient;
         _apiKey = apiKey;
         _model = model;
+        _usage = usage;
     }
 
 
@@ -237,7 +239,7 @@ public sealed class KanjiTranslationReviewer
                 request.Headers.Add("x-goog-api-key", _apiKey);
                 request.Content = JsonContent.Create(requestBody);
                 return request;
-            });
+            }, cancellationToken:cancellationToken, usage:_usage, feature:"KanjiReview");
 
         response.EnsureSuccessStatusCode();
 

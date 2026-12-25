@@ -80,7 +80,7 @@ public sealed class AuthTests:IAsyncLifetime
         Assert.Equal(HttpStatusCode.Unauthorized,(await Post(a,"/api/auth/login",new{email,password=Password})).StatusCode);
         var confirm=MailToken(f,email,"confirm-email");
         Assert.Equal(HttpStatusCode.OK,(await Post(a,"/api/auth/confirm-email",new{email,token=confirm})).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest,(await Post(a,"/api/auth/confirm-email",new{email,token=confirm})).StatusCode);
+        Assert.Equal(HttpStatusCode.OK,(await Post(a,"/api/auth/confirm-email",new{email,token=confirm})).StatusCode);
         Assert.Equal(HttpStatusCode.OK,(await Post(a,"/api/auth/login",new{email,password=Password,rememberMe=true})).StatusCode);
         var me=await a.GetFromJsonAsync<JsonElement>("/api/auth/me");Assert.Contains(me.GetProperty("roles").EnumerateArray(),x=>x.GetString()=="User");Assert.DoesNotContain(me.GetProperty("roles").EnumerateArray(),x=>x.GetString()=="Admin");
         var deckResponse=await Post(a,"/api/flashcards/decks",new{name="Private QA",description=""});Assert.Equal(HttpStatusCode.OK,deckResponse.StatusCode);
@@ -141,6 +141,9 @@ public sealed class AuthTests:IAsyncLifetime
         }
         Assert.Equal(HttpStatusCode.OK,(await Post(client,"/api/auth/login",new{email,password=Password})).StatusCode);
         Assert.Equal(HttpStatusCode.OK,(await client.GetAsync("/api/admin/kanji-reviews?needsReviewOnly=true")).StatusCode);
+        var usage=await client.GetAsync("/api/admin/ai-usage");Assert.Equal(HttpStatusCode.OK,usage.StatusCode);
+        var usageJson=await usage.Content.ReadAsStringAsync();Assert.DoesNotContain("ownerId",usageJson,StringComparison.OrdinalIgnoreCase);Assert.DoesNotContain("ApiKey",usageJson,StringComparison.OrdinalIgnoreCase);
+        using var dashboard=JsonDocument.Parse(usageJson);Assert.Equal("Asia/Ho_Chi_Minh",dashboard.RootElement.GetProperty("timezone").GetString());
     }
     [AuthDatabaseFact]public async Task MailFailurePreservesUnconfirmedAccountForResend()
     {
@@ -180,6 +183,19 @@ public sealed class AuthTests:IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK,(await Post(client,"/api/auth/confirm-email",new{email,token=MailToken(f,email,"confirm-email")})).StatusCode);
         Assert.Equal(HttpStatusCode.OK,(await Post(client,"/api/auth/login",new{email,password="abcdefgh"})).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized,(await Post(client,"/api/auth/login",new{email,password="ijklmnop"})).StatusCode);
+    }
+
+    [AuthDatabaseFact]public async Task ConfirmationIsBoundToEmailAndConcurrentClicksAreSafe()
+    {
+        var f=Factory();using var first=Client(f);using var second=Client(f);
+        var email=await Register(f,first,false);var token=MailToken(f,email,"confirm-email");
+        Assert.Equal(HttpStatusCode.BadRequest,(await Post(first,"/api/auth/confirm-email",new{email="other-"+email,token})).StatusCode);
+        var results=await Task.WhenAll(Post(first,"/api/auth/confirm-email",new{email,token}),Post(second,"/api/auth/confirm-email",new{email,token}));
+        Assert.All(results,r=>Assert.Equal(HttpStatusCode.OK,r.StatusCode));
+        Assert.Equal(HttpStatusCode.BadRequest,(await Post(first,"/api/auth/confirm-email",new{email,token="tampered"})).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized,(await first.GetAsync("/api/admin/ai-usage")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK,(await Post(first,"/api/auth/login",new{email,password=Password})).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden,(await first.GetAsync("/api/admin/ai-usage")).StatusCode);
     }
 
     public async Task DisposeAsync()

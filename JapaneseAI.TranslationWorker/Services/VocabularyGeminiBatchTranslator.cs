@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace JapaneseAI.TranslationWorker.Services;
 
 internal sealed class VocabularyGeminiBatchTranslator(HttpClient http, string key, string model,
-    TimeSpan? requestDelay = null)
+    TimeSpan? requestDelay = null, JapaneseAI.BLL.Interfaces.IAiUsageService? usage = null)
 {
     public int RequestCount { get; private set; }
 
@@ -86,7 +86,7 @@ internal sealed class VocabularyGeminiBatchTranslator(HttpClient http, string ke
             request.Headers.Add("x-goog-api-key", key);
             request.Content = JsonContent.Create(body);
             return request;
-        }, cancellationToken: token);
+        }, cancellationToken: token, usage: usage, feature: "VocabularyTranslation");
         response.EnsureSuccessStatusCode();
         using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(token));
         if (!doc.RootElement.TryGetProperty("candidates", out var candidates) ||

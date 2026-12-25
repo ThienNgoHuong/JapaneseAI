@@ -53,7 +53,7 @@ internal static class KanjiAIReviewTestCommand
 
         using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
         var reviewer = new KanjiTranslationReviewer(client, apiKey,
-            Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? "gemini-3.5-flash-lite");
+            Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? "gemini-3.5-flash-lite",usage:WorkerAiUsage.Create(configuredConnection));
         var receipt = await reviewer.ReviewWithReceiptAsync(kanjiId, literal, english, vietnamese, cancellationToken);
         var outcome = receipt.TrustedReview.Review;
         var warnings = new KanjiTranslationQualityValidator().Validate(string.Join("; ", english), vietnamese, outcome);

@@ -1,5 +1,7 @@
-﻿
+
 using System.Net;
+using JapaneseAI.BLL.Interfaces;
+using JapaneseAI.BLL.Services;
 
 namespace JapaneseAI.TranslationWorker.Services;
 
@@ -9,20 +11,19 @@ public static class GeminiRetryHelper
         HttpClient client,
         Func<HttpRequestMessage> createRequest,
         int maxAttempts = 4,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, IAiUsageService? usage = null, string feature = "Translation")
     {
         if (maxAttempts < 1)
             throw new ArgumentOutOfRangeException(nameof(maxAttempts));
 
+        var requestId=Guid.NewGuid();
         for (var attempt = 1; attempt <= maxAttempts; attempt++)
         {
             try
             {
                 using var request = createRequest();
 
-                var response = await client.SendAsync(
-                    request,
-                    cancellationToken);
+                var response = await AiHttpUsage.Send(client,request,usage,feature,requestId,attempt,cancellationToken);
 
                 if (response.IsSuccessStatusCode)
                     return response;

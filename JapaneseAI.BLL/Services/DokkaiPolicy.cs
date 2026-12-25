@@ -12,12 +12,12 @@ public static class DokkaiPolicy {
  public static int Count(int level,string kind)=> (level,kind) switch {
  (>=1 and <=5,"short")=>1,(4 or 5,"medium")=>2,(>=1 and <=3,"medium")=>3,
  (1 or 3,"long")=>4,(2,"thematic")=>3,(1,"thematic")=>4,(2,"integrated")=>2,(1,"integrated")=>3,_=>throw new ArgumentException("Unsupported level or reading type.")};
- public static int Length(int level,string kind)=>kind switch {"short"=>level switch{5=>80,4=>150,3=>180,_=>200},"medium"=>level switch{5=>250,4=>450,3=>350,2=>500,_=>500},"long"=>level==3?550:1000,"thematic"=>level==2?900:1000,"integrated"=>level==2?600:700,_=>200};
+ public static int Length(int level,string kind)=>kind switch {"short"=>level switch{5=>80,4=>150,3=>180,_=>200},"medium"=>level switch{5=>250,4=>450,3=>350,2=>500,_=>500},"long"=>level==3?550:1000,"thematic"=>level==2?900:1000,"integrated"=>600,_=>200};
  public static int RetryLimit(int configured)=>Math.Clamp(configured,0,1);
  public static string NormalizeNewlines(string text)=>text.Replace("\r\n","\n").Replace('\r','\n');
  public static string NormalizeWhitespace(string text){var result=new StringBuilder();foreach(var rune in NormalizeNewlines(text).EnumerateRunes())if(!Rune.IsWhiteSpace(rune))result.Append(rune.ToString());return result.ToString();}
  public static int CharacterCount(string text)=>NormalizeWhitespace(text).EnumerateRunes().Count();
- public static (int Min,int Max) LengthBounds(int target)=>((int)Math.Round(target*0.75,MidpointRounding.AwayFromZero),(int)Math.Round(target*1.35,MidpointRounding.AwayFromZero));
+ public static (int Min,int Max) LengthBounds(int target)=>((int)Math.Round(target*0.90,MidpointRounding.AwayFromZero),(int)Math.Round(target*1.20,MidpointRounding.AwayFromZero));
  public static string[] Paragraphs(string text)=>Regex.Split(NormalizeNewlines(text),@"\n[^\S\n]*\n").Select(x=>x.Trim()).Where(x=>x.Length>0).ToArray();
  public static (int Min,int Max) ParagraphBounds(string kind)=>kind switch{"short"=>(1,3),"medium"=>(1,5),"long" or "thematic"=>(3,7),"integrated"=>(2,int.MaxValue),_=>throw new ArgumentException("Unsupported reading type.")};
  public static bool EvidenceMatches(string[] passages,string evidence){var needle=NormalizeWhitespace(evidence);return needle.Length>0&&passages.Any(p=>NormalizeWhitespace(p).Contains(needle,StringComparison.Ordinal));}

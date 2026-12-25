@@ -15,6 +15,6 @@ public class DokkaiQualityTests {
  [Fact]public void NormalizeParagraphsIgnoresEmptyAndWhitespaceOnlyBlocks(){Assert.Equal(new[]{"A","B"},DokkaiPolicy.Paragraphs("\r\n\r\n A \r\n　 \r\n B\r\n\r\n"));}
  [Fact]public void EvidenceIsPreserved(){var c=Content(5,"short",80);var evidence="　日\r\n日 ";c=c with{Questions=[c.Questions[0] with{Evidence=evidence}]};Assert.Equal(evidence,DokkaiPolicy.Validate(c,5,"short").Questions[0].Evidence);}
  [Fact]public void EvidenceCannotCrossDocumentsOrChangePunctuation(){Assert.False(DokkaiPolicy.EvidenceMatches(["ab","cd"],"b c"));Assert.False(DokkaiPolicy.EvidenceMatches(["今日は、晴れ。"],"今日は晴れ。"));}
- [Fact]public void RoundingIsAwayFromZero(){Assert.Equal((113,203),DokkaiPolicy.LengthBounds(150));Assert.Equal((413,743),DokkaiPolicy.LengthBounds(550));}
+ [Fact]public void RoundingIsAwayFromZero(){Assert.Equal((135,180),DokkaiPolicy.LengthBounds(150));Assert.Equal((495,660),DokkaiPolicy.LengthBounds(550));}
  [Theory][InlineData(0,0)][InlineData(1,1)][InlineData(2,1)][InlineData(100,1)]public void LegacyRetrySettingIsCapped(int configured,int expected)=>Assert.Equal(expected,DokkaiPolicy.RetryLimit(configured));
 }

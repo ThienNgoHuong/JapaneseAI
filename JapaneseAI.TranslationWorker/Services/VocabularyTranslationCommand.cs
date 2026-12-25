@@ -81,7 +81,7 @@ public static class VocabularyTranslationCommand
         var saved = await ReadReportAsync(path, token);
         var completed = saved.Select(e => e.SourceHash).ToHashSet(StringComparer.Ordinal);
         using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(2) };
-        var translator = new VocabularyGeminiBatchTranslator(http, key, model);
+        var translator = new VocabularyGeminiBatchTranslator(http, key, model, usage:WorkerAiUsage.Create(settings));
         Console.WriteLine($"[CONFIG] Gemini request size={requestSize}; sense attempt limit={limit}; DB writes=0");
         var accepted = 0;
         var failed = 0;
@@ -139,9 +139,9 @@ public static class VocabularyTranslationCommand
     }
 
     internal static async Task<string[]> TranslateSenseAsync(HttpClient http, string key, string model,
-        VocabularyTranslationSource source, CancellationToken token)
+        VocabularyTranslationSource source, CancellationToken token, JapaneseAI.BLL.Interfaces.IAiUsageService? usage=null)
     {
-        var result = await new VocabularyGeminiBatchTranslator(http, key, model).TranslateAsync([source], token);
+        var result = await new VocabularyGeminiBatchTranslator(http, key, model, usage:usage).TranslateAsync([source], token);
         return result.TryGetValue(source.SenseId, out var meanings) ? meanings :
             throw new InvalidDataException("No valid translation returned for the requested sense.");
     }

@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using JapaneseAI.BLL.DTOs.AiUsage;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using JapaneseAI.BLL.DTOs.Dokkai;
@@ -12,6 +13,7 @@ public sealed class GeminiDokkaiProvider:IDokkaiLlm {
  var allowed=_configuration.GetSection("DokkaiAi:AllowedModels").Get<string[]>()??["gemini-3.5-flash-lite"];if(!allowed.Contains(model))throw new DokkaiProviderException("Model is not allowed by server configuration.",false);
  var key=_configuration["DokkaiAi:ApiKey"];if(string.IsNullOrWhiteSpace(key))throw new DokkaiProviderException("Configure DokkaiAi:ApiKey on the server.",false);
  var prompt=DokkaiPrompt.Build(input.Level,input.Kind,input.Length);
+ if(input.ValidationFeedback is not null)prompt+="\nPrevious attempt failed the passage length check. Aim at the target length, then verify the complete response again.";
  var schema=JsonSerializer.Deserialize<JsonElement>("""{"type":"OBJECT","properties":{"title":{"type":"STRING"},"passages":{"type":"ARRAY","items":{"type":"STRING"}},"questions":{"type":"ARRAY","items":{"type":"OBJECT","properties":{"prompt":{"type":"STRING"},"options":{"type":"ARRAY","items":{"type":"STRING"}},"correct":{"type":"INTEGER"},"explanationVi":{"type":"STRING"},"explanationEn":{"type":"STRING"},"evidence":{"type":"STRING"}},"required":["prompt","options","correct","explanationVi","explanationEn","evidence"]}}},"required":["passages","questions"]}""");
  var constrained=JsonNode.Parse(schema.GetRawText())!;
  constrained["properties"]!["passages"]!["minItems"]=input.Kind=="integrated"?2:1;
@@ -24,15 +26,20 @@ public sealed class GeminiDokkaiProvider:IDokkaiLlm {
  using var request=new HttpRequestMessage(HttpMethod.Post,$"https://generativelanguage.googleapis.com/v1beta/models/{Uri.EscapeDataString(model)}:generateContent");request.Headers.Add("x-goog-api-key",key);
  request.Content=JsonContent.Create(new{systemInstruction=new{parts=new[]{new{text=prompt}}},contents=new[]{new{role="user",parts=new[]{new{text=JsonSerializer.Serialize(input)}}}},generationConfig=new{responseMimeType="application/json",responseSchema=schema,maxOutputTokens=12000,temperature=0.4}});
  using var response=await _clients.CreateClient("DokkaiGemini").SendAsync(request,ct);
- if(!response.IsSuccessStatusCode){var code=(int)response.StatusCode;var delay=(int)Math.Clamp(response.Headers.RetryAfter?.Delta?.TotalSeconds??30,1,86400);var diagnostic=await GeminiErrorDiagnostic.Describe(response.Content,code,ct);throw new DokkaiProviderException(diagnostic,code==429||code>=500,delay);}
+ if(!response.IsSuccessStatusCode){var code=(int)response.StatusCode;var delay=(int)Math.Clamp(response.Headers.RetryAfter?.Delta?.TotalSeconds??30,1,86400);var diagnostic=await GeminiErrorDiagnostic.Describe(response.Content,code,ct);throw new DokkaiProviderException(diagnostic,code==429||code>=500,delay){Usage=new AiProviderUsage(Model:model,HttpStatus:code)};}
  using var doc=JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));var root=doc.RootElement;
- if(!root.TryGetProperty("candidates",out var candidates)||candidates.GetArrayLength()==0)throw new DokkaiProviderException("Provider returned no candidate.",false);
+ if(root.ValueKind!=JsonValueKind.Object)throw new DokkaiProviderException("Invalid provider response envelope.",true);
+ int? Token(string name)=>root.TryGetProperty("usageMetadata",out var u)&&u.TryGetProperty(name,out var value)&&value.TryGetInt32(out var n)?n:null;
+ var usage=new AiProviderUsage(Model:root.TryGetProperty("modelVersion",out var mv)?mv.GetString():model,RequestId:root.TryGetProperty("responseId",out var rid)?rid.GetString():null,InputTokens:Token("promptTokenCount"),OutputTokens:Token("candidatesTokenCount"),ThinkingTokens:Token("thoughtsTokenCount"),CachedTokens:Token("cachedContentTokenCount"),HttpStatus:(int)response.StatusCode);
+ try{
+ if(!root.TryGetProperty("candidates",out var candidates)||candidates.ValueKind!=JsonValueKind.Array||candidates.GetArrayLength()==0)throw new DokkaiProviderException("Provider returned no candidate.",false);
  var candidate=candidates[0];var finish=candidate.TryGetProperty("finishReason",out var f)?f.GetString():null;
  if(finish!="STOP")throw new DokkaiProviderException($"Provider response did not finish: {finish??"missing finishReason"}.",finish=="MAX_TOKENS");
  var text=string.Concat(candidate.GetProperty("content").GetProperty("parts").EnumerateArray().Where(x=>x.TryGetProperty("text",out _)).Select(x=>x.GetProperty("text").GetString()));
  var content=JsonSerializer.Deserialize<DokkaiContent>(text,new JsonSerializerOptions(JsonSerializerDefaults.Web))??throw new JsonException();
- int? Token(string name)=>root.TryGetProperty("usageMetadata",out var u)&&u.TryGetProperty(name,out var value)?value.GetInt32():null;
- return new(content,Token("promptTokenCount"),Token("candidatesTokenCount"),Token("thoughtsTokenCount"));
+ return new(content,Token("promptTokenCount"),Token("candidatesTokenCount"),Token("thoughtsTokenCount"),usage);
+ }catch(DokkaiProviderException e){e.Usage=usage;throw;}
+ catch(Exception e)when(e is JsonException or InvalidOperationException or KeyNotFoundException){throw new DokkaiProviderException("Invalid provider JSON or missing required fields.",true){Usage=usage};}
  }
 }
 public sealed class DokkaiWorker:BackgroundService {

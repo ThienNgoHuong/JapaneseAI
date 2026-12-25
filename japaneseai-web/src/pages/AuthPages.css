@@ -12,3 +12,7 @@
 
 @media(max-width:420px){.auth-header{gap:var(--space-12px)}}
 @media(max-width:380px){.auth-brand{font-size:var(--font-size-18px);gap:var(--space-6px)}.auth-brand>span{width:32px;height:32px;font-size:var(--font-size-24px)}.auth-header{gap:var(--space-8px)}.meaning-language select{width:146px;padding-right:var(--space-20px)}}
+
+.auth-confirmation { text-align:center; padding:var(--space-16px) 0; }
+.auth-confirmation>img { max-width:100%; object-fit:contain; }
+.auth-confirm-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:var(--space-12px); }

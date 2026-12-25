@@ -27,7 +27,7 @@ public static class AuthRegistration
             o.Password.RequiredLength=8;o.Password.RequireUppercase=false;o.Password.RequireLowercase=false;o.Password.RequireDigit=false;o.Password.RequireNonAlphanumeric=false;o.Lockout.MaxFailedAccessAttempts=5;o.Lockout.DefaultLockoutTimeSpan=TimeSpan.FromMinutes(15);
             o.Tokens.PasswordResetTokenProvider="PasswordReset";
         }).AddEntityFrameworkStores<JapaneseAIDbContext>().AddDefaultTokenProviders().AddTokenProvider<ResetTokenProvider>("PasswordReset");
-        services.Configure<DataProtectionTokenProviderOptions>(o=>o.TokenLifespan=TimeSpan.FromHours(24));
+        services.Configure<DataProtectionTokenProviderOptions>(o=>o.TokenLifespan=TimeSpan.FromHours(Math.Clamp(configuration.GetValue<double>("Auth:ConfirmationLifetimeHours",24),1,168)));
         services.Configure<SecurityStampValidatorOptions>(o=>o.ValidationInterval=TimeSpan.FromMinutes(5));
         services.ConfigureApplicationCookie(o=>{
             o.Cookie.Name="JapaneseAI.Session";o.Cookie.HttpOnly=true;o.Cookie.SameSite=SameSiteMode.Lax;

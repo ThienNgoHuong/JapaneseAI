@@ -1,18 +1,22 @@
 using System.Text.Json;
+using JapaneseAI.BLL.DTOs.AiUsage;
 using JapaneseAI.BLL.DTOs.Dokkai;
 using JapaneseAI.BLL.Interfaces;
 using JapaneseAI.DAL.Entities;
 using JapaneseAI.DAL.Repositories.Interfaces;
 namespace JapaneseAI.BLL.Services;
 public sealed class DokkaiService:IDokkaiService {
- private readonly IDokkaiRepository _repository;private readonly IDokkaiLlm _llm;private readonly TimeProvider _clock;
- public DokkaiService(IDokkaiRepository repository,IDokkaiLlm llm,TimeProvider clock){_repository=repository;_llm=llm;_clock=clock;}
+ private readonly IAiUsageService? _usage;private readonly IDokkaiRepository _repository;private readonly IDokkaiLlm _llm;private readonly TimeProvider _clock;
+ public DokkaiService(IDokkaiRepository repository,IDokkaiLlm llm,TimeProvider clock,IAiUsageService? usage=null){_repository=repository;_llm=llm;_clock=clock;_usage=usage;}
  private DateTimeOffset Now=>_clock.GetUtcNow();
  private static readonly JsonSerializerOptions Json=new(JsonSerializerDefaults.Web);
  private static bool Active(DokkaiJob j)=>j.Status is "Queued" or "Running" or "Waiting";
  private static DokkaiJobView View(DokkaiJob j)=>new(j.Id,j.Level,j.Kind,j.Topic,j.Status,j.Calls,"",j.ArticleId,j.CreatedAt);
  private static DokkaiConfig View(DokkaiSettings s)=>new(s.Enabled,s.Paused,s.Model,s.DailyLimit,s.Concurrency,s.RequestsPerMinute,s.Capacity,s.TimeoutSeconds,DokkaiPolicy.RetryLimit(s.Retries),s.LifetimeMinutes,s.Version);
- private static DokkaiArticleView View(DokkaiArticle a)=>new(a.Id,a.Level,a.Kind,a.Topic,a.Title,a.Hidden,a.CreatedAt);
+ private static DokkaiArticleView View(DokkaiArticle a){
+ int? actual=null;try{var content=JsonSerializer.Deserialize<DokkaiContent>(a.ContentJson,Json);if(content?.Passages is not null)actual=content.Passages.Sum(DokkaiPolicy.CharacterCount);}catch(JsonException){}
+ return new(a.Id,a.Level,a.Kind,a.Topic,a.Title,a.Hidden,a.CreatedAt,CharacterCount:actual,TargetLength:DokkaiPolicy.Length(a.Level,a.Kind));
+ }
  public Task<DokkaiQuota> Quota(Guid o,bool admin,CancellationToken ct)=>_repository.Locked(async()=>{
  var s=await _repository.Settings(ct);var jobs=await _repository.Jobs(o,ct);foreach(var expired in jobs.Where(x=>Active(x)&&x.ExpiresAt<=Now)){expired.Status="Failed";expired.Error="Generation expired. Quota released.";}var day=DokkaiPolicy.Day(Now);
  return new DokkaiQuota(s.DailyLimit,jobs.Count(x=>x.QuotaDate==day&&x.Status=="Succeeded"),jobs.Count(x=>x.QuotaDate==day&&Active(x)),new DateTimeOffset(day.AddDays(1).ToDateTime(TimeOnly.MinValue),TimeSpan.FromHours(7)),admin);},ct);
@@ -74,16 +78,23 @@ public sealed class DokkaiService:IDokkaiService {
  var j=jobs.Where(x=>Active(x)&&x.ExpiresAt>Now&&x.NextAt<=Now&&(x.Status!="Running"||x.LeaseUntil<=Now)).OrderBy(x=>x.CreatedAt).FirstOrDefault();if(j==null)return null;
  j.Status="Running";j.Calls++;j.LastStartedAt=Now;j.LeaseToken=Guid.NewGuid();j.LeaseUntil=Now.AddSeconds(s.TimeoutSeconds+30);if(j.Model=="")j.Model=s.Model;
  return (j,s);},ct);
- if(claim==null)return;var (job,settings)=claim.Value;var token=job.LeaseToken;var started=Now;LlmDokkaiResult? result=null;string? error=null;var retry=false;var delay=30;
+ if(claim==null)return;var (job,settings)=claim.Value;var token=job.LeaseToken;var started=Now;LlmDokkaiResult? result=null;string? error=null;var retry=false;var delay=30;AiProviderUsage? providerUsage=null;string? errorCode=null;var telemetryStatus="Failed";var validated=false;
  using var timeout=CancellationTokenSource.CreateLinkedTokenSource(ct);timeout.CancelAfter(TimeSpan.FromSeconds(settings.TimeoutSeconds));
  using var monitorStop=CancellationTokenSource.CreateLinkedTokenSource(ct);var cancelled=false;
  async Task Watch(){try{while(!monitorStop.IsCancellationRequested){await Task.Delay(1000,monitorStop.Token);if(!await _repository.LeaseActive(job.Id,token!.Value,monitorStop.Token)){cancelled=true;timeout.Cancel();return;}}}catch(OperationCanceledException)when(monitorStop.IsCancellationRequested){} }
  var monitor=Watch();
- try{var references=await _repository.References(job.Level,job.Topic,timeout.Token);result=await _llm.Generate(job.Model,new(job.Level,job.Kind,job.Topic,DokkaiPolicy.Count(job.Level,job.Kind),DokkaiPolicy.Length(job.Level,job.Kind),references),timeout.Token);result=result with{Content=DokkaiPolicy.Validate(result.Content,job.Level,job.Kind)};}
+ try{var references=await _repository.References(job.Level,job.Topic,timeout.Token);result=await _llm.Generate(job.Model,new(job.Level,job.Kind,job.Topic,DokkaiPolicy.Count(job.Level,job.Kind),DokkaiPolicy.Length(job.Level,job.Kind),references,job.Error.StartsWith("Invalid provider content: Passage length",StringComparison.Ordinal)?"length":null),timeout.Token);providerUsage=result.Usage;result=result with{Content=DokkaiPolicy.Validate(result.Content,job.Level,job.Kind)};validated=true;}
  catch(OperationCanceledException)when(!ct.IsCancellationRequested){error=cancelled?"Cancelled":"Provider timeout.";retry=!cancelled;}
- catch(DokkaiProviderException e){error=e.Message;retry=e.Retryable;delay=e.DelaySeconds;}
+ catch(DokkaiProviderException e){providerUsage=e.Usage;errorCode="ProviderRejected";error=e.Message;retry=e.Retryable;delay=e.DelaySeconds;}
  catch(Exception e)when(e is ArgumentException or JsonException or HttpRequestException){error=e is JsonException?"Invalid provider JSON or missing required fields.":e is HttpRequestException?"Provider network request failed.":"Invalid provider content: "+e.Message;retry=job.Calls<2;}
- finally{monitorStop.Cancel();await monitor;}
+ finally{
+ monitorStop.Cancel();await monitor;
+ if(_usage is not null){
+ telemetryStatus=ct.IsCancellationRequested||cancelled?"Cancelled":validated?"Succeeded":error=="Provider timeout."?"TimedOut":"Failed";
+ errorCode??=error==null?(validated?null:"UnexpectedFailure"):error.StartsWith("Invalid provider content: Passage length",StringComparison.Ordinal)?"LengthRejected":error.StartsWith("Invalid provider content:",StringComparison.Ordinal)?"ContentRejected":telemetryStatus=="TimedOut"?"Timeout":telemetryStatus=="Cancelled"?"Cancelled":"InvalidResponse";
+ await _usage.Record(new(job.Id,job.Id,job.OwnerId,job.Calls,"Dokkai",job.Model,telemetryStatus,errorCode,started,(long)(Now-started).TotalMilliseconds,providerUsage??(result is null?null:new AiProviderUsage(Model:job.Model,InputTokens:result.InputTokens,OutputTokens:result.OutputTokens,ThinkingTokens:result.ThinkingTokens))));
+ }
+ }
  if(ct.IsCancellationRequested)return;
  await _repository.Locked(async()=>{
  var current=(await _repository.Jobs(null,ct)).Single(x=>x.Id==job.Id);

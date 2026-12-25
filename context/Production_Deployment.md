@@ -39,3 +39,8 @@ The Azure Students policy currently permits eastasia, indiasouthcentral, koreace
 Neon, ACR, Storage Account, existing Data Protection keys, audio/images and both user-assigned identities are retained. Three encrypted application secrets were round-trip verified before deletion and restored without logging their values. The encrypted backup and migration tooling stay outside Git. Three file shares are reused across regions, with the previous UID/GID and access modes. Mount file reads and the CSRF endpoint were verified in Korea. Existing Express quickstart app/environment are separate and were not deleted in this cutover.
 
 Cross-region ACR/Files usage can incur latency and transfer costs. Min replicas remains 0/max 1; Dokkai polling is 1 lane every 5 seconds. Do not put any secret into Vercel configuration or source files.
+
+
+## Pending release: Auth email and AI Usage ledger
+
+The working tree adds migration 20261225000909_AiUsageLedger (new AiUsageEntries table and metadata-only legacy backfill). It is applied to LOCAL main/test only, with backup; Neon production still requires manual application before CI can deploy. See Auth_Email_AI_Usage.md for the rollout sequence and usage gap if old workers run between migration and code cutover. No commit/push/deploy was performed for this change. Auth:ConfirmationLifetimeHours defaults to 24; deploy the Auth/Assets/study-neko.png CID resource and preserve Data Protection mounts. Frontend adds /email-confirmed and a real /admin/ai usage dashboard. No OpenRouter secret is needed yet.

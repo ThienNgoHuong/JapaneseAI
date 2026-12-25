@@ -1,0 +1,8 @@
+namespace JapaneseAI.BLL.DTOs.AiUsage;
+public sealed record AiProviderUsage(string Provider="Gemini",string? Model=null,string? RequestId=null,long? InputTokens=null,long? OutputTokens=null,long? ThinkingTokens=null,long? CachedTokens=null,decimal? CostUsd=null,string CostSource="Unknown",int? HttpStatus=null);
+public sealed record AiCallRecord(Guid RequestId,Guid? JobId,Guid? OwnerId,int Attempt,string Feature,string Model,string Status,string? ErrorCode,DateTimeOffset StartedAt,long DurationMs,AiProviderUsage? Usage);
+public sealed record AiUsageQuery(DateOnly? From=null,DateOnly? To=null,string? Provider=null,string? Model=null,string? Feature=null,string? Status=null,int Page=1,int PageSize=25,string GroupBy="day");
+public sealed record AiUsageSummary(int Requests,int Succeeded,int Responses,int Failed,int Cancelled,int UnknownTokens,long InputTokens,long OutputTokens,long ThinkingTokens,long CachedTokens,double AverageDurationMs,decimal? ReportedCostUsd,decimal? EstimatedCostUsd,int UnknownCosts);
+public sealed record AiUsageItem(Guid Id,Guid RequestId,Guid? JobId,int Attempt,string Feature,string Provider,string Model,string? ProviderRequestId,string Status,string? ErrorCode,int? HttpStatus,long? InputTokens,long? OutputTokens,long? ThinkingTokens,long? CachedTokens,decimal? CostUsd,string CostSource,DateTimeOffset CreatedAt,long DurationMs);
+public sealed record AiUsagePoint(string Date,int Requests,long InputTokens,long OutputTokens,long ThinkingTokens);
+public sealed record AiUsageDashboard(string Timezone,string From,string To,string GroupBy,int Page,int PageSize,int Total,AiUsageSummary Summary,AiUsagePoint[] Series,AiUsageItem[] Items,string[] Providers,string[] Models,string[] Features,string[] Statuses);

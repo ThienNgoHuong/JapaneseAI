@@ -1,6 +1,6 @@
 namespace JapaneseAI.BLL.Services;
 public static class DokkaiPrompt {
- public const string Version="dokkai-v2";
+ public const string Version="dokkai-v3";
  public static string Build(int level,string kind,int target){
  DokkaiPolicy.Count(level,kind);var bounds=DokkaiPolicy.LengthBounds(target);
  var rubric=level switch{
@@ -26,6 +26,7 @@ public static class DokkaiPrompt {
  Write Japanese passages, question prompts and FOUR distinct plausible Japanese options per question. Exactly one option is supported by the text. Never reveal the correct answer in a prompt or option label.
  DESIGN THREE PURPOSEFUL DISTRACTORS: use a plausible wrong subject, reversed cause/effect, wrong sequence, excessive generalization, or a detail that is true but does not answer the question. Choose distractor types appropriate to the level and question; do not force an inapplicable type. Avoid absurd choices, ambiguous overlapping answers, external-knowledge questions and clues from option length or style. Balance option detail and wording. Vary the correct option position.
  For each question give the zero-based correct index, concise Vietnamese and English explanations and an EXACT continuous evidence quotation from ONE document. Do not paraphrase evidence, change punctuation, add ellipses or join distant fragments.
+ Aim CLOSE to {{target}} characters, not the lower acceptance boundary. Develop meaningful details and transitions; do not pad with repetition.
  Target {{target}} Unicode characters across passage text only; accepted {{bounds.Min}}–{{bounds.Max}} after removing whitespace including half-width/full-width spaces, tabs and newlines. For A+B this is the COMBINED total, not a per-document target. Questions/options/explanations do not count toward passage length.
  Separate paragraphs using escaped \n\n WITHIN each document string. A document is not a paragraph: output exactly one passages array item except integrated, which requires exactly two.
  Before responding, silently verify level, natural paragraph structure, character budget, exact requested question count, four unique options, one defensible correct answer and verbatim evidence. Do not output private reasoning.

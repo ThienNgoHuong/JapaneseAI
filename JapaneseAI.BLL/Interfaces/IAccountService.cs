@@ -10,4 +10,4 @@ public interface IAccountService
     Task<AuthResult> ForgotAsync(EmailInput input,CancellationToken token);
     Task<AuthResult> ResetAsync(ResetInput input);
 }
-public interface IAccountEmailSender { Task SendAsync(string email,string subject,string route,string encodedToken,CancellationToken token); }
+public interface IAccountEmailSender { Task SendAsync(string email,string subject,string route,string encodedToken,CancellationToken token,string language="vi"); }

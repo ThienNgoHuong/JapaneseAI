@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.Logging.Abstractions;
 using JapaneseAI.BLL.DTOs.Dokkai;
 using JapaneseAI.BLL.Interfaces;
 using JapaneseAI.BLL.Services;
@@ -19,7 +20,7 @@ public class DokkaiPersistenceTests {
  [LearningPersistenceFact]public async Task ConcurrentReservationGenerationAnswerPrivacyAndFailureRefund(){
  var connection=Environment.GetEnvironmentVariable("JAPANESEAI_TEST_CONNECTION")!;Assert.Equal("japanese_ai_test_db",new NpgsqlConnectionStringBuilder(connection).Database);
  var options=new DbContextOptionsBuilder<JapaneseAIDbContext>().UseNpgsql(connection).Options;var owner=Guid.NewGuid();var other=Guid.NewGuid();var clock=new Clock();
- await using var db=new JapaneseAIDbContext(options);var service=new DokkaiService(new DokkaiRepository(db),new Fake(),clock);var original=await service.Config(default);
+ await using var db=new JapaneseAIDbContext(options);var recorder=new AiUsageService(new AiUsageRepository(options),clock,NullLogger<AiUsageService>.Instance);var service=new DokkaiService(new DokkaiRepository(db),new Fake(),clock,recorder);var original=await service.Config(default);
  try{
  await service.Configure(owner,original with{Enabled=true,Paused=false,RequestsPerMinute=100,Concurrency=1},default);
  var operation=Guid.NewGuid();async Task<DokkaiJobView> Generate(){await using var local=new JapaneseAIDbContext(options);return await new DokkaiService(new DokkaiRepository(local),new Fake(),clock).Generate(owner,false,new(operation,5,"short","Daily life"),default);}
@@ -39,10 +40,11 @@ public class DokkaiPersistenceTests {
  clock.Value=clock.Value.AddMinutes(1);var badJob=await service.Generate(other,false,new(Guid.NewGuid(),5,"short","Daily life"),default);
  // Simulate the pre-v2 persisted setting: it must still allow only one retry.
  await db.Set<DokkaiSettings>().ExecuteUpdateAsync(update=>update.SetProperty(s=>s.Retries,2));
- var bad=new DokkaiService(new DokkaiRepository(db),new Fake(true),clock);
+ var bad=new DokkaiService(new DokkaiRepository(db),new Fake(true),clock,recorder);
  for(var i=0;i<3;i++){await bad.Process(default);clock.Value=clock.Value.AddMinutes(1);}
  Assert.Equal("Failed",(await service.Jobs(other,default)).Single().Status);Assert.Equal(2,(await service.Jobs(other,default)).Single().Calls);var quota=await service.Quota(other,false,default);Assert.Equal(0,quota.Used);Assert.Equal(0,quota.Reserved);
  Assert.Empty(await service.Library(other,default));
+ var failedUsage=await db.Set<AiUsageEntry>().AsNoTracking().Where(x=>x.JobId==badJob.Id).ToArrayAsync();Assert.Equal(2,failedUsage.Length);Assert.All(failedUsage,x=>{Assert.Equal("Failed",x.Status);Assert.Equal(10L,x.InputTokens);Assert.Equal(20L,x.OutputTokens);});
  Assert.All(await service.Jobs(other,default),j=>Assert.Equal("",j.Error));
  Assert.Contains(await service.Jobs(null,default),j=>j.Id==badJob.Id&&!string.IsNullOrWhiteSpace(j.Error));
  // Admin bypasses both the daily quota and the single-active-job user restriction.
@@ -62,7 +64,7 @@ public class DokkaiPersistenceTests {
  var randomOperation=Guid.NewGuid();var randomTopicJob=await service.Generate(other,false,new(randomOperation,5,"short",""),default);Assert.Contains(randomTopicJob.Topic,DokkaiPolicy.Topics);var sameRandomTopic=await service.Generate(other,false,new(randomOperation,5,"short",""),default);Assert.Equal(randomTopicJob.Id,sameRandomTopic.Id);Assert.Equal(randomTopicJob.Topic,sameRandomTopic.Topic);await service.Cancel(other,false,randomTopicJob.Id,default);
  }finally{
  db.ChangeTracker.Clear();var ids=await db.Set<DokkaiJob>().Where(x=>x.OwnerId==owner||x.OwnerId==other).Select(x=>x.Id).ToListAsync();
- await db.Set<DokkaiUsage>().Where(x=>ids.Contains(x.JobId)).ExecuteDeleteAsync();await db.Set<DokkaiReport>().Where(x=>x.OwnerId==owner||x.OwnerId==other).ExecuteDeleteAsync();await db.Set<DokkaiAttempt>().Where(x=>x.OwnerId==owner||x.OwnerId==other).ExecuteDeleteAsync();await db.Set<DokkaiJob>().Where(x=>x.OwnerId==owner||x.OwnerId==other).ExecuteDeleteAsync();await db.Set<DokkaiArticle>().Where(x=>x.OwnerId==owner||x.OwnerId==other).ExecuteDeleteAsync();
+ await db.Set<AiUsageEntry>().Where(x=>x.JobId!=null&&ids.Contains(x.JobId.Value)).ExecuteDeleteAsync();await db.Set<DokkaiUsage>().Where(x=>ids.Contains(x.JobId)).ExecuteDeleteAsync();await db.Set<DokkaiReport>().Where(x=>x.OwnerId==owner||x.OwnerId==other).ExecuteDeleteAsync();await db.Set<DokkaiAttempt>().Where(x=>x.OwnerId==owner||x.OwnerId==other).ExecuteDeleteAsync();await db.Set<DokkaiJob>().Where(x=>x.OwnerId==owner||x.OwnerId==other).ExecuteDeleteAsync();await db.Set<DokkaiArticle>().Where(x=>x.OwnerId==owner||x.OwnerId==other).ExecuteDeleteAsync();
  var current=await service.Config(default);await service.Configure(owner,original with{Version=current.Version},default);await db.Set<DokkaiSettingAudit>().Where(x=>x.OwnerId==owner).ExecuteDeleteAsync();
  }
  }

@@ -402,7 +402,7 @@ if (testReviewer)
     var reviewer = new KanjiTranslationReviewer(
         reviewerHttpClient,
         apiKey,
-        model
+        model, usage:WorkerAiUsage.Create(configuration)
     );
 
     var review = await reviewer.ReviewValidatedAsync(
@@ -883,7 +883,7 @@ if (GetWorkerSetting("REVIEW_EXISTING_BATCH") == "YES")
     var batchReviewer = new KanjiTranslationReviewer(
         batchReviewHttpClient,
         apiKey,
-        model);
+        model, usage:WorkerAiUsage.Create(configuration));
 
     var batchValidator = new KanjiTranslationQualityValidator();
     var batchReviewSaver = new KanjiQualityReviewSaver(db);
@@ -1465,7 +1465,7 @@ if (GetWorkerSetting("TEST_EXISTING_AI_REVIEW") == "YES")
     var reviewer = new KanjiTranslationReviewer(
         httpClient,
         apiKey,
-        model);
+        model, usage:WorkerAiUsage.Create(configuration));
 
     var review = await reviewer.ReviewValidatedAsync(
         kanjiId: kanjiId,
@@ -2310,7 +2310,7 @@ for (var batchNumber = 1; runUntilDone || batchNumber <= maxBatches; batchNumber
                     "application/json");
                 return request;
             },
-            maxAttempts: 4);
+            maxAttempts: 4, usage:WorkerAiUsage.Create(configuration), feature:"KanjiTranslation");
 
         if (!response.IsSuccessStatusCode)
         {
@@ -2478,7 +2478,7 @@ for (var batchNumber = 1; runUntilDone || batchNumber <= maxBatches; batchNumber
                 var batchReviewer = new KanjiTranslationReviewer(
                     reviewHttpClient,
                     apiKey,
-                    model
+                    model, usage:WorkerAiUsage.Create(configuration)
                 );
 
 

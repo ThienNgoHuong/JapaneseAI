@@ -26,7 +26,7 @@ import { AuthProvider, RequireAuth, RequireAdmin, useAuth } from './components/A
 import AuthPages from './pages/AuthPages'
 const DokkaiLibraryPage=lazy(()=>import('./pages/DokkaiPages').then(m=>({default:m.DokkaiLibraryPage})))
 const DokkaiAttemptPage=lazy(()=>import('./pages/DokkaiPages').then(m=>({default:m.DokkaiAttemptPage})))
-const AdminAiUsagePage=lazy(()=>import('./pages/DokkaiPages').then(m=>({default:m.AdminAiUsagePage})))
+const AdminAiUsagePage=lazy(()=>import('./pages/AiUsagePage'))
 const AdminDokkaiPage=lazy(()=>import('./pages/DokkaiPages').then(m=>({default:m.AdminDokkaiPage})))
 import './App.css'
 import './components/AppShell.css'
@@ -36,7 +36,7 @@ import './styles/details.css'
 
 export default function App() {
   return <MeaningLanguageProvider><AuthProvider><Suspense fallback={<LoadingSpinner/>}><Routes>
-      {['login','signup','check-email','confirm-email','forgot-password','reset-password'].map(path=><Route key={path} path={'/'+path} element={<AuthPages/>}/>)}
+      {['login','signup','check-email','confirm-email','email-confirmed','forgot-password','reset-password'].map(path=><Route key={path} path={'/'+path} element={<AuthPages/>}/>)}
       <Route element={<PublicScriptsLayout/>}><Route path="/scripts" element={<Navigate to="/scripts/hiragana" replace />}/><Route path="/scripts/:script" element={<ScriptsPage/>}/></Route>
       <Route element={<RequireAuth/>}><Route element={<RequireAdmin/>}><Route path="/admin" element={<AdminLayout/>}><Route index element={<AdminOverviewPage/>}/><Route path="users" element={<AdminUsersPage/>}/><Route path="kanji-reviews" element={<AdminTranslationReviewPage/>}/><Route path="kanji-quality-reviews" element={<KanjiReviewAdminPage/>}/><Route path="ai" element={<AdminAiUsagePage/>}/><Route path="dokkai" element={<AdminDokkaiPage/>}/></Route></Route></Route>
       <Route element={<RequireAuth/>}><Route element={<LearningLayout/>}>

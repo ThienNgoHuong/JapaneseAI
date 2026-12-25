@@ -25,4 +25,5 @@
     <ProjectReference Include="..\JapaneseAI.DAL\JapaneseAI.DAL.csproj" />
   </ItemGroup>
 
+  <ItemGroup><Content Include="Auth/Assets/*.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" /></ItemGroup>
 </Project>
