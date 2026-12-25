@@ -39,3 +39,16 @@ it('preserves explicit paragraph breaks and groups legacy long blocks without lo
 it('highlights the correct answer green and the selected wrong answer after submission',async()=>{api.mockResolvedValue({id:'attempt',articleId:'article',title:'Fixture',passages:['text'],questions:[{prompt:'Question',options:['right','wrong','other','last'],correct:0,explanationEn:'Explanation',evidence:'text'}],answers:[1],submitted:true,score:0,version:'v1'});render(<MemoryRouter initialEntries={['/attempt/attempt']}><Routes><Route path="/attempt/:id" element={<DokkaiAttemptPage/>}/></Routes></MemoryRouter>);await screen.findByText('Explanation');expect(screen.getByText('right').closest('label')?.className).toContain('is-correct');expect(screen.getByText('wrong').closest('label')?.className).toContain('is-incorrect');expect(screen.getByText('other').closest('label')?.className).not.toContain('is-correct');expect(screen.getByText('last').closest('label')?.className).not.toContain('is-incorrect')})
 
 it('does not show past failed generation jobs on the learning page',async()=>{api.mockImplementation(async path=>path.endsWith('/jobs')?[{id:'old-error',level:3,kind:'long',topic:'Work',status:'Failed',calls:2,error:'Internal provider detail'}]:path.endsWith('/quota')?{limit:3,used:0,reserved:0,resetsAt:'2026-12-10T00:00:00+07:00',exempt:false}:[]);render(<MemoryRouter><DokkaiLibraryPage/></MemoryRouter>);await screen.findByText('My library \u00b7 0');expect(screen.queryByText('Failed generations \u2014 quota released')).toBeNull();expect(screen.queryByText('Internal provider detail')).toBeNull();expect(screen.queryByRole('button',{name:'Try again'})).toBeNull()})
+
+it('opens exactly the generated article from the success popup',async()=>{
+ api.mockImplementation(async (path,method)=>{
+  if(path.endsWith('/quota'))return {limit:3,used:0,reserved:0,exempt:true}
+  if(path.endsWith('/jobs')&&method==='POST')return {id:'new-job',articleId:'new-article',status:'Succeeded',level:3,kind:'short',topic:'Travel'}
+  if(path==='jlpt-readings/start?article=new-article')return {id:'new-attempt'}
+  return []
+ })
+ render(<MemoryRouter><Routes><Route path="/" element={<DokkaiLibraryPage/>}/><Route path="/readings/jlpt/attempts/:id" element={<h1>Generated attempt opened</h1>}/></Routes></MemoryRouter>)
+ await screen.findByText('My library · 0');fireEvent.click(screen.getByRole('button',{name:'Generate with AI'}))
+ fireEvent.click(await screen.findByRole('button',{name:'Start reading now'}));await screen.findByText('Generated attempt opened')
+ expect(api).toHaveBeenCalledWith('jlpt-readings/start?article=new-article','POST')
+})
