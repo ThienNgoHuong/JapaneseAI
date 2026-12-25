@@ -13,7 +13,7 @@ public sealed class GeminiDokkaiProvider:IDokkaiLlm {
  var allowed=_configuration.GetSection("DokkaiAi:AllowedModels").Get<string[]>()??["gemini-3.5-flash-lite"];if(!allowed.Contains(model))throw new DokkaiProviderException("Model is not allowed by server configuration.",false);
  var key=_configuration["DokkaiAi:ApiKey"];if(string.IsNullOrWhiteSpace(key))throw new DokkaiProviderException("Configure DokkaiAi:ApiKey on the server.",false);
  var prompt=DokkaiPrompt.Build(input.Level,input.Kind,input.Length);
- if(input.ValidationFeedback is not null)prompt+="\nPrevious attempt failed the passage length check. Aim at the target length, then verify the complete response again.";
+ if(input.ValidationFeedback is not null)prompt+="\nLENGTH CORRECTION: "+input.ValidationFeedback;
  var schema=JsonSerializer.Deserialize<JsonElement>("""{"type":"OBJECT","properties":{"title":{"type":"STRING"},"passages":{"type":"ARRAY","items":{"type":"STRING"}},"questions":{"type":"ARRAY","items":{"type":"OBJECT","properties":{"prompt":{"type":"STRING"},"options":{"type":"ARRAY","items":{"type":"STRING"}},"correct":{"type":"INTEGER"},"explanationVi":{"type":"STRING"},"explanationEn":{"type":"STRING"},"evidence":{"type":"STRING"}},"required":["prompt","options","correct","explanationVi","explanationEn","evidence"]}}},"required":["passages","questions"]}""");
  var constrained=JsonNode.Parse(schema.GetRawText())!;
  constrained["properties"]!["passages"]!["minItems"]=input.Kind=="integrated"?2:1;

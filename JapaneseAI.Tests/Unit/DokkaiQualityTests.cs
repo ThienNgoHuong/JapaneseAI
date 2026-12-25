@@ -17,4 +17,7 @@ public class DokkaiQualityTests {
  [Fact]public void EvidenceCannotCrossDocumentsOrChangePunctuation(){Assert.False(DokkaiPolicy.EvidenceMatches(["ab","cd"],"b c"));Assert.False(DokkaiPolicy.EvidenceMatches(["今日は、晴れ。"],"今日は晴れ。"));}
  [Fact]public void RoundingIsAwayFromZero(){Assert.Equal((135,180),DokkaiPolicy.LengthBounds(150));Assert.Equal((495,660),DokkaiPolicy.LengthBounds(550));}
  [Theory][InlineData(0,0)][InlineData(1,1)][InlineData(2,1)][InlineData(100,1)]public void LegacyRetrySettingIsCapped(int configured,int expected)=>Assert.Equal(expected,DokkaiPolicy.RetryLimit(configured));
+
+ [Fact]public void N4MediumUsesCharacterBoundariesAndConcreteParagraphBudget(){Assert.Equal((405,540),DokkaiPolicy.LengthBounds(DokkaiPolicy.Length(4,"medium")));var prompt=DokkaiPrompt.Build(4,"medium",450);Assert.Contains("3 substantive paragraph(s)",prompt);Assert.Contains("150 non-whitespace characters",prompt);}
+ [Fact]public void RetryLengthFeedbackQuantifiesMissingCharactersWithoutCopyingUntrustedText(){var feedback=DokkaiPolicy.RetryLengthFeedback("Invalid provider content: Passage length 280 characters; SECRET_INPUT",4,"medium");Assert.Contains("Expand by approximately 170",feedback);Assert.Contains("405–540",feedback);Assert.DoesNotContain("SECRET_INPUT",feedback);Assert.Null(DokkaiPolicy.RetryLengthFeedback("arbitrary error",4,"medium"));}
 }

@@ -13,6 +13,12 @@ public static class DokkaiPolicy {
  (>=1 and <=5,"short")=>1,(4 or 5,"medium")=>2,(>=1 and <=3,"medium")=>3,
  (1 or 3,"long")=>4,(2,"thematic")=>3,(1,"thematic")=>4,(2,"integrated")=>2,(1,"integrated")=>3,_=>throw new ArgumentException("Unsupported level or reading type.")};
  public static int Length(int level,string kind)=>kind switch {"short"=>level switch{5=>80,4=>150,3=>180,_=>200},"medium"=>level switch{5=>250,4=>450,3=>350,2=>500,_=>500},"long"=>level==3?550:1000,"thematic"=>level==2?900:1000,"integrated"=>600,_=>200};
+ public static string? RetryLengthFeedback(string error,int level,string kind){
+ var match=Regex.Match(error,@"^Invalid provider content: Passage length (\d+) characters;");
+ if(!match.Success||!int.TryParse(match.Groups[1].Value,out var actual))return null;
+ var target=Length(level,kind);var bounds=LengthBounds(target);
+ return $"The previous passage contained {actual} non-whitespace Unicode characters; target {target}, accepted {bounds.Min}–{bounds.Max}. {(actual<target?$"Expand by approximately {target-actual} characters with concrete relevant details and transitions":$"Shorten by approximately {actual-target} characters while preserving the main argument")}. Regenerate the COMPLETE JSON, including questions, options and verbatim evidence consistent with the revised passage. Do not count questions or explanations toward passage length.";
+ }
  public static int RetryLimit(int configured)=>Math.Clamp(configured,0,1);
  public static string NormalizeNewlines(string text)=>text.Replace("\r\n","\n").Replace('\r','\n');
  public static string NormalizeWhitespace(string text){var result=new StringBuilder();foreach(var rune in NormalizeNewlines(text).EnumerateRunes())if(!Rune.IsWhiteSpace(rune))result.Append(rune.ToString());return result.ToString();}
