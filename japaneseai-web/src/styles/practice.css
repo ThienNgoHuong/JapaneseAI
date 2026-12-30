@@ -265,6 +265,14 @@
 }
 
 .dokkai-study > .dokkai-passage {
+  position: sticky;
+  top: var(--space-16px);
+  max-height: calc(100dvh - 104px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  margin-bottom: 0;
   border-top: 4px solid var(--sage);
 }
 
@@ -582,6 +590,12 @@
 @media (max-width: 800px) {
   .dokkai-study {
     grid-template-columns: 1fr;
+  }
+  .dokkai-study > .dokkai-passage {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+    margin-bottom: var(--space-16px);
   }
   .dokkai-grid {
     grid-template-columns: 1fr;

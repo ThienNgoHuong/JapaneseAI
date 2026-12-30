@@ -119,17 +119,26 @@ function ComposerPanel({request,close,done}:{request:OpenRequest;close:()=>void;
     <form onSubmit={event=>void submit(event)}><fieldset className="fc-panel-fields" disabled={saving}>
       {loading&&<SkeletonRows rows={2} compact label={t("Đang tải bộ thẻ…")}/>}{loadError&&<div role="alert"><p>{t(loadError)}</p><ActionButton icon="retry" type="button" onClick={()=>setRetry(x=>x+1)}>{t("Tải lại bộ thẻ")}</ActionButton></div>}
       {!loading&&!loadError&&<div className="fc-deck-choice">
-        {decks.length>0?<label>{t("Bộ thẻ *")}<FilterSelect value={deckId} disabled={saving} onChange={event=>{dirty.current=true;setDeckId(event.target.value)}}><option value="">{t("Chọn bộ thẻ")}</option>{decks.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</FilterSelect></label>:<p>{t("Bạn chưa có bộ thẻ nào. Hãy tạo bộ thẻ mới trước khi thêm từ.")}</p>}
-        <ActionButton icon="plus" type="button" className="fc-secondary" disabled={saving} onClick={()=>setNewDeck(true)}>{t("Tạo bộ thẻ mới")}</ActionButton>
+        {decks.length>0?<label className="fc-deck-choice-select">{t("Bộ thẻ *")}<FilterSelect value={deckId} disabled={saving} onChange={event=>{dirty.current=true;setDeckId(event.target.value)}}><option value="">{t("Chọn bộ thẻ")}</option>{decks.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</FilterSelect></label>:<p className="fc-deck-choice-empty">{t("Bạn chưa có bộ thẻ nào. Hãy tạo bộ thẻ mới trước khi thêm từ.")}</p>}
+        <ActionButton icon="plus" type="button" className="fc-secondary fc-deck-choice-new" disabled={saving} onClick={()=>setNewDeck(true)}>{t("Tạo bộ thẻ mới")}</ActionButton>
       </div>}
       <fieldset className="fc-card-fields" disabled={!deckId||loading||!!loadError}>
-      <label>{t("Mặt trước *")}<textarea lang="ja" value={draft.front} required maxLength={500} rows={2} onChange={event=>{lookupController.current?.abort();setLooking(false);setSuggestions([]);change('front',event.target.value)}} placeholder={t("Từ, câu hoặc mẫu ngữ pháp")}/></label>
-      <label>{t("Cách đọc")}<input lang="ja" value={draft.reading} maxLength={500} onChange={event=>change('reading',event.target.value)} placeholder={t("Không bắt buộc")}/></label>
-      <div className="fc-field-heading"><span>{t("Mặt sau *")}</span><ActionButton icon="search" pending={looking} type="button" className="fc-inline-action" onClick={()=>void lookup()} disabled={looking||!draft.front.trim()}>{looking?t('Đang tra…'):t('Tra nghĩa gợi ý')}</ActionButton></div>
-      {suggestions.length>0&&<div className="fc-suggestions" aria-label={t("Nghĩa gợi ý")}>{suggestions.map(item=><button type="button" key={item.id} onClick={()=>{const values=vocabularyDraft(item);dirty.current=true;setDraft(previous=>({...previous,back:values.back.slice(0,8000),reading:values.reading?.slice(0,500)}));setSuggestions([])}}><strong lang="ja">{item.word}</strong><span>{item.readings.join('・')}</span><small>{item.senses.flatMap(meanings).slice(0,3).join('; ')}</small></button>)}</div>}
-      <textarea aria-label={t("Mặt sau")} value={draft.back} required maxLength={8000} rows={5} onChange={event=>change('back',event.target.value)} placeholder={t("Nghĩa hoặc đáp án do bạn muốn ghi nhớ")}/>
-      <details open={!!draft.example}><summary>{t("Ví dụ / ngữ cảnh")}</summary><textarea aria-label={t("Ví dụ hoặc ngữ cảnh")} lang="ja" value={draft.example} maxLength={4000} rows={3} onChange={event=>change('example',event.target.value)}/></details>
-      <details open={!!draft.notes}><summary>{t("Ghi chú")}</summary><textarea aria-label={t("Ghi chú")} value={draft.notes} maxLength={4000} rows={3} onChange={event=>change('notes',event.target.value)}/></details>
+      <div className="fc-face-grid">
+        <div className="fc-face-card is-front">
+          <span className="fc-face-badge">{t("Mặt trước")} · JP</span>
+          <label>{t("Mặt trước *")}<textarea lang="ja" value={draft.front} required maxLength={500} rows={3} onChange={event=>{lookupController.current?.abort();setLooking(false);setSuggestions([]);change('front',event.target.value)}} placeholder={t("Từ, câu hoặc mẫu ngữ pháp")}/></label>
+          <label>{t("Cách đọc")}<input lang="ja" value={draft.reading} maxLength={500} onChange={event=>change('reading',event.target.value)} placeholder={t("Không bắt buộc")}/></label>
+        </div>
+        <div className="fc-face-card is-back">
+          <div className="fc-field-heading"><span className="fc-face-badge is-back">{t("Mặt sau *")}</span><ActionButton icon="search" pending={looking} type="button" className="fc-inline-action" onClick={()=>void lookup()} disabled={looking||!draft.front.trim()}>{looking?t('Đang tra…'):t('Tra nghĩa gợi ý')}</ActionButton></div>
+          {suggestions.length>0&&<div className="fc-suggestions" aria-label={t("Nghĩa gợi ý")}>{suggestions.map(item=><button type="button" key={item.id} onClick={()=>{const values=vocabularyDraft(item);dirty.current=true;setDraft(previous=>({...previous,back:values.back.slice(0,8000),reading:values.reading?.slice(0,500)}));setSuggestions([])}}><strong lang="ja">{item.word}</strong><span>{item.readings.join('・')}</span><small>{item.senses.flatMap(meanings).slice(0,3).join('; ')}</small></button>)}</div>}
+          <textarea aria-label={t("Mặt sau")} value={draft.back} required maxLength={8000} rows={5} onChange={event=>change('back',event.target.value)} placeholder={t("Nghĩa hoặc đáp án do bạn muốn ghi nhớ")}/>
+        </div>
+      </div>
+      <div className="fc-extra-group">
+        <details className="fc-extra-card" open={!!draft.example}><summary>{t("Ví dụ / ngữ cảnh")}</summary><textarea aria-label={t("Ví dụ hoặc ngữ cảnh")} lang="ja" value={draft.example} maxLength={4000} rows={2} onChange={event=>change('example',event.target.value)}/></details>
+        <details className="fc-extra-card" open={!!draft.notes}><summary>{t("Ghi chú")}</summary><textarea aria-label={t("Ghi chú")} value={draft.notes} maxLength={4000} rows={2} onChange={event=>change('notes',event.target.value)}/></details>
+      </div>
       {source&&<p className="fc-source">{t("Nguồn:")} <a href={source} target="_blank" rel="noreferrer">{draft.sourceLabel||draft.front} ↗</a></p>}
       </fieldset>
       {error&&<p className="fc-error" role="alert">{t(error)}</p>}

@@ -816,7 +816,8 @@ export const messages: Record<string,string> = {
   "Bạn đã hủy đăng nhập bằng Google.": "Google sign-in was cancelled.",
   "Tài khoản của bạn đang bị khóa hoặc tạm ngừng hoạt động.": "Your account is currently disabled or locked.",
   "Đăng nhập bằng Google hiện chưa được bật trên hệ thống.": "Google sign-in is not enabled on this server yet.",
-  "Chưa thể đăng nhập bằng Google. Hãy thử lại.": "Could not sign in with Google. Please try again."
+  "Chưa thể đăng nhập bằng Google. Hãy thử lại.": "Could not sign in with Google. Please try again.",
+  "Đang tra cứu...": "Searching..."
 }
 export const vietnameseLabels: Record<string,string> = {
 "vocabulary":"Từ vựng",

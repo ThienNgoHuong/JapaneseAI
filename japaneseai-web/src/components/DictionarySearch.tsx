@@ -17,6 +17,7 @@ type DictionarySearchProps = {
     mode: 'vocabulary' | 'kanji'
     value: string
     loading: boolean
+    submitting?: boolean
     suggestions?: SearchSuggestion[]
     onChange: (value: string) => void
     onDraftChange: (value: string) => void
@@ -29,6 +30,7 @@ export default function DictionarySearch({
     mode,
     value,
     loading,
+    submitting = false,
     suggestions = [],
     onChange,
     onDraftChange,
@@ -256,8 +258,9 @@ export default function DictionarySearch({
                     )}
                 </div>
 
-                <ActionButton icon="search" className="search-submit btn btn--primary" type="submit">{t("Tra cứu")} </ActionButton>
+                <ActionButton icon="search" pending={submitting} className="search-submit btn btn--primary" type="submit">{t("Tra cứu")} </ActionButton>
             </form>
+            {(submitting || loading) && <div className="search-progress-bar" aria-hidden="true"><span /></div>}
 
             <nav className="search-tabs" aria-label={t("Loại từ điển")}>
                 <NavLink

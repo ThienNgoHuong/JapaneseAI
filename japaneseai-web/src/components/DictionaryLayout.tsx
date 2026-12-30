@@ -1,4 +1,5 @@
 import PageFeedback from './PageFeedback'
+import LoadingSpinner from './LoadingSpinner'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { useMeaningLanguage } from './MeaningLanguage'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -45,6 +46,7 @@ export default function DictionaryLayout() {
     const [results, setResults] = useState<Vocabulary[]>([])
     const [kanjiResults, setKanjiResults] = useState<Kanji[]>([])
     const [loading, setLoading] = useState(false)
+    const [submitting, setSubmitting] = useState(false)
     const [error, setError] = useState('')
     const keywordRef = useRef(urlKeyword)
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -95,6 +97,7 @@ export default function DictionaryLayout() {
         const query = value.trim()
         if (!query) {
             setLoading(false)
+            setSubmitting(false)
             return
         }
 
@@ -105,6 +108,7 @@ export default function DictionaryLayout() {
         const execute = async () => {
             timerRef.current = null
             setLoading(true)
+            if (openFirst) setSubmitting(true)
             try {
                 const data = await loadResults(query, searchMode, controller.signal)
                 if (controller.signal.aborted || requestId !== requestIdRef.current) return
@@ -129,6 +133,7 @@ export default function DictionaryLayout() {
             } finally {
                 if (!controller.signal.aborted && requestId === requestIdRef.current) {
                     setLoading(false)
+                    setSubmitting(false)
                     controllerRef.current = null
                 }
             }
@@ -163,6 +168,7 @@ export default function DictionaryLayout() {
         setResults([])
         setKanjiResults([])
         setLoading(false)
+        setSubmitting(false)
         setError('')
     }
 
@@ -205,6 +211,7 @@ export default function DictionaryLayout() {
                     mode={mode}
                     value={keyword}
                     loading={loading}
+                    submitting={submitting}
                     suggestions={suggestions}
                     onDraftChange={updateDraft}
                     onChange={value => runSearch(value, mode)}
@@ -214,17 +221,25 @@ export default function DictionaryLayout() {
                         const search = keywordRef.current.trim()
                         cancelCurrentSearch()
                         setLoading(false)
+                        setSubmitting(true)
                         if (mode === 'kanji') startExamplePrefetch(suggestion.id)
                         else {
                             const selected = cacheRef.current.vocabulary.get(search)
                                 ?.find(item => String(item.id) === suggestion.id)
                             if (selected) startExamplePrefetch(selected.word)
                         }
-                        navigate(searchUrl(mode, search, suggestion.id), { state: { search } })
+                        const target = searchUrl(mode, search, suggestion.id)
+                        navigate(target, { state: { search } })
+                        setTimeout(() => setSubmitting(false), 350)
                     }}
                 />
             </div>
             <div className="dictionary-layout-content">
+                {submitting && isTabRoot && (
+                    <div className="search-status-banner" role="status" aria-live="polite">
+                        <LoadingSpinner size="sm" label={t('Đang tra cứu...')} />
+                    </div>
+                )}
                 {error && <PageFeedback title="Không thể tìm kiếm." description={error} onRetry={() => submitSearch(keyword)} />}
                 <Outlet context={{ submitSearch } satisfies DictionaryContext} />
             </div>
