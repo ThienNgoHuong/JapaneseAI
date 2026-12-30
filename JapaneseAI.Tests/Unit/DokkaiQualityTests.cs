@@ -126,8 +126,9 @@ public class DokkaiQualityTests
     [Fact]
     public void RoundingIsAwayFromZero()
     {
-        Assert.Equal((135, 180), DokkaiPolicy.LengthBounds(150));
-        Assert.Equal((495, 660), DokkaiPolicy.LengthBounds(550));
+        Assert.Equal((113, 203), DokkaiPolicy.LengthBounds(150));
+        Assert.Equal((413, 743), DokkaiPolicy.LengthBounds(550));
+        Assert.Equal((750, 1350), DokkaiPolicy.LengthBounds(1000));
     }
 
     [Theory]
@@ -139,7 +140,7 @@ public class DokkaiQualityTests
     [Fact]
     public void N4MediumUsesCharacterBoundariesAndConcreteParagraphBudget()
     {
-        Assert.Equal((405, 540), DokkaiPolicy.LengthBounds(DokkaiPolicy.Length(4, "medium")));
+        Assert.Equal((338, 608), DokkaiPolicy.LengthBounds(DokkaiPolicy.Length(4, "medium")));
         var prompt = DokkaiPrompt.Build(4, "medium", 450);
         Assert.Contains("3 substantive paragraph(s)", prompt);
         Assert.Contains("150 non-whitespace characters", prompt);
@@ -150,8 +151,49 @@ public class DokkaiQualityTests
     {
         var feedback = DokkaiPolicy.RetryLengthFeedback("Invalid provider content: Passage length 280 characters; SECRET_INPUT", 4, "medium");
         Assert.Contains("Expand by approximately 170", feedback);
-        Assert.Contains("405–540", feedback);
+        Assert.Contains("338–608", feedback);
         Assert.DoesNotContain("SECRET_INPUT", feedback);
         Assert.Null(DokkaiPolicy.RetryLengthFeedback("arbitrary error", 4, "medium"));
+    }
+
+    [Fact]
+    public void SingleNewlineParagraphsAreAutoNormalizedWhenCountIsValid()
+    {
+        var text = string.Join("\n", Enumerable.Repeat(new string('日', 140), 4));
+        var c = new DokkaiContent("Title", [text], Enumerable.Range(0, 4).Select(n => new DokkaiQuestion("Q" + n, ["A", "B", "C", "D"], 0, "Vi", "En", "日")).ToArray());
+        var validated = DokkaiPolicy.Validate(c, 3, "long");
+        Assert.Equal(4, DokkaiPolicy.Paragraphs(validated.Passages[0]).Length);
+    }
+
+    [Fact]
+    public void EvidenceAlignmentRepairsQuotesEllipsesAndMinorPunctuationWithoutCrossingDocuments()
+    {
+        var docA = "現代社会では、情報の取捨選択がますます重要になっている。多くの人々が毎日膨大なニュースに接している。";
+        var docB = "一方で、静かに本を読む時間を持つことで、思考を深めることができるという意見もある。";
+        var passages = new[] { docA, docB };
+
+        // Wrapped in Japanese quotes
+        Assert.Equal("現代社会では、情報の取捨選択がますます重要になっている。", DokkaiPolicy.TryAlignEvidence(passages, "「現代社会では、情報の取捨選択がますます重要になっている。」"));
+        // Minor missing comma
+        Assert.Equal("現代社会では、情報の取捨選択がますます重要になっている。", DokkaiPolicy.TryAlignEvidence(passages, "現代社会では情報の取捨選択がますます重要になっている。"));
+        // Ellipsis-abbreviated quote picks verbatim segment from one passage
+        var aligned = DokkaiPolicy.TryAlignEvidence(passages, "現代社会では、情報の取捨選択がますます重要になっている。…静かに本を読む時間");
+        Assert.NotNull(aligned);
+        Assert.True(DokkaiPolicy.EvidenceMatches(passages, aligned!));
+        // Fabricated or cross-document concatenated text without verbatim segment fails
+        Assert.Null(DokkaiPolicy.TryAlignEvidence(passages, "全く存在しない架空の文章です。"));
+    }
+
+    [Fact]
+    public void RetryValidationFeedbackCoversParagraphsAndEvidenceErrors()
+    {
+        var paraFb = DokkaiPolicy.RetryValidationFeedback("Invalid provider content: Document 1 has 1 paragraphs; expected 3–7 for long.", 1, "long");
+        Assert.NotNull(paraFb);
+        Assert.Contains("3–7 paragraphs", paraFb);
+
+        var evFb = DokkaiPolicy.RetryValidationFeedback("Invalid provider content: Question 3 evidence does not match any single passage verbatim.", 1, "integrated");
+        Assert.NotNull(evFb);
+        Assert.Contains("Question 3", evFb);
+        Assert.Contains("ONE passage", evFb);
     }
 }

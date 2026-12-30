@@ -409,21 +409,191 @@ public sealed class DokkaiService : IDokkaiService
         }
 
         var monitor = Watch();
+        var useSplitStage = DokkaiPolicy.IsSplitStageKind(job.Kind) && _llm is ISplitStageDokkaiLlm;
+        var stageCalls = 0;
+        var recordedSplitTelemetry = false;
+        int? AddTokens(int? a, int? b) => a.HasValue || b.HasValue ? (a ?? 0) + (b ?? 0) : null;
+        int? totalInput = null, totalOutput = null, totalThinking = null;
+
+        async Task RecordStageUsage(int attempt, DateTimeOffset callStart, string status, string? code, AiProviderUsage? usage, int? inTok, int? outTok, int? thinkTok)
+        {
+            if (_usage is null)
+                return;
+            recordedSplitTelemetry = true;
+            await _usage.Record(new(
+                Guid.NewGuid(),
+                job.Id,
+                job.OwnerId,
+                attempt,
+                "Dokkai",
+                usage?.Model ?? job.Model,
+                status,
+                code,
+                callStart,
+                (long)(Now - callStart).TotalMilliseconds,
+                usage ?? (inTok.HasValue || outTok.HasValue || thinkTok.HasValue ? new AiProviderUsage(Model: job.Model, InputTokens: inTok, OutputTokens: outTok, ThinkingTokens: thinkTok) : null)));
+        }
+
+        string ClassifyValidationError(string message) =>
+            message.StartsWith("Passage length", StringComparison.Ordinal) ? "LengthRejected" : "ContentRejected";
+
         try
         {
             var references = await _repository.References(job.Level, job.Topic, timeout.Token);
-            result = await _llm.Generate(job.Model, new(job.Level, job.Kind, job.Topic, DokkaiPolicy.Count(job.Level, job.Kind), DokkaiPolicy.Length(job.Level, job.Kind), references, DokkaiPolicy.RetryLengthFeedback(job.Error, job.Level, job.Kind)), timeout.Token);
-            providerUsage = result.Usage;
-            result = result with
+            var questionCount = DokkaiPolicy.Count(job.Level, job.Kind);
+            var targetLength = DokkaiPolicy.Length(job.Level, job.Kind);
+
+            if (useSplitStage && _llm is ISplitStageDokkaiLlm split)
             {
-                Content = DokkaiPolicy.Validate(result.Content, job.Level, job.Kind)
-            };
-            validated = true;
+                const int maxStageCalls = 3;
+                var baseReq = new LlmDokkaiRequest(
+                    job.Level,
+                    job.Kind,
+                    job.Topic,
+                    questionCount,
+                    targetLength,
+                    references,
+                    DokkaiPolicy.RetryValidationFeedback(job.Error, job.Level, job.Kind));
+
+                // Stage 1: Generate Japanese passage(s) + title
+                stageCalls++;
+                var s1Start = Now;
+                LlmPassageResult pRes;
+                try
+                {
+                    pRes = await split.GeneratePassages(job.Model, baseReq, timeout.Token);
+                    totalInput = AddTokens(totalInput, pRes.InputTokens);
+                    totalOutput = AddTokens(totalOutput, pRes.OutputTokens);
+                    totalThinking = AddTokens(totalThinking, pRes.ThinkingTokens);
+                }
+                catch (DokkaiProviderException e)
+                {
+                    await RecordStageUsage(stageCalls, s1Start, "Failed", "ProviderRejected", e.Usage, null, null, null);
+                    throw;
+                }
+
+                string validTitle;
+                string[] validPassages;
+                try
+                {
+                    (validTitle, validPassages) = DokkaiPolicy.ValidatePassages(pRes.Draft.Title, pRes.Draft.Passages, job.Level, job.Kind);
+                    await RecordStageUsage(stageCalls, s1Start, "Succeeded", null, pRes.Usage, pRes.InputTokens, pRes.OutputTokens, pRes.ThinkingTokens);
+                }
+                catch (ArgumentException passErr)
+                {
+                    await RecordStageUsage(stageCalls, s1Start, "Failed", ClassifyValidationError(passErr.Message), pRes.Usage, pRes.InputTokens, pRes.OutputTokens, pRes.ThinkingTokens);
+                    if (stageCalls >= maxStageCalls || pRes.Draft.Passages is null || pRes.Draft.Passages.Length == 0 || timeout.IsCancellationRequested)
+                        throw;
+
+                    // Stage 1b: In-place passage expand/trim/paragraph repair
+                    var repairFeedback = DokkaiPolicy.RetryValidationFeedback(passErr.Message, job.Level, job.Kind) ?? passErr.Message;
+                    stageCalls++;
+                    var s1bStart = Now;
+                    LlmPassageResult repairRes;
+                    try
+                    {
+                        repairRes = await split.RepairPassages(job.Model, new(job.Level, job.Kind, job.Topic, targetLength, pRes.Draft.Title, pRes.Draft.Passages, repairFeedback), timeout.Token);
+                        totalInput = AddTokens(totalInput, repairRes.InputTokens);
+                        totalOutput = AddTokens(totalOutput, repairRes.OutputTokens);
+                        totalThinking = AddTokens(totalThinking, repairRes.ThinkingTokens);
+                    }
+                    catch (DokkaiProviderException e)
+                    {
+                        await RecordStageUsage(stageCalls, s1bStart, "Failed", "ProviderRejected", e.Usage, null, null, null);
+                        throw;
+                    }
+
+                    try
+                    {
+                        (validTitle, validPassages) = DokkaiPolicy.ValidatePassages(repairRes.Draft.Title, repairRes.Draft.Passages, job.Level, job.Kind);
+                        await RecordStageUsage(stageCalls, s1bStart, "Succeeded", null, repairRes.Usage, repairRes.InputTokens, repairRes.OutputTokens, repairRes.ThinkingTokens);
+                    }
+                    catch (ArgumentException repairErr)
+                    {
+                        await RecordStageUsage(stageCalls, s1bStart, "Failed", ClassifyValidationError(repairErr.Message), repairRes.Usage, repairRes.InputTokens, repairRes.OutputTokens, repairRes.ThinkingTokens);
+                        throw;
+                    }
+                }
+
+                timeout.Token.ThrowIfCancellationRequested();
+
+                // Stage 2: Generate questions + distractors + verbatim evidence against locked passages
+                stageCalls++;
+                var s2Start = Now;
+                LlmQuestionsResult qRes;
+                try
+                {
+                    qRes = await split.GenerateQuestions(job.Model, new(job.Level, job.Kind, job.Topic, validTitle, validPassages, questionCount), timeout.Token);
+                    totalInput = AddTokens(totalInput, qRes.InputTokens);
+                    totalOutput = AddTokens(totalOutput, qRes.OutputTokens);
+                    totalThinking = AddTokens(totalThinking, qRes.ThinkingTokens);
+                }
+                catch (DokkaiProviderException e)
+                {
+                    await RecordStageUsage(stageCalls, s2Start, "Failed", "ProviderRejected", e.Usage, null, null, null);
+                    throw;
+                }
+
+                DokkaiQuestion[] validQuestions;
+                try
+                {
+                    validQuestions = DokkaiPolicy.ValidateQuestions(validPassages, qRes.Questions, job.Level, job.Kind);
+                    await RecordStageUsage(stageCalls, s2Start, "Succeeded", null, qRes.Usage, qRes.InputTokens, qRes.OutputTokens, qRes.ThinkingTokens);
+                }
+                catch (ArgumentException qErr)
+                {
+                    await RecordStageUsage(stageCalls, s2Start, "Failed", ClassifyValidationError(qErr.Message), qRes.Usage, qRes.InputTokens, qRes.OutputTokens, qRes.ThinkingTokens);
+                    if (stageCalls >= maxStageCalls || timeout.IsCancellationRequested)
+                        throw;
+
+                    // Stage 2b: Targeted question retry keeping the validated passages intact
+                    var qFeedback = DokkaiPolicy.RetryValidationFeedback(qErr.Message, job.Level, job.Kind) ?? qErr.Message;
+                    stageCalls++;
+                    var s2bStart = Now;
+                    LlmQuestionsResult qRetryRes;
+                    try
+                    {
+                        qRetryRes = await split.GenerateQuestions(job.Model, new(job.Level, job.Kind, job.Topic, validTitle, validPassages, questionCount, qFeedback), timeout.Token);
+                        totalInput = AddTokens(totalInput, qRetryRes.InputTokens);
+                        totalOutput = AddTokens(totalOutput, qRetryRes.OutputTokens);
+                        totalThinking = AddTokens(totalThinking, qRetryRes.ThinkingTokens);
+                    }
+                    catch (DokkaiProviderException e)
+                    {
+                        await RecordStageUsage(stageCalls, s2bStart, "Failed", "ProviderRejected", e.Usage, null, null, null);
+                        throw;
+                    }
+
+                    try
+                    {
+                        validQuestions = DokkaiPolicy.ValidateQuestions(validPassages, qRetryRes.Questions, job.Level, job.Kind);
+                        await RecordStageUsage(stageCalls, s2bStart, "Succeeded", null, qRetryRes.Usage, qRetryRes.InputTokens, qRetryRes.OutputTokens, qRetryRes.ThinkingTokens);
+                    }
+                    catch (ArgumentException qRetryErr)
+                    {
+                        await RecordStageUsage(stageCalls, s2bStart, "Failed", ClassifyValidationError(qRetryErr.Message), qRetryRes.Usage, qRetryRes.InputTokens, qRetryRes.OutputTokens, qRetryRes.ThinkingTokens);
+                        throw;
+                    }
+                }
+
+                result = new LlmDokkaiResult(new DokkaiContent(validTitle, validPassages, validQuestions), totalInput, totalOutput, totalThinking);
+                validated = true;
+            }
+            else
+            {
+                result = await _llm.Generate(job.Model, new(job.Level, job.Kind, job.Topic, questionCount, targetLength, references, DokkaiPolicy.RetryValidationFeedback(job.Error, job.Level, job.Kind)), timeout.Token);
+                providerUsage = result.Usage;
+                result = result with
+                {
+                    Content = DokkaiPolicy.Validate(result.Content, job.Level, job.Kind)
+                };
+                validated = true;
+            }
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
             error = cancelled ? "Cancelled" : "Provider timeout.";
-            retry = !cancelled;
+            retry = !cancelled && (!useSplitStage || stageCalls < 3);
         }
         catch (DokkaiProviderException e)
         {
@@ -436,13 +606,15 @@ public sealed class DokkaiService : IDokkaiService
         catch (Exception e) when (e is ArgumentException or JsonException or HttpRequestException)
         {
             error = e is JsonException ? "Invalid provider JSON or missing required fields." : e is HttpRequestException ? "Provider network request failed." : "Invalid provider content: " + e.Message;
-            retry = job.Calls < 2;
+            retry = useSplitStage ? stageCalls < 2 : job.Calls < 1 + DokkaiPolicy.RetryLimit(settings.Retries);
+            if (e is ArgumentException or JsonException)
+                delay = Math.Clamp((int)Math.Ceiling(60.0 / settings.RequestsPerMinute), 5, 30);
         }
         finally
         {
             monitorStop.Cancel();
             await monitor;
-            if (_usage is not null)
+            if (_usage is not null && !recordedSplitTelemetry)
             {
                 telemetryStatus = ct.IsCancellationRequested || cancelled ? "Cancelled" : validated ? "Succeeded" : error == "Provider timeout." ? "TimedOut" : "Failed";
                 errorCode ??= error == null ? (validated ? null : "UnexpectedFailure") : error.StartsWith("Invalid provider content: Passage length", StringComparison.Ordinal) ? "LengthRejected" : error.StartsWith("Invalid provider content:", StringComparison.Ordinal) ? "ContentRejected" : telemetryStatus == "TimedOut" ? "Timeout" : telemetryStatus == "Cancelled" ? "Cancelled" : "InvalidResponse";

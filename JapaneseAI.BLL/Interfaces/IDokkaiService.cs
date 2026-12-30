@@ -6,6 +6,13 @@ public interface IDokkaiLlm
     Task<LlmDokkaiResult> Generate(string model, LlmDokkaiRequest request, CancellationToken ct);
 }
 
+public interface ISplitStageDokkaiLlm : IDokkaiLlm
+{
+    Task<LlmPassageResult> GeneratePassages(string model, LlmDokkaiRequest request, CancellationToken ct);
+    Task<LlmPassageResult> RepairPassages(string model, LlmPassageRepairRequest request, CancellationToken ct);
+    Task<LlmQuestionsResult> GenerateQuestions(string model, LlmQuestionsRequest request, CancellationToken ct);
+}
+
 public interface IDokkaiService
 {
     Task<DokkaiJobView> Generate(Guid owner, bool admin, GenerateDokkai input, CancellationToken ct);

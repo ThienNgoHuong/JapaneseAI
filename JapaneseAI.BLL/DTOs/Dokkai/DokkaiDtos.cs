@@ -104,6 +104,39 @@ public record LlmDokkaiResult(
     int? OutputTokens,
     int? ThinkingTokens,
     AiProviderUsage? Usage = null);
+public record DokkaiPassageDraft(
+    string? Title,
+    [property: JsonRequired] string[] Passages);
+public record DokkaiQuestionsDraft(
+    [property: JsonRequired] DokkaiQuestion[] Questions);
+public record LlmPassageResult(
+    DokkaiPassageDraft Draft,
+    int? InputTokens,
+    int? OutputTokens,
+    int? ThinkingTokens,
+    AiProviderUsage? Usage = null);
+public record LlmQuestionsResult(
+    DokkaiQuestion[] Questions,
+    int? InputTokens,
+    int? OutputTokens,
+    int? ThinkingTokens,
+    AiProviderUsage? Usage = null);
+public record LlmPassageRepairRequest(
+    int Level,
+    string Kind,
+    string Topic,
+    int TargetLength,
+    string? Title,
+    string[] Passages,
+    string ValidationFeedback);
+public record LlmQuestionsRequest(
+    int Level,
+    string Kind,
+    string Topic,
+    string Title,
+    string[] Passages,
+    int Questions,
+    string? ValidationFeedback = null);
 public sealed class DokkaiProviderException : Exception
 {
     public AiProviderUsage? Usage

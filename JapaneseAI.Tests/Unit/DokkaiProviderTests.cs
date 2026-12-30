@@ -58,7 +58,60 @@ public class DokkaiProviderTests
         Assert.Contains("REFERENCE_DATA_ONLY", data);
         Assert.Equal(0.4, body.GetProperty("generationConfig").GetProperty("temperature").GetDouble());
         Assert.Equal(12000, body.GetProperty("generationConfig").GetProperty("maxOutputTokens").GetInt32());
+        var schema = body.GetProperty("generationConfig").GetProperty("responseSchema");
+        Assert.Equal(["title", "passages", "questions"], schema.GetProperty("propertyOrdering").EnumerateArray().Select(x => x.GetString()!).ToArray());
+        var qSchema = schema.GetProperty("properties").GetProperty("questions").GetProperty("items");
+        Assert.Equal(["prompt", "evidence", "options", "correct", "explanationVi", "explanationEn"], qSchema.GetProperty("propertyOrdering").EnumerateArray().Select(x => x.GetString()!).ToArray());
+        Assert.Equal(0, qSchema.GetProperty("properties").GetProperty("correct").GetProperty("minimum").GetInt32());
+        Assert.Equal(3, qSchema.GetProperty("properties").GetProperty("correct").GetProperty("maximum").GetInt32());
         Assert.Equal(12, result.InputTokens);
+    }
+
+    [Fact]
+    public async Task SplitStageCallsUseFocusedSchemasOptionalHardModelAndThinkingBudget()
+    {
+        var requests = new List<(string Url, JsonElement Body)>();
+        using var handler = new CaptureHandler(requests);
+        var cfg = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            { "DokkaiAi:ApiKey", "fixture-not-real" },
+            { "DokkaiAi:AllowedModels:0", "gemini-3.5-flash-lite" },
+            { "DokkaiAi:AllowedModels:1", "gemini-2.5-flash" },
+            { "DokkaiAi:HardModel", "gemini-2.5-flash" },
+            { "DokkaiAi:ThinkingBudget", "512" }
+        }).Build();
+        var provider = new GeminiDokkaiProvider(new Factory(handler), cfg);
+
+        var pRes = await provider.GeneratePassages("gemini-3.5-flash-lite", new(1, "long", "Culture", 4, 1000, ["N1 word: 概念"]), default);
+        Assert.Single(pRes.Draft.Passages);
+        Assert.Contains("gemini-2.5-flash:generateContent", requests[0].Url);
+        Assert.Equal(512, requests[0].Body.GetProperty("generationConfig").GetProperty("thinkingConfig").GetProperty("thinkingBudget").GetInt32());
+        Assert.Equal(0.45, requests[0].Body.GetProperty("generationConfig").GetProperty("temperature").GetDouble());
+
+        var qRes = await provider.GenerateQuestions("gemini-3.5-flash-lite", new(1, "long", "Culture", "Title", pRes.Draft.Passages, 4), default);
+        Assert.Equal(4, qRes.Questions.Length);
+        Assert.Equal(0.25, requests[1].Body.GetProperty("generationConfig").GetProperty("temperature").GetDouble());
+    }
+
+    private sealed class CaptureHandler(List<(string Url, JsonElement Body)> requests) : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            var body = JsonSerializer.Deserialize<JsonElement>(await request.Content!.ReadAsStringAsync(ct));
+            requests.Add((request.RequestUri!.ToString(), body));
+            var schemaProps = body.GetProperty("generationConfig").GetProperty("responseSchema").GetProperty("properties");
+            var payload = schemaProps.TryGetProperty("passages", out _)
+                ? JsonSerializer.Serialize(new DokkaiPassageDraft("Title", [string.Join("\n\n", Enumerable.Repeat(new string('日', 200), 5))]), new JsonSerializerOptions(JsonSerializerDefaults.Web))
+                : JsonSerializer.Serialize(new DokkaiQuestionsDraft(Enumerable.Range(0, 4).Select(n => new DokkaiQuestion("Q" + n, ["A", "B", "C", "D"], n % 4, "Vi", "En", "日")).ToArray()), new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            return new(HttpStatusCode.OK)
+            {
+                Content = new StringContent(JsonSerializer.Serialize(new
+                {
+                    candidates = new[] { new { finishReason = "STOP", content = new { parts = new[] { new { text = payload } } } } },
+                    usageMetadata = new { promptTokenCount = 20, candidatesTokenCount = 40, thoughtsTokenCount = 5 }
+                }))
+            };
+        }
     }
 
     [Theory]

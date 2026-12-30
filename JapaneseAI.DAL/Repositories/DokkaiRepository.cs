@@ -58,16 +58,37 @@ public sealed class DokkaiRepository : IDokkaiRepository
     public async Task<string[]> References(int level, string topic, CancellationToken ct)
     {
         var result = new List<string>();
-        for (var n = level; n <= 5; n++)
+        var words = _db.Vocabularies.AsNoTracking().Where(x => x.JlptLevel == level);
+        var related = string.IsNullOrWhiteSpace(topic)
+            ? []
+            : await words
+                .Where(x => x.Meaning.Contains(topic) || x.Word.Contains(topic))
+                .OrderBy(_ => EF.Functions.Random())
+                .Select(x => x.Word)
+                .Take(6)
+                .ToListAsync(ct);
+        if (related.Count < 6)
         {
-            var count = n == level ? 6 : 4 / (5 - level) + (n - level <= 4 % (5 - level) ? 1 : 0);
-            var words = _db.Vocabularies.Where(x => x.JlptLevel == n);
-            var related = await words.Where(x => x.Meaning.Contains(topic) || x.Word.Contains(topic)).OrderBy(x => EF.Functions.Random()).Select(x => x.Word).Take(count).ToListAsync(ct);
-            if (related.Count < count)
-                related.AddRange(await words.OrderBy(x => EF.Functions.Random()).Select(x => x.Word).Take(count - related.Count).ToListAsync(ct));
-            result.AddRange(related.Select(x => $"N{n} word: {x}"));
-            result.AddRange(await _db.GrammarPoints.Where(x => x.JlptLevel == n).OrderBy(x => EF.Functions.Random()).Select(x => "N" + n + " grammar: " + x.Title + " " + x.ShortExplanation).Take(count).ToListAsync(ct));
-            result.AddRange(await _db.Kanjis.Where(x => x.JlptLevel == n).OrderBy(x => EF.Functions.Random()).Select(x => "N" + n + " kanji: " + x.Literal).Take(count).ToListAsync(ct));
+            var exclude = related;
+            related.AddRange(await words
+                .Where(x => !exclude.Contains(x.Word))
+                .OrderBy(_ => EF.Functions.Random())
+                .Select(x => x.Word)
+                .Take(6 - related.Count)
+                .ToListAsync(ct));
+        }
+
+        result.AddRange(related.Select(x => $"N{level} word: {x}"));
+        var grammars = await _db.GrammarPoints.AsNoTracking()
+            .Where(x => x.JlptLevel == level)
+            .OrderBy(_ => EF.Functions.Random())
+            .Select(x => new { x.Title, x.ShortExplanation })
+            .Take(4)
+            .ToListAsync(ct);
+        foreach (var g in grammars)
+        {
+            var summary = g.ShortExplanation.Length > 80 ? g.ShortExplanation[..80] + "…" : g.ShortExplanation;
+            result.Add($"N{level} grammar: {g.Title} ({summary})");
         }
 
         return result.ToArray();
