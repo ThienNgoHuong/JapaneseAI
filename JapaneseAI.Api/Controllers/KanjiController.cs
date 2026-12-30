@@ -42,7 +42,7 @@ namespace JapaneseAI.Api.Controllers
             {
                 return NotFound(new
                 {
-                    messagge = "Kanji not found."
+                    message = "Kanji not found."
                 });
             }
 

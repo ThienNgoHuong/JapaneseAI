@@ -1,9 +1,10 @@
 import { resolveApiUrl } from '../api/apiConfig'
 import ActionButton from '../components/ActionButton'
+import ActionIcon from '../components/ActionIcon'
+import { SkeletonBoard } from '../components/LoadingSkeleton'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
-import LoadingSpinner from '../components/LoadingSpinner'
 import KanjiStudy from '../components/KanjiStudy'
 import KanjiWriting from '../components/KanjiWriting'
 import WritingPractice from '../components/WritingPractice'
@@ -15,10 +16,9 @@ import './ScriptsPages.css'
 const groups = [{ key: 'basic', label: 'Âm cơ bản' }, { key: 'voiced', label: 'Âm đục' }, { key: 'semivoiced', label: 'Âm bán đục' }]
 const tabs = ['hiragana', 'katakana', 'kanji']
 const label = (value: string) => value[0].toUpperCase() + value.slice(1)
-function Speaker() {
-  useUiLanguage();
 
-  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14" /></svg>
+function Speaker({ loading = false }: { loading?: boolean }) {
+  return <ActionIcon name={loading ? 'spinner' : 'speaker'} size={18} className={loading ? 'is-spinning' : ''} />
 }
 
 function KanaChart({ data, writing, initialSymbol }: { data: KanaPage; writing: boolean; initialSymbol?:string|null }) {
@@ -62,17 +62,18 @@ function KanaChart({ data, writing, initialSymbol }: { data: KanaPage; writing: 
       <div className="kana-column-headings">{['a', 'i', 'u', 'e', 'o'].map(vowel => <span key={vowel}>{vowel}</span>)}</div>
       {rows.map(row => <div className="kana-row" key={row}>{[0, 1, 2, 3, 4].map(column => {
         const item = items.find(item => item.rowOrder === row && item.column === column)
+        const isLoading = loading === String(item?.id)
         return item ? <div key={column} className="kana-cell"><button className={`kana-tile${selected?.id === item.id ? ' is-selected' : ''}${playing === String(item.id) ? ' is-playing' : ''}`}
           aria-label={`${item.symbol} · ${item.romaji} · ${t('Xem chữ')}`} aria-pressed={selected?.id === item.id} onClick={() => {stop();setSelected(item)}}>
           <span className="kana-symbol" lang="ja">{item.symbol}</span>{romaji && <span className="kana-romaji">{item.romaji}</span>}
-        </button>{!writing&&item.audio&&<button type="button" className="kana-tile-listen" aria-label={t('Nghe âm {0}',[item.symbol])} aria-busy={loading===String(item.id)} disabled={loading===String(item.id)} onClick={()=>void play(item)}><Speaker/></button>}</div> : <span key={column} className="kana-empty" aria-hidden="true" />
+        </button>{!writing&&item.audio&&<button type="button" className="kana-tile-listen" aria-label={t('Nghe âm {0}',[item.symbol])} aria-busy={isLoading} disabled={isLoading} onClick={()=>void play(item)}><Speaker loading={isLoading}/></button>}</div> : <span key={column} className="kana-empty" aria-hidden="true" />
       })}</div>)}
     </section>
     <aside className="kana-detail" aria-label={t("Chữ đang học")}><p hidden={!!selected} className="kana-selection-prompt">{t("Chọn một chữ để bắt đầu học hoặc luyện viết.")}</p>
       {writing && selected ? <WritingPractice key={selected.symbol} script={data.script as WritingScript} symbol={selected.symbol} onNext={()=>{const index=items.findIndex(item=>item.id===selected.id);stop();setSelected(items[(index+1)%items.length])}}/> : <>
       {selected && <><span className="kana-detail-eyebrow">{label(data.script)} · {t(groups.find(g => g.key === selected.group)?.label ?? '')}</span>
         <div className="kana-detail-symbol" lang="ja">{selected.symbol}</div><h2>{selected.romaji}</h2>
-        <button className="kana-play" aria-label={t("Nghe phát âm")} title={t("Nghe phát âm")} aria-busy={loading === String(selected.id)} disabled={!selected.audio || loading === String(selected.id)} onClick={() => void play(selected)}><Speaker /></button>
+        <button className="kana-play" aria-label={t("Nghe phát âm")} title={t("Nghe phát âm")} aria-busy={loading === String(selected.id)} disabled={!selected.audio || loading === String(selected.id)} onClick={() => void play(selected)}><Speaker loading={loading === String(selected.id)} /></button>
         {!selected.audio && <p className="kana-note">{t("Bản thu cho âm này đang được bổ sung.")}</p>}
       </>}
       <audio ref={playerRef} hidden preload="none"
@@ -114,7 +115,7 @@ export default function ScriptsPage() {
     <nav className="scripts-tabs" aria-label={t("Hệ chữ")}>{tabs.map(tab => <Link key={tab} to={`/scripts/${tab}`} aria-current={script === tab ? 'page' : undefined}>{label(tab)}</Link>)}</nav>
     <div className="scripts-practice-modes" aria-label={t('Chế độ học chữ')}><ActionButton icon="book" aria-pressed={!writing} onClick={()=>setWriting(false)}>{t('Học')}</ActionButton><ActionButton icon="brush" aria-pressed={writing} onClick={()=>setWriting(true)}>{t('Luyện viết')}</ActionButton></div>
     {script === 'kanji' ? writing ? <KanjiWriting selected={kanji} onSelect={setKanji}/> : <KanjiStudy /> : <>
-      {loading && <LoadingSpinner className="scripts-loading" label={t("Đang tải bảng chữ…")} />}
+      {loading && <SkeletonBoard label={t("Đang tải bảng chữ…")} />}
       {!loading && result.error && <div className="scripts-feedback" role="alert"><p>{t(result.error)}</p><ActionButton icon="retry" onClick={() => setRetry(value => value + 1)}>{t("Thử lại")}</ActionButton></div>}
       {!loading && result.data && <KanaChart key={script} data={result.data} writing={writing} initialSymbol={params.get('symbol')} />}
     </>}

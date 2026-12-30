@@ -1,4 +1,5 @@
 import ActionButton from './ActionButton'
+import ActionIcon from './ActionIcon'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { useEffect, useId, useRef, useState } from 'react'
 import { getKanaStrokes, type KanaStrokeData } from '../api/kanaStrokeApi'
@@ -37,7 +38,7 @@ function Player({ data }: { data: KanaStrokeData }) {
   return <>
     <div className="kana-writing-frame">
       <button className="kana-writing-replay" onClick={replay} aria-label={t("Viết lại thứ tự nét")} title={t("Viết lại")}>
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 3v6h6" /></svg>
+        <ActionIcon name="retry" size={18} />
       </button>
     <svg className="kana-writing-board" viewBox={data.viewBox} role="img" aria-label={t("Thứ tự viết {0}: {1} nét", [data.symbol, count])}>
       <path className="kana-writing-guide" d="M512 0V1024M0 512H1024M0 0L1024 1024M0 1024L1024 0" />

@@ -56,7 +56,7 @@ it('shows attribution and stops playback on unmount',async()=>{
 })
 it('keeps the Kanji study route separate from the dictionary',async()=>{
   mount('/scripts/kanji')
-  expect(screen.getByRole('link',{name:'Mở từ điển Kanji ↗'}).getAttribute('href')).toBe('/kanji')
+  expect(screen.getByRole('link',{name:'Mở từ điển Kanji'}).getAttribute('href')).toBe('/kanji')
   expect(kanaPage).not.toHaveBeenCalled()
 })
 it('retries after a request failure',async()=>{

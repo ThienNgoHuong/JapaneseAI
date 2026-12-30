@@ -1,6 +1,6 @@
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { useMeaningLanguage } from './MeaningLanguage'
-import LoadingSpinner from './LoadingSpinner'
+import { SkeletonRows } from './LoadingSkeleton'
 import { useEffect, useId, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
@@ -58,7 +58,7 @@ export default function RelatedKanji({
 
         async function loadKanji() {
             try {
-                const results = await Promise.all(
+                const settled = await Promise.allSettled(
                     characters.map(character =>
                         getKanjiByLiteral(
                             character,
@@ -68,15 +68,20 @@ export default function RelatedKanji({
                 )
 
                 if (!controller.signal.aborted) {
-                    setKanjiList(results)
-                }
-            } catch (err) {
-                if (!controller.signal.aborted) {
-                    setError(
-                        err instanceof Error
-                            ? err.message
-                            : t('Không thể tải Kanji liên quan.')
-                    )
+                    const loaded = settled
+                        .filter((r): r is PromiseFulfilledResult<Kanji> => r.status === 'fulfilled')
+                        .map(r => r.value)
+                    if (loaded.length > 0) {
+                        setKanjiList(loaded)
+                    } else {
+                        const firstRejected = settled.find((r): r is PromiseRejectedResult => r.status === 'rejected')
+                        const reason = firstRejected?.reason
+                        setError(
+                            reason instanceof Error
+                                ? reason.message
+                                : t('Không thể tải Kanji liên quan.')
+                        )
+                    }
                 }
             } finally {
                 if (!controller.signal.aborted) {
@@ -97,11 +102,11 @@ export default function RelatedKanji({
     }
 
     return (
-        <aside className="related-kanji">
+        <aside className="related-kanji" aria-busy={loading}>
             <h2>{t(title)}</h2>
 
             {loading && (
-                <p className="related-kanji-status"><LoadingSpinner label={t("Đang tải Kanji...")} /></p>
+                <SkeletonRows rows={Math.min(4, characters.length)} compact label={t("Đang tải Kanji...")} />
             )}
 
             {error && (

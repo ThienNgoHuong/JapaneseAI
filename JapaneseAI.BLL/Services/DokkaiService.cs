@@ -31,35 +31,49 @@ public sealed class DokkaiService : IDokkaiService
     private static DokkaiJobView View(DokkaiJob j) => new(j.Id, j.Level, j.Kind, j.Topic, j.Status, j.Calls, "", j.ArticleId, j.CreatedAt);
     private static DokkaiConfig View(DokkaiSettings s) =>
         new(s.Enabled, s.Paused, s.Model, s.DailyLimit, s.Concurrency, s.RequestsPerMinute, s.Capacity, s.TimeoutSeconds, DokkaiPolicy.RetryLimit(s.Retries), s.LifetimeMinutes, s.Version);
-    private static DokkaiArticleView View(DokkaiArticle a)
+    private static (int? CharacterCount, int QuestionCount) InspectStats(DokkaiArticle a)
     {
-        int? actual = null;
         try
         {
             var content = JsonSerializer.Deserialize<DokkaiContent>(a.ContentJson, Json);
-            if (content?.Passages is not null)
-                actual = content.Passages.Sum(DokkaiPolicy.CharacterCount);
+            var actual = content?.Passages is not null ? content.Passages.Sum(DokkaiPolicy.CharacterCount) : (int?)null;
+            return (actual, content?.Questions?.Length ?? 0);
         }
         catch (JsonException)
         {
+            return (null, 0);
         }
-
-        return new(a.Id, a.Level, a.Kind, a.Topic, a.Title, a.Hidden, a.CreatedAt, CharacterCount: actual, TargetLength: DokkaiPolicy.Length(a.Level, a.Kind));
     }
 
-    public Task<DokkaiQuota> Quota(Guid o, bool admin, CancellationToken ct) => _repository.Locked(async () =>
+    private static DokkaiArticleView ViewArticle(DokkaiArticle a, int? actual) =>
+        new(a.Id, a.Level, a.Kind, a.Topic, a.Title, a.Hidden, a.CreatedAt, CharacterCount: actual, TargetLength: DokkaiPolicy.Length(a.Level, a.Kind));
+
+    private static DokkaiArticleView View(DokkaiArticle a) => ViewArticle(a, InspectStats(a).CharacterCount);
+
+    public async Task<DokkaiQuota> Quota(Guid o, bool admin, CancellationToken ct)
     {
-        var s = await _repository.Settings(ct);
+        var settings = await _repository.SettingsReadOnly(ct);
         var jobs = await _repository.Jobs(o, ct);
-        foreach (var expired in jobs.Where(x => Active(x) && x.ExpiresAt <= Now))
+        if (settings is null || jobs.Any(x => Active(x) && x.ExpiresAt <= Now))
         {
-            expired.Status = "Failed";
-            expired.Error = "Generation expired. Quota released.";
+            return await _repository.Locked(async () =>
+            {
+                var s = await _repository.Settings(ct);
+                var lockedJobs = await _repository.Jobs(o, ct);
+                foreach (var expired in lockedJobs.Where(x => Active(x) && x.ExpiresAt <= Now))
+                {
+                    expired.Status = "Failed";
+                    expired.Error = "Generation expired. Quota released.";
+                }
+
+                var lockedDay = DokkaiPolicy.Day(Now);
+                return new DokkaiQuota(s.DailyLimit, lockedJobs.Count(x => x.QuotaDate == lockedDay && x.Status == "Succeeded"), lockedJobs.Count(x => x.QuotaDate == lockedDay && Active(x)), new DateTimeOffset(lockedDay.AddDays(1).ToDateTime(TimeOnly.MinValue), TimeSpan.FromHours(7)), admin);
+            }, ct);
         }
 
         var day = DokkaiPolicy.Day(Now);
-        return new DokkaiQuota(s.DailyLimit, jobs.Count(x => x.QuotaDate == day && x.Status == "Succeeded"), jobs.Count(x => x.QuotaDate == day && Active(x)), new DateTimeOffset(day.AddDays(1).ToDateTime(TimeOnly.MinValue), TimeSpan.FromHours(7)), admin);
-    }, ct);
+        return new DokkaiQuota(settings.DailyLimit, jobs.Count(x => x.QuotaDate == day && x.Status == "Succeeded"), jobs.Count(x => x.QuotaDate == day && Active(x)), new DateTimeOffset(day.AddDays(1).ToDateTime(TimeOnly.MinValue), TimeSpan.FromHours(7)), admin);
+    }
     public Task<DokkaiJobView> Generate(Guid o, bool admin, GenerateDokkai i, CancellationToken ct)
     {
         DokkaiPolicy.Count(i.Level, i.Kind);
@@ -118,13 +132,14 @@ public sealed class DokkaiService : IDokkaiService
         if (o == null)
             return articles.Select(View).ToArray();
         var attempts = await _repository.Attempts(o.Value, ct);
+        var attemptsByArticle = attempts.GroupBy(x => x.ArticleId).ToDictionary(g => g.Key, g => g.ToArray());
         return articles.Select(a =>
         {
-            var mine = attempts.Where(x => x.ArticleId == a.Id).ToArray();
+            var mine = attemptsByArticle.GetValueOrDefault(a.Id) ?? [];
             var active = mine.FirstOrDefault(x => x.SubmittedAt == null);
             var completed = mine.Where(x => x.SubmittedAt != null).OrderByDescending(x => x.SubmittedAt).ToArray();
-            var count = JsonSerializer.Deserialize<DokkaiContent>(a.ContentJson, Json)!.Questions.Length;
-            return View(a) with
+            var (actual, count) = InspectStats(a);
+            return ViewArticle(a, actual) with
             {
                 Status = active != null ? "InProgress" : completed.Length > 0 ? "Completed" : "New",
                 ActiveAttemptId = active?.Id,
@@ -187,10 +202,17 @@ public sealed class DokkaiService : IDokkaiService
 
     public async Task<DokkaiAttemptView[]> History(Guid o, CancellationToken ct)
     {
-        var items = await _repository.Attempts(o, ct);
-        var result = new List<DokkaiAttemptView>();
-        foreach (var a in items.Take(100))
-            result.Add(AttemptView(a, (await _repository.Article(a.ArticleId, ct))!));
+        var items = (await _repository.Attempts(o, ct)).Take(100).ToList();
+        if (items.Count == 0)
+            return [];
+        var articles = (await _repository.ArticlesByIds(items.Select(x => x.ArticleId), ct)).ToDictionary(x => x.Id);
+        var result = new List<DokkaiAttemptView>(items.Count);
+        foreach (var a in items)
+        {
+            if (articles.TryGetValue(a.ArticleId, out var article))
+                result.Add(AttemptView(a, article));
+        }
+
         return result.ToArray();
     }
 

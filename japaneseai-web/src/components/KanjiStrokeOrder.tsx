@@ -1,4 +1,5 @@
 import { translate as t, useUiLanguage } from '../i18n/language'
+import ActionIcon from './ActionIcon'
 import LoadingSpinner from './LoadingSpinner'
 
 import { useEffect, useRef, useState } from 'react'
@@ -39,10 +40,11 @@ export default function KanjiStrokeOrder({ literal }: Props) {
                 const parsedStrokes = await getKanjiStrokes(literal, controller.signal)
 
                 if (!controller.signal.aborted) {
+                    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
                     setStrokes(parsedStrokes)
-                    progressRef.current = 0
-                    setProgress(0)
-                    setPlaying(true)
+                    progressRef.current = prefersReduced ? parsedStrokes.length : 0
+                    setProgress(prefersReduced ? parsedStrokes.length : 0)
+                    setPlaying(!prefersReduced)
                 }
             } catch (err) {
                 if (!controller.signal.aborted) {
@@ -131,6 +133,12 @@ export default function KanjiStrokeOrder({ literal }: Props) {
 
 
     const replay = () => {
+        if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            progressRef.current = strokes.length
+            setProgress(strokes.length)
+            setPlaying(false)
+            return
+        }
         progressRef.current = 0
         setProgress(0)
         setPlaying(true)
@@ -155,20 +163,7 @@ export default function KanjiStrokeOrder({ literal }: Props) {
                             title={t("Viết lại")}
                             aria-label={t("Viết lại thứ tự nét")}
                         >
-                            <svg
-                                width="20"
-                                height="20"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                            >
-                                <path d="M3 12a9 9 0 1 0 3-6.7" />
-                                <path d="M3 3v6h6" />
-                            </svg>
+                            <ActionIcon name="retry" size={18} />
                         </button>
 
                         {/* Giữ nguyên SVG KanjiVG hiện tại ở đây */}
@@ -185,7 +180,7 @@ export default function KanjiStrokeOrder({ literal }: Props) {
                                     d={stroke.d}
                                     transform={stroke.transform}
                                     fill="none"
-                                    stroke="#d1d5db"
+                                    stroke="var(--color-writing-outline)"
                                     strokeWidth="3"
                                     strokeLinecap="round"
                                     strokeLinejoin="round"
@@ -199,7 +194,7 @@ export default function KanjiStrokeOrder({ literal }: Props) {
                                     d={stroke.d}
                                     transform={stroke.transform}
                                     fill="none"
-                                    stroke="#111827"
+                                    stroke="var(--ink)"
                                     strokeWidth="3"
                                     strokeLinecap="round"
                                     strokeLinejoin="round"

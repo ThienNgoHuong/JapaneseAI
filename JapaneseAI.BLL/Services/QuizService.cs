@@ -43,17 +43,25 @@ public sealed class QuizService : StudyService, IQuizService
     {
         Check(input.Subject is "vocabulary" or "kanji" && input.Mode is "meaning" or "reading" && input.Level is >= 0 and <= 5 && input.Source is "dictionary" or "notebook" && input.Language is "vi" or "en" && input.Count is 5 or 10 or 20, "Invalid quiz settings.");
         Check(input.Subject != "kanji" || input.Mode == "meaning", "Kanji quiz supports meanings.");
-        var pool = await _dictionary.CandidatesAsync(input.Subject, input.Level == 0 ? null : input.Level, 600, ct);
+        if (!input.AbandonActive)
+        {
+            var existing = await _repository.ActiveAsync(owner, ct);
+            if (existing is not null)
+                return QuizView(existing);
+        }
+
+        List<LearningCandidate> pool;
         if (input.Source == "notebook")
         {
             var entries = await _notebook.LearningEntriesAsync(owner, input.Subject, ct);
-            pool = [];
-            foreach (var entry in entries)
-            {
-                var c = await _dictionary.CandidateAsync(entry.Kind, entry.SourceId!, ct);
-                if (c is not null && (input.Level == 0 || c.Level == input.Level))
-                    pool.Add(c);
-            }
+            var sourceIds = entries.Where(e => !string.IsNullOrEmpty(e.SourceId)).Select(e => e.SourceId!).ToArray();
+            pool = (await _dictionary.CandidatesByIdsAsync(input.Subject, sourceIds, ct))
+                .Where(c => input.Level == 0 || c.Level == input.Level)
+                .ToList();
+        }
+        else
+        {
+            pool = await _dictionary.CandidatesAsync(input.Subject, input.Level == 0 ? null : input.Level, 600, ct);
         }
 
         string[] Answers(LearningCandidate c)

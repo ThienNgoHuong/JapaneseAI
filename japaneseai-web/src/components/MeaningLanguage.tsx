@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { setLanguage, syncStoredLanguage, translate as t, useUiLanguage, type Language } from '../i18n/language'
+import ActionIcon from './ActionIcon'
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function selectMeanings(item: {vietnameseMeanings: string[]; englishMeanings: string[]}, language: Language) {
@@ -50,8 +51,8 @@ export function MeaningLanguageSelect() {
   }}>
     <span className="language-label">{language==='vi'?'Ngôn ngữ':'Language'}</span>
     <button ref={trigger} type="button" className="language-toggle" aria-label={language==='vi'?'Ngôn ngữ':'Language'} aria-haspopup="listbox" aria-expanded={open} onClick={()=>setOpen(!open)}>
-      <img src={'/flags/'+selected.flag+'.svg'} width="24" height="16" alt=""/>{selected.label}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      <img src={'/flags/'+selected.flag+'.svg'} width="24" height="16" alt=""/><span className="language-name">{selected.label}</span><span className="language-code" aria-hidden="true">{selected.value.toUpperCase()}</span><ActionIcon name="chevronDown" size={16} />
     </button>
-    {open&&<div className="language-menu" role="listbox" aria-label={language==='vi'?'Ngôn ngữ':'Language'}>{options.map(option=><button key={option.value} type="button" role="option" aria-selected={language===option.value} onClick={()=>choose(option.value)}><img src={'/flags/'+option.flag+'.svg'} width="24" height="16" alt=""/>{option.label}<span aria-hidden="true">{language===option.value?'✓':''}</span></button>)}</div>}
+    {open&&<div className="language-menu" role="listbox" aria-label={language==='vi'?'Ngôn ngữ':'Language'}>{options.map(option=><button key={option.value} type="button" role="option" aria-selected={language===option.value} onClick={()=>choose(option.value)}><img src={'/flags/'+option.flag+'.svg'} width="24" height="16" alt=""/><span>{option.label}</span><span className="language-check" aria-hidden="true">{language===option.value?<ActionIcon name="check" size={16}/>:null}</span></button>)}</div>}
   </div>
 }

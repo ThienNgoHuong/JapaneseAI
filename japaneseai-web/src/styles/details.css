@@ -23,7 +23,7 @@
 
 /* Kanji identity and primary action share a single header row. */
 .kanji-detail-page .kanji-hero{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:start;gap:var(--space-24px);padding:var(--space-28px)}
-.kanji-hero-character{width:120px;min-width:0;height:140px;align-self:start}
+.kanji-hero-character{width:120px;min-width:0;height:140px;align-self:start;font-size:var(--font-size-84px);line-height:var(--line-height-1)}
 .kanji-hero-info{min-width:0}.kanji-hero-info h1{overflow-wrap:anywhere}
 .kanji-hero .detail-card-action{grid-column:3;grid-row:1}
 .kanji-hero .kanji-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:240px;gap:var(--space-12px)}
@@ -60,7 +60,7 @@
 .example-sentence-content .example-sentence-japanese{margin:0;font-size:var(--font-size-20px);line-height:var(--line-height-1-9);min-width:0}
 .example-sentence-translations{min-width:0;padding-left:var(--space-20px);border-left:1px solid var(--line)}
 .example-sentence-content .example-sentence-vietnamese{margin:0 0 var(--space-8px);font-size:var(--font-size-15px);line-height:var(--line-height-1-8);color:var(--ink-soft)}
-.example-sentence-content .example-sentence-source{grid-column:1/-1;justify-self:end;margin:0;font-size:var(--font-size-12px);color:var(--muted);min-height:32px;display:inline-flex;align-items:center}
+.example-sentence-content .example-sentence-source{grid-column:1/-1;justify-self:end;margin:0;font-size:var(--font-size-12px);color:var(--muted);min-height:44px;display:inline-flex;align-items:center}
 
 /* Recognisable, cheerful add action shared by all feature pages. */
 .fc-add-button.fc-add-icon,.reading-word-toolbar .fc-add-button.fc-add-icon,.grammar-examples .fc-add-button.fc-add-icon{width:auto;height:auto;min-width:44px;min-height:44px;gap:var(--space-8px);padding:var(--space-8px) var(--space-12px);border:1px solid var(--accent);border-radius:var(--radius-12px);background:var(--accent-soft);color:var(--accent);box-shadow:0 2px 0 var(--line);font-size:var(--font-size-13px);font-weight:var(--font-weight-600);line-height:var(--line-height-1-5);white-space:nowrap;transition:background-color .15s,transform .15s}
@@ -73,7 +73,8 @@
 .fc-add-caption{font-size:var(--font-size-13px);font-weight:var(--font-weight-600)}
 .reading-word-toolbar{gap:var(--space-8px);align-items:stretch}
 
-@media(max-width:1250px){.kanji-detail-page .kanji-hero{grid-template-columns:100px minmax(0,1fr);gap:var(--space-20px)}.kanji-hero-character{grid-column:1;grid-row:1;width:100px;height:120px}.kanji-hero .detail-card-action{grid-column:2;grid-row:1;justify-self:end}.kanji-hero-info{grid-column:1/-1;grid-row:2}}
+@media(max-width:1250px){.kanji-detail-page .kanji-hero{grid-template-columns:100px minmax(0,1fr);gap:var(--space-20px)}.kanji-hero-character{grid-column:1;grid-row:1;width:100px;height:120px;font-size:var(--font-size-68px)}.kanji-hero .detail-card-action{grid-column:2;grid-row:1;justify-self:end}.kanji-hero-info{grid-column:1/-1;grid-row:2}}
 @media(max-width:740px){.vocabulary-detail-card{padding:var(--space-24px)}.vocabulary-information-grid{grid-template-columns:minmax(0,1fr);gap:var(--space-24px)}.vocabulary-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-16px);padding:0 0 var(--space-24px);border:0;border-bottom:1px solid var(--line)}.vocabulary-facts .detail-section+.detail-section{margin:0}.detail-examples .example-sentences{padding:var(--space-24px)}.example-sentence-content{grid-template-columns:minmax(0,1fr)}.example-sentence-translations{padding-left:0;border:0}.example-sentence-content .example-sentence-source{justify-self:start}.vocabulary-identity h1{font-size:var(--font-size-30px)}}
+@media(max-width:600px){.vocabulary-detail-header{flex-direction:column;align-items:stretch;gap:var(--space-16px)}}
 @media(max-width:540px){.vocabulary-detail-header{gap:var(--space-12px)}.vocabulary-identity .reading{font-size:var(--font-size-16px)}.vocabulary-detail-card{padding:var(--space-20px)}.vocabulary-facts{grid-template-columns:minmax(0,1fr)}.vocabulary-facts .detail-section+.detail-section{margin-top:var(--space-8px)}.kanji-vocabulary-list{grid-template-columns:minmax(0,1fr)}.kanji-detail-page .kanji-hero{padding:var(--space-20px)}.example-sentences-list .example-sentence-item{grid-template-columns:22px minmax(0,1fr);gap:var(--space-12px)}.detail-examples .example-sentences{padding:var(--space-20px)}}
 @media(prefers-reduced-motion:reduce){.fc-add-button.fc-add-icon{transition:none}.fc-add-button.fc-add-icon:hover,.fc-add-button.fc-add-icon:active{transform:none}}

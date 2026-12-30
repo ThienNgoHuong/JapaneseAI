@@ -1,4 +1,5 @@
 import ActionButton from './ActionButton'
+import ActionIcon from './ActionIcon'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import LoadingSpinner from './LoadingSpinner'
 
@@ -78,18 +79,7 @@ export default function DictionarySearch({
     }
 
     return (
-        <section className="dictionary-search" aria-labelledby="search-heading">
-            <div className="search-heading">
-                <h1 id="search-heading">
-                    {isKanji ? t('Tra cứu Kanji') : t('Tra cứu từ vựng')}
-                </h1>
-                <p>
-                    {isKanji
-                        ? t('Khám phá ý nghĩa, âm đọc và cách viết chữ Hán.')
-                        : t('Tìm nghĩa, cách đọc và ví dụ sử dụng từ tiếng Nhật.')}
-                </p>
-            </div>
-
+        <section className="dictionary-search" aria-label={isKanji ? t('Tra cứu Kanji') : t('Tra cứu từ vựng')}>
             <form
                 className="search-form"
                 role="search"
@@ -100,19 +90,7 @@ export default function DictionarySearch({
             >
                 <div className="search-autocomplete">
                     <div className="search-input-wrap">
-                        <svg
-                            className="search-icon"
-                            width="20"
-                            height="20"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                            aria-hidden="true"
-                        >
-                            <circle cx="10.5" cy="10.5" r="6.5" />
-                            <path d="m16 16 4.5 4.5" />
-                        </svg>
+                        <ActionIcon name="search" size={18} className="search-icon" />
 
                         <input
                             ref={inputRef}
@@ -212,7 +190,7 @@ export default function DictionarySearch({
                                     inputRef.current?.focus()
                                 }}
                             >
-                                ×
+                                <ActionIcon name="close" size={16} />
                             </button>
                         )}
                     </div>
@@ -225,7 +203,7 @@ export default function DictionarySearch({
                             aria-label={t("Gợi ý tìm kiếm")}
                         >
                             {loading && (
-                                <div className="search-suggestion-status"><LoadingSpinner label={t("Đang tìm gợi ý...")} /></div>
+                                <div className="search-suggestion-status"><LoadingSpinner size="sm" label={t("Đang tìm gợi ý...")} /></div>
                             )}
 
                             {!loading && suggestions.length === 0 && (
@@ -250,17 +228,7 @@ export default function DictionarySearch({
                                     }}
                                 >
                                     <span className="search-suggestion-icon" aria-hidden="true">
-                                        <svg
-                                            width="18"
-                                            height="18"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="1.8"
-                                        >
-                                            <circle cx="10.5" cy="10.5" r="6.5" />
-                                            <path d="m16 16 4.5 4.5" />
-                                        </svg>
+                                        <ActionIcon name="search" size={16} />
                                     </span>
 
                                     <span className="search-suggestion-content">

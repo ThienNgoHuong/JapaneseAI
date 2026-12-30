@@ -1,5 +1,5 @@
 import { translate as t, useUiLanguage } from '../i18n/language'
-import LoadingSpinner from './LoadingSpinner'
+import { SkeletonRows } from './LoadingSkeleton'
 import { useEffect, useState } from 'react'
 import type {
     ExampleSentence,
@@ -109,7 +109,7 @@ export default function ExampleSentences({
 
 
     useEffect(() => {
-        let cancelled = false
+        const controller = new AbortController()
 
         async function load() {
             setSentences([])
@@ -125,14 +125,15 @@ export default function ExampleSentences({
             try {
                 const result = await prefetchExampleSentences(
                     keyword,
-                    limit
+                    limit,
+                    controller.signal
                 )
 
-                if (!cancelled) {
+                if (!controller.signal.aborted) {
                     setSentences(result)
                 }
             } catch (err) {
-                if (!cancelled) {
+                if (!controller.signal.aborted) {
                     setError(
                         err instanceof Error
                             ? err.message
@@ -140,7 +141,7 @@ export default function ExampleSentences({
                     )
                 }
             } finally {
-                if (!cancelled) {
+                if (!controller.signal.aborted) {
                     setLoading(false)
                 }
             }
@@ -149,13 +150,13 @@ export default function ExampleSentences({
         void load()
 
         return () => {
-            cancelled = true
+            controller.abort()
         }
     }, [keyword, limit])
 
 
     return (
-        <section className="example-sentences">
+        <section className="example-sentences" aria-busy={loading}>
             <div className="example-sentences-header">
                 <h2>{t("Câu ví dụ")}</h2>
 
@@ -165,7 +166,7 @@ export default function ExampleSentences({
             </div>
 
             {loading && (
-                <p className="example-sentences-status"><LoadingSpinner label={t("Đang tải câu ví dụ...")} /></p>
+                <SkeletonRows rows={3} label={t("Đang tải câu ví dụ...")} />
             )}
 
             {!loading && error && (

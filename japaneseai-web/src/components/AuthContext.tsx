@@ -26,7 +26,7 @@ export function RequireAuth(){
   useUiLanguage();
 
   const {user,loading,error,retry}=useAuth();const location=useLocation()
-  if(loading)return <main className="auth-status"><LoadingSpinner label={t("Đang kiểm tra đăng nhập…")}/></main>
+  if(loading)return <main className="auth-status"><LoadingSpinner variant="page" label={t("Đang kiểm tra đăng nhập…")}/></main>
   if(error)return <main className="auth-status"><p role="alert">{t(error)}</p><ActionButton icon="retry" onClick={retry}>{t("Thử lại")}</ActionButton></main>
   if(!user)return <Navigate to={`/login?returnUrl=${encodeURIComponent(location.pathname+location.search)}`} replace/>
   return <Outlet/>

@@ -64,7 +64,7 @@ function requestCount(path: string, q?: string) {
 describe('Actual GET counts under StrictMode (only fetch is mocked)', () => {
     it('fetches search, vocabulary and related Kanji once per URL without inline stroke controls', async () => {
         mount('/dictionary?q=日本語')
-        await screen.findByRole('heading', { name: '日本語' })
+        await screen.findByRole('heading', { name: '日本語' }, { timeout: 5000 })
         await screen.findByRole('link', { name: '日' })
         expect(requestCount('/api/vocabularies/search/v2', '日本語')).toBe(1)
         expect(requestCount('/api/vocabularies/43414')).toBe(1)

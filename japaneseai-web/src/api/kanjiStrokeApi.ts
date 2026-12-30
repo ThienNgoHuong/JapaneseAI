@@ -10,7 +10,7 @@ export type Stroke = {
     transform?: string
 }
 
-const strokeRequests = createRequestCache<Stroke[]>()
+const strokeRequests = createRequestCache<Stroke[]>({ clearOnAuthExpired: false })
 
 export function getKanjiStrokes(literal: string, signal?: AbortSignal): Promise<Stroke[]> {
     const codePoint = literal.codePointAt(0)
@@ -20,7 +20,9 @@ export function getKanjiStrokes(literal: string, signal?: AbortSignal): Promise<
     const url = `${kanjiVgBaseUrl}/${fileName}`
 
     return strokeRequests(url, async requestSignal => {
-        const response = await secureFetch(url, { signal: requestSignal })
+        const response = url.startsWith('/')
+            ? await secureFetch(url, { signal: requestSignal })
+            : await fetch(url, { signal: requestSignal })
         if (!response.ok) throw new Error(t('Không tìm thấy dữ liệu KanjiVG.'))
 
         const doc = new DOMParser().parseFromString(await response.text(), 'image/svg+xml')

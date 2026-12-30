@@ -3,6 +3,7 @@ import PageFeedback from '../components/PageFeedback'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { useMeaningLanguage } from '../components/MeaningLanguage'
 import LoadingSpinner from '../components/LoadingSpinner'
+import { SkeletonDetail } from '../components/LoadingSkeleton'
 import { FlashcardButton } from '../components/FlashcardComposer'
 
 import { useEffect, useState } from 'react'
@@ -73,7 +74,9 @@ export default function KanjiDetailPage() {
             <div className="kanji-page-layout">
                 <div className="kanji-page-main" aria-busy={pending}>
                     {pending && (
-                        <div className={`kanji-info-card kanji-detail-loading${kanji ? ' is-overlay' : ''}`}><LoadingSpinner label={t("Đang tải Kanji...")} /></div>
+                        kanji
+                            ? <div className="kanji-info-card kanji-detail-loading is-overlay"><LoadingSpinner label={t("Đang tải Kanji...")} /></div>
+                            : <SkeletonDetail label={t("Đang tải Kanji...")} />
                     )}
                     {error && <PageFeedback headingLevel={1} title="Không tải được nội dung" description={error} onRetry={() => setAttempt(value => value + 1)} />}
                     {kanji && !error && (
@@ -96,8 +99,6 @@ export default function KanjiDetailPage() {
                                         t('Chưa có nghĩa')}
                                 </p>
 
-
-
                                 <div className="kanji-meta">
                                     <span>
                                         <strong>{kanji.strokeCount || '—'}</strong>{t("Số nét")} </span>
@@ -109,8 +110,6 @@ export default function KanjiDetailPage() {
                                         </strong>
                                         JLPT
                                     </span>
-
-
                                 </div>
                             </div>
                             <div className="detail-card-action"><NotebookButton draft={{word:kanji.literal,kind:"kanji",sourceId:kanji.literal,reading:kanji.sinoVietnameseReadings.join('・'),vietnamese:kanji.vietnameseMeanings.join('; '),english:kanji.englishMeanings.join('; ')}}/><FlashcardButton draft={{front:kanji.literal,back:[kanji.vietnameseMeanings.join('; '),kanji.englishMeanings.join('; '),kanji.onReadings.length?`On: ${kanji.onReadings.join('・')}`:'',kanji.kunReadings.length?`Kun: ${kanji.kunReadings.join('・')}`:'',kanji.nanoriReadings.length?`Nanori: ${kanji.nanoriReadings.join('・')}`:''].filter(Boolean).join('\n'),reading:kanji.sinoVietnameseReadings.join(' · '),sourceKind:'kanji',sourceId:kanji.literal,sourceLabel:kanji.literal}} /></div>
@@ -157,7 +156,6 @@ export default function KanjiDetailPage() {
                             <h2>{t("Nghĩa của Kanji")}</h2>
 
                             <div className="kanji-meaning-section"><p>{meanings(kanji).join('; ') || t('Chưa có nghĩa')}</p></div>
-
                         </section>
                         <KanjiVocabulary literal={kanji.literal} />
                         <section className="detail-examples">
@@ -172,7 +170,7 @@ export default function KanjiDetailPage() {
                         title={t("Kanji liên quan")}
                         selectedLiteral={literal}
                     />
-                    {search.trim() && <RelatedSearchCard mode="kanji" query={search.trim()} />}
+                    {search.trim() && <RelatedSearchCard mode="kanji" query={search.trim()} title="Kết quả tìm kiếm liên quan" />}
                 </div>
             </div>
         </main>

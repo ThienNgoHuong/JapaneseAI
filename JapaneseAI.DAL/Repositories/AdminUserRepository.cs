@@ -41,6 +41,18 @@ public sealed class AdminUserRepository : IAdminUserRepository
         select ur.UserId).Distinct().CountAsync(ct));
     public Task<ApplicationUser?> FindAsync(Guid id, CancellationToken ct) => _context.Users.SingleOrDefaultAsync(x => x.Id == id, ct);
     public Task<IList<string>> RolesAsync(ApplicationUser user) => _users.GetRolesAsync(user);
+    public async Task<Dictionary<Guid, IList<string>>> RolesByUsersAsync(IEnumerable<Guid> userIds, CancellationToken ct)
+    {
+        var ids = userIds.Distinct().ToArray();
+        if (ids.Length == 0)
+            return [];
+        var rows = await (
+            from ur in _context.UserRoles.AsNoTracking()
+            join role in _context.Roles.AsNoTracking() on ur.RoleId equals role.Id
+            where ids.Contains(ur.UserId) && role.Name != null
+            select new { ur.UserId, Name = role.Name! }).ToListAsync(ct);
+        return rows.GroupBy(x => x.UserId).ToDictionary(g => g.Key, g => (IList<string>)g.Select(x => x.Name).ToList());
+    }
     public async Task<bool> SaveAsync(ApplicationUser user) => (await _users.UpdateAsync(user)).Succeeded;
     public async Task<string> BootstrapAsync(string email, string name, string password, CancellationToken ct)
     {

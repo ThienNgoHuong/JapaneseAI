@@ -66,16 +66,31 @@ public sealed class LearningTests : IDisposable
     }
 
     [Fact]
-    public async Task NotebookDeduplicatesAndDoesNotOverwriteNotesOrStatus()
+    public async Task NotebookDeduplicatesAndUpdatesPersonalFieldsPreservingDictionaryMeaning()
     {
-        var a = (NotebookEntryDto)await Service.SaveNotebook(owner, null, new("そこそこ", Notes: "mine", Status: "Known"), default);
-        var duplicate = (NotebookEntryDto)await Service.SaveNotebook(owner, null, new("そこそこ", Notes: "replace"), default);
-        Assert.Equal(a.Id, duplicate.Id);
-        Assert.Equal("mine", duplicate.Notes);
-        Assert.Equal("Known", duplicate.Status);
+        var vocab = new Vocabulary { Word = "食べる", Reading = "たべる", Meaning = "to eat", JlptLevel = 5, JmdictEntryId = 500001 };
+        vocab.Senses.Add(new VocabularySense { Meaning = "ăn", Language = "vie" });
+        db.Add(vocab);
+        await db.SaveChangesAsync();
+
+        var saved = (NotebookEntryDto)await Service.SaveNotebook(owner, null, new("ignored", Kind: "vocabulary", SourceId: vocab.Id.ToString(), Notes: "mine", Context: "ctx1", Status: "Learning"), default);
+        Assert.Equal("食べる", saved.Word);
+        Assert.Equal("たべる", saved.Reading);
+        Assert.Equal("ăn", saved.Vietnamese);
+        Assert.Equal("to eat", saved.English);
+
+        var updated = (NotebookEntryDto)await Service.SaveNotebook(owner, null, new("tampered", Reading: "tampered", Vietnamese: "tampered", English: "tampered", Kind: "vocabulary", SourceId: vocab.Id.ToString(), Notes: "updated note", Context: "ctx2", Status: "Known"), default);
+        Assert.Equal(saved.Id, updated.Id);
+        Assert.Equal("食べる", updated.Word);
+        Assert.Equal("たべる", updated.Reading);
+        Assert.Equal("ăn", updated.Vietnamese);
+        Assert.Equal("to eat", updated.English);
+        Assert.Equal("updated note", updated.Notes);
+        Assert.Equal("ctx2", updated.Context);
+        Assert.Equal("Known", updated.Status);
         Assert.Single(await db.Set<NotebookEntry>().ToListAsync());
-        await Assert.ThrowsAsync<LearningMissingException>(() => Service.DeleteNotebook(Guid.NewGuid(), a.Id, a.Version, default));
-        await Assert.ThrowsAsync<LearningConflictException>(() => Service.SaveNotebook(owner, a.Id, new("そこそこ", Version: Guid.NewGuid()), default));
+        await Assert.ThrowsAsync<LearningMissingException>(() => Service.DeleteNotebook(Guid.NewGuid(), saved.Id, updated.Version, default));
+        await Assert.ThrowsAsync<LearningConflictException>(() => Service.SaveNotebook(owner, saved.Id, new("食べる", Kind: "vocabulary", SourceId: vocab.Id.ToString(), Version: Guid.NewGuid()), default));
     }
 
     [Fact]

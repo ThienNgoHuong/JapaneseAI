@@ -35,10 +35,20 @@ public sealed class DokkaiRepository : IDokkaiRepository
         return s;
     }
 
+    public Task<DokkaiSettings?> SettingsReadOnly(CancellationToken ct) =>
+        _db.Set<DokkaiSettings>().AsNoTracking().SingleOrDefaultAsync(ct);
+
     public Task<List<DokkaiJob>> Jobs(Guid? owner, CancellationToken ct) =>
         _db.Set<DokkaiJob>().Where(x => owner == null || x.OwnerId == owner).OrderByDescending(x => x.CreatedAt).ToListAsync(ct);
     public Task<List<DokkaiArticle>> Articles(Guid? owner, CancellationToken ct) =>
         _db.Set<DokkaiArticle>().Where(x => owner == null || x.OwnerId == owner || _db.Set<DokkaiAttempt>().Any(a => a.OwnerId == owner && a.ArticleId == x.Id)).OrderByDescending(x => x.CreatedAt).ToListAsync(ct);
+    public Task<List<DokkaiArticle>> ArticlesByIds(IEnumerable<Guid> ids, CancellationToken ct)
+    {
+        var set = ids.Distinct().ToArray();
+        return set.Length == 0
+            ? Task.FromResult(new List<DokkaiArticle>())
+            : _db.Set<DokkaiArticle>().AsNoTracking().Where(x => set.Contains(x.Id)).ToListAsync(ct);
+    }
     public Task<List<DokkaiAttempt>> Attempts(Guid owner, CancellationToken ct) =>
         _db.Set<DokkaiAttempt>().Where(x => x.OwnerId == owner).OrderByDescending(x => x.CreatedAt).ToListAsync(ct);
     public Task<DokkaiArticle?> Article(Guid id, CancellationToken ct) => _db.Set<DokkaiArticle>().SingleOrDefaultAsync(x => x.Id == id, ct);

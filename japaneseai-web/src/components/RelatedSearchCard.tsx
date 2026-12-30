@@ -2,6 +2,7 @@ import ActionButton from './ActionButton'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { useMeaningLanguage } from './MeaningLanguage'
 import LoadingSpinner from './LoadingSpinner'
+import { SkeletonRows } from './LoadingSkeleton'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import type { Vocabulary } from '../api/vocabularyApi'
@@ -11,7 +12,7 @@ import './RelatedSearchCard.css'
 
 type Item = { id: string; title: string; reading: string; value: Kanji | Vocabulary }
 
-export default function RelatedSearchCard({ mode, query, vocabularyId, sourceLabel }: { mode: 'vocabulary' | 'kanji'; query: string; vocabularyId?: number; sourceLabel?: string }) {
+export default function RelatedSearchCard({ mode, query, vocabularyId, sourceLabel, title }: { mode: 'vocabulary' | 'kanji'; query: string; vocabularyId?: number; sourceLabel?: string; title?: string }) {
   useUiLanguage();
 
   const meanings = useMeaningLanguage()
@@ -57,7 +58,7 @@ export default function RelatedSearchCard({ mode, query, vocabularyId, sourceLab
     }).finally(() => {
       if (!controller.signal.aborted) { setLoading(false); busyRef.current = false }
     })
-    return () => controller.abort()
+    return () => { requestRef.current?.abort() }
     // A committed search starts a new page sequence.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, query, vocabularyId, revision])
@@ -74,8 +75,9 @@ export default function RelatedSearchCard({ mode, query, vocabularyId, sourceLab
     finally { if (!controller.signal.aborted) { setLoading(false); busyRef.current = false } }
   }
 
-  return <aside className="related-search-card" aria-label={mode === 'kanji' ? t('Kanji liên quan') : t('Từ vựng liên quan')}>
-    <h2>{mode === 'kanji' ? t('Kanji liên quan') : t('Từ vựng liên quan')}</h2>
+  const heading = title ?? (mode === 'kanji' ? 'Kanji liên quan' : 'Từ vựng liên quan')
+  return <aside className="related-search-card" aria-label={t(heading)} aria-busy={loading}>
+    <h2>{t(heading)}</h2>
     <p className="related-search-query">{vocabularyId ? t("Cùng phần đầu cách đọc với “{0}”", [sourceLabel ?? query]) : t("Kết quả cho “{0}”", [query])}</p>
     <ul>{items.map(item => {
       const meaning = ('senses' in item.value ? item.value.senses.flatMap(meanings) : meanings(item.value)).slice(0, 2).join('; ')
@@ -89,7 +91,7 @@ export default function RelatedSearchCard({ mode, query, vocabularyId, sourceLab
     })}</ul>
     {!loading && !error && items.length === 0 && <p>{t("Không có kết quả liên quan.")}</p>}
     {error && <p role="alert">{t(error)}</p>}
-    {loading && <p><LoadingSpinner label={t("Đang tải…")} /></p>}
+    {loading && (items.length ? <LoadingSpinner size="sm" label={t("Đang tải…")} /> : <SkeletonRows rows={3} compact label={t("Đang tải…")} />)}
     {!loading && (hasMore || error) && <ActionButton icon={error?'retry':'next'} type="button"
       onClick={() => { if (items.length) void more(); else setRevision(value => value + 1) }}>
       {error ? t('Thử lại') : t('Xem thêm')}

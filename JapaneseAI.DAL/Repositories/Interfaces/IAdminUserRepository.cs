@@ -9,6 +9,7 @@ public interface IAdminUserRepository
     Task<AdminTotals> TotalsAsync(CancellationToken ct);
     Task<ApplicationUser?> FindAsync(Guid id, CancellationToken ct);
     Task<IList<string>> RolesAsync(ApplicationUser user);
+    Task<Dictionary<Guid, IList<string>>> RolesByUsersAsync(IEnumerable<Guid> userIds, CancellationToken ct);
     Task<bool> SaveAsync(ApplicationUser user);
     Task<string> BootstrapAsync(string email, string name, string password, CancellationToken ct);
 }

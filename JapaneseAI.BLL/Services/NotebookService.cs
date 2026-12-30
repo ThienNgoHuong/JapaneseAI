@@ -41,7 +41,16 @@ public sealed class NotebookService : StudyService, INotebookService
         {
             var entry = id.HasValue ? await _repository.GetAsync(owner, id.Value, ct) ?? throw new LearningMissingException() : await _repository.ByKeyAsync(owner, key, ct);
             if (entry is not null && !id.HasValue)
+            {
+                entry.Notes = input.Notes;
+                entry.Context = input.Context;
+                if (!string.IsNullOrEmpty(input.SourceLabel))
+                    entry.SourceLabel = input.SourceLabel;
+                entry.Status = input.Status;
+                entry.UpdatedAt = Now;
+                entry.Version = Guid.NewGuid();
                 return entry.ToDto();
+            }
             if (entry is null)
             {
                 entry = new()

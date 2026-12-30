@@ -13,8 +13,9 @@ public sealed class AdminUserService : IAdminUserService
         _repository = repository;
     }
 
-    private async Task<AdminUserDto> View(ApplicationUser user) =>
-        new(user.Id, user.Email ?? "", user.DisplayName, user.EmailConfirmed, user.IsDisabled, user.CreatedAt, user.LockoutEnd, user.ConcurrencyStamp ?? "", await _repository.RolesAsync(user));
+    private static AdminUserDto View(ApplicationUser user, IList<string> roles) =>
+        new(user.Id, user.Email ?? "", user.DisplayName, user.EmailConfirmed, user.IsDisabled, user.CreatedAt, user.LockoutEnd, user.ConcurrencyStamp ?? "", roles);
+    private async Task<AdminUserDto> View(ApplicationUser user) => View(user, await _repository.RolesAsync(user));
     private async Task<ApplicationUser> Find(Guid id, CancellationToken ct) => await _repository.FindAsync(id, ct) ?? throw new LearningMissingException();
     private static void Version(ApplicationUser user, string version)
     {
@@ -28,9 +29,8 @@ public sealed class AdminUserService : IAdminUserService
         if (query.Length > 100 || page < 1 || page > 100000 || pageSize < 1 || pageSize > 50)
             throw new ArgumentException("Invalid user filters.");
         var data = await _repository.ListAsync(query, disabled, page, pageSize, ct);
-        var items = new List<AdminUserDto>();
-        foreach (var user in data.Items)
-            items.Add(await View(user));
+        var rolesMap = await _repository.RolesByUsersAsync(data.Items.Select(x => x.Id), ct);
+        var items = data.Items.Select(user => View(user, rolesMap.GetValueOrDefault(user.Id) ?? Array.Empty<string>())).ToList();
         return new(items, data.Total, page, pageSize);
     }
 

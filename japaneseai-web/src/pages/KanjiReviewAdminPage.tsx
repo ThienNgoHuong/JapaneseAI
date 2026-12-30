@@ -1,7 +1,8 @@
 import ActionButton from '../components/ActionButton'
+import FilterSelect from '../components/FilterSelect'
+import { SkeletonRows } from '../components/LoadingSkeleton'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { secureFetch } from '../api/authApi'
-import LoadingSpinner from '../components/LoadingSpinner'
 import { useEffect, useState, type FormEvent } from 'react'
 import './KanjiReviewAdminPage.css'
 
@@ -24,6 +25,8 @@ export default function KanjiReviewAdminPage() {
 
   const [page, setPage] = useState<QueuePage>()
   const [queueAttempt, setQueueAttempt] = useState(0)
+  const [queueLoading, setQueueLoading] = useState(true)
+  const [detailLoading, setDetailLoading] = useState(false)
   const [cursor, setCursor] = useState(0)
   const [needsReviewOnly, setNeedsReviewOnly] = useState(false)
   const [selected, setSelected] = useState<number | 'sample'>()
@@ -37,6 +40,7 @@ export default function KanjiReviewAdminPage() {
 
   useEffect(() => {
     const request = new AbortController()
+    setQueueLoading(true)
     secureFetch(`${endpoint}?afterKanjiId=${cursor}&needsReviewOnly=${needsReviewOnly}`, { signal: request.signal })
       .then(async response => {
         if (request.signal.aborted) return
@@ -44,18 +48,25 @@ export default function KanjiReviewAdminPage() {
         if (response.ok) {
           const next: QueuePage = await response.json()
           if (!request.signal.aborted) setPage(next)
+        } else if (response.status === 403) {
+          setNotice(t('Bạn không có quyền thực hiện thao tác này.'))
+        } else if (response.status !== 404) {
+          setNotice(t('Không tải được hàng chờ.'))
         }
-        else if (response.status !== 404) setNotice(t('Không tải được hàng chờ.'))
       })
       .catch(() => {
         if (!request.signal.aborted) setNotice(t('Không kết nối được API.'))
+      })
+      .finally(() => {
+        if (!request.signal.aborted) setQueueLoading(false)
       })
     return () => request.abort()
   }, [cursor, needsReviewOnly, queueAttempt])
 
   useEffect(() => {
-    if (!selected) return
+    if (!selected) { setDetailLoading(false); return }
     const request = new AbortController()
+    setDetailLoading(true)
     secureFetch(`${endpoint}/${selected}`, { signal: request.signal })
       .then(async response => {
         if (!response.ok) throw new Error()
@@ -64,6 +75,9 @@ export default function KanjiReviewAdminPage() {
       })
       .catch(() => {
         if (!request.signal.aborted) setNotice(t('Không tải được hồ sơ. Hãy tải lại hàng chờ.'))
+      })
+      .finally(() => {
+        if (!request.signal.aborted) setDetailLoading(false)
       })
     return () => request.abort()
   }, [selected])
@@ -87,13 +101,13 @@ export default function KanjiReviewAdminPage() {
     setNotice('')
     try {
       const reviewDecision = {
-            kanjiId: review.kanjiId,
-            kanji: review.literal,
-            sourceHash: review.sourceHash,
-            decision,
-            reviewerNote: String(form.get('note') ?? ''),
-            correctedMeanings: String(form.get('meanings') ?? '').split('\n').map(value => value.trim()).filter(Boolean),
-            decidedAtUtc: new Date().toISOString(),
+        kanjiId: review.kanjiId,
+        kanji: review.literal,
+        sourceHash: review.sourceHash,
+        decision,
+        reviewerNote: String(form.get('note') ?? ''),
+        correctedMeanings: String(form.get('meanings') ?? '').split('\n').map(value => value.trim()).filter(Boolean),
+        decidedAtUtc: new Date().toISOString(),
       }
       const body = isSample ? reviewDecision : { decision: reviewDecision }
       const serialized = JSON.stringify(body)
@@ -157,19 +171,20 @@ export default function KanjiReviewAdminPage() {
         <h1>{t("Duyệt bản dịch Kanji")}</h1>
         <p>{t("Đối chiếu nghĩa tiếng Anh, bản dịch tiếng Việt và nhận xét AI trước khi quyết định.")}</p>
       </header>
-      {access === 404 && <p>{t("Trang thử nghiệm chỉ có khi chạy API ở chế độ Development trên máy local.")}</p>}
-      {!access && !notice && <p><LoadingSpinner label={t("Đang tải hàng chờ…")} /></p>}
-      {access !== 404 && <div className="review-admin-grid">
-        <section className="review-admin-card review-admin-queue" aria-labelledby="review-queue-title">
+      {access === 404 && <p className="review-admin-notice">{t("Trang thử nghiệm chỉ có khi chạy API ở chế độ Development trên máy local.")}</p>}
+      {access === 403 && <p className="review-admin-notice" role="alert">{t("Bạn không có quyền thực hiện thao tác này.")}</p>}
+      {access !== 404 && access !== 403 && <div className="review-admin-grid">
+        <section className="review-admin-card review-admin-queue" aria-labelledby="review-queue-title" aria-busy={queueLoading}>
           <h2 id="review-queue-title">{t("Hàng chờ duyệt")}</h2>
-          <label className="review-admin-filter"><input type="checkbox" checked={needsReviewOnly} disabled={submitting}
+          <label className="review-admin-filter"><input type="checkbox" checked={needsReviewOnly} disabled={submitting || queueLoading}
             onChange={event => {
               setNeedsReviewOnly(event.target.checked)
               setPage(undefined)
               changePage(0)
-            }} /> {t("Chỉ hiện Kanji cần xem lại")}</label>
-          {notice && !page && <div className="review-admin-recovery" role="alert"><p>{t(notice)}</p><ActionButton icon="retry" type="button" disabled={submitting} onClick={() => { setNotice(''); setAccess(undefined); setPage(undefined); setQueueAttempt(value => value + 1) }}>{t('Thử lại')}</ActionButton></div>}
-          <ul className="review-admin-list">
+            }} /><span>{t("Chỉ hiện Kanji cần xem lại")}</span></label>
+          {queueLoading && <SkeletonRows rows={4} compact label={t("Đang tải hàng chờ…")} />}
+          {notice && !page && !queueLoading && <div className="review-admin-recovery" role="alert"><p>{t(notice)}</p><ActionButton icon="retry" type="button" disabled={submitting} onClick={() => { setNotice(''); setAccess(undefined); setPage(undefined); setQueueAttempt(value => value + 1) }}>{t('Thử lại')}</ActionButton></div>}
+          {!queueLoading && <ul className="review-admin-list">
             {page?.items.map(item => (
               <li key={item.id}>
                 <button className="review-admin-item" type="button" aria-pressed={selected === item.id}
@@ -184,11 +199,13 @@ export default function KanjiReviewAdminPage() {
                 </button>
               </li>
             ))}
-          </ul>
-          {page?.items.length === 0 && <p className="review-admin-muted">{t("Chưa có hồ sơ trong hàng chờ này.")}</p>}
-          {cursor > 0 && <ActionButton icon="home" type="button" disabled={submitting} onClick={() => changePage(0)}>{t("Trang đầu")}</ActionButton>}
-          {page && page.nextAfterKanjiId !== null &&
-            <ActionButton icon="next" type="button" disabled={submitting} onClick={() => changePage(page.nextAfterKanjiId!)}>{t("Trang tiếp")}</ActionButton>}
+          </ul>}
+          {!queueLoading && page?.items.length === 0 && <p className="review-admin-muted">{t("Chưa có hồ sơ trong hàng chờ này.")}</p>}
+          <div className="review-admin-queue-actions">
+            {cursor > 0 && <ActionButton icon="home" type="button" disabled={submitting || queueLoading} onClick={() => changePage(0)}>{t("Trang đầu")}</ActionButton>}
+            {page && page.nextAfterKanjiId !== null &&
+              <ActionButton icon="next" type="button" disabled={submitting || queueLoading} onClick={() => changePage(page.nextAfterKanjiId!)}>{t("Trang tiếp")}</ActionButton>}
+          </div>
           <button className="review-admin-sample" type="button" aria-pressed={selected === 'sample'}
             disabled={submitting} onClick={() => { if (selected !== 'sample') selectReview('sample') }}>{t("Thử Kanji mẫu 亜")} </button>
         </section>
@@ -213,25 +230,25 @@ export default function KanjiReviewAdminPage() {
           <h3>{t("Quyết định của người duyệt")}</h3>
           <form key={selected} onSubmit={preview} onChange={() => setPreviewBody('')}>
             <fieldset disabled={submitting}>
-            <label>{t("Quyết định")} <select value={decision} onChange={event => setDecision(event.target.value)} required>
-              <option value="">{t("Chọn quyết định")}</option>
-              <option value="Approved">{t("Duyệt")}</option>
-              <option value="Rejected">{t("Từ chối")}</option>
-              <option value="NeedsCorrection">{t("Cần sửa")}</option>
-            </select></label>
-            <label>{t("Ghi chú")} <textarea name="note" required={decision === 'Rejected' || decision === 'NeedsCorrection'} /></label>
-            {decision === 'NeedsCorrection' && <label>{t("Nghĩa sửa, mỗi dòng một nghĩa")} <textarea name="meanings" required /></label>}
-            <ActionButton icon="eye" pending={submitting} className="review-admin-primary" type="submit">{submitting ? t('Đang xử lý…') : t('Xem trước quyết định')}</ActionButton>
+              <label>{t("Quyết định")} <FilterSelect value={decision} onChange={event => setDecision(event.target.value)} required>
+                <option value="">{t("Chọn quyết định")}</option>
+                <option value="Approved">{t("Duyệt")}</option>
+                <option value="Rejected">{t("Từ chối")}</option>
+                <option value="NeedsCorrection">{t("Cần sửa")}</option>
+              </FilterSelect></label>
+              <label>{t("Ghi chú")} <textarea name="note" required={decision === 'Rejected' || decision === 'NeedsCorrection'} /></label>
+              {decision === 'NeedsCorrection' && <label>{t("Nghĩa sửa, mỗi dòng một nghĩa")} <textarea name="meanings" required /></label>}
+              <ActionButton icon="eye" variant="primary" pending={submitting} className="review-admin-primary" type="submit">{submitting ? t('Đang xử lý…') : t('Xem trước quyết định')}</ActionButton>
             </fieldset>
           </form>
           {notice && <p className="review-admin-notice" role="status">{t(notice)}</p>}
           {review.canSave && previewBody && <form onSubmit={saveDecision}>
             <label>{t("Tên người duyệt")} <input value={reviewerName}
               onChange={event => setReviewerName(event.target.value)} maxLength={100} required /></label>
-            <ActionButton icon="save" className="review-admin-primary" type="submit" disabled={submitting || !reviewerName.trim()}>{t("Xác nhận lưu vào database test")} </ActionButton>
+            <ActionButton icon="save" variant="primary" pending={submitting} className="review-admin-primary" type="submit" disabled={submitting || !reviewerName.trim()}>{t("Xác nhận lưu vào database test")} </ActionButton>
           </form>}
-        </section> : <section className="review-admin-card review-admin-placeholder">
-          <p>{selected && !notice ? <LoadingSpinner label={t("Đang tải hồ sơ…")} /> : t('Chọn một Kanji trong hàng chờ để xem bản dịch.')}</p>
+        </section> : <section className="review-admin-card review-admin-placeholder" aria-busy={detailLoading}>
+          {detailLoading ? <SkeletonRows rows={4} label={t("Đang tải hồ sơ…")} /> : <p>{t('Chọn một Kanji trong hàng chờ để xem bản dịch.')}</p>}
           {notice && <p className="review-admin-notice" role="status">{t(notice)}</p>}
         </section>}
       </div>}

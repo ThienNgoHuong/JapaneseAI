@@ -2,7 +2,7 @@ import { NotebookButton } from '../components/NotebookComposer'
 import PageFeedback from '../components/PageFeedback'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { useMeaningLanguage } from '../components/MeaningLanguage'
-import LoadingSpinner from '../components/LoadingSpinner'
+import { SkeletonDetail } from '../components/LoadingSkeleton'
 import { FlashcardButton } from '../components/FlashcardComposer'
 import { vocabularyDraft } from '../api/flashcardsApi'
 import { useEffect, useState } from 'react'
@@ -12,7 +12,6 @@ import {
     type Vocabulary,
 } from '../api/vocabularyApi'
 import ExampleSentences from '../components/ExampleSentences'
-
 import RelatedKanji from '../components/RelatedKanji'
 import RelatedSearchCard from '../components/RelatedSearchCard'
 
@@ -27,6 +26,8 @@ export default function VocabularyDetailPage() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [attempt, setAttempt] = useState(0)
+    const numericId = Number(id)
+    const validId = Number.isInteger(numericId) && numericId > 0
 
     useEffect(() => {
         const controller = new AbortController()
@@ -36,16 +37,14 @@ export default function VocabularyDetailPage() {
             setError('')
             setVocabulary(null)
 
-            const vocabularyId = Number(id)
-
-            if (!Number.isInteger(vocabularyId) || vocabularyId <= 0) {
+            if (!validId) {
                 setError(t('ID từ vựng không hợp lệ.'))
                 setLoading(false)
                 return
             }
 
             try {
-                const data = await getVocabularyById(vocabularyId, controller.signal)
+                const data = await getVocabularyById(numericId, controller.signal)
 
                 if (!controller.signal.aborted) {
                     setVocabulary(data)
@@ -70,18 +69,17 @@ export default function VocabularyDetailPage() {
         return () => {
             controller.abort()
         }
-    }, [id, attempt])
+    }, [numericId, validId, attempt])
 
     return (
         <main id="main-content" className="container" tabIndex={-1}>
-
-            {loading && <p><LoadingSpinner label={t("Đang tải chi tiết từ vựng...")} /></p>}
-
             {error && <PageFeedback headingLevel={1} title="Không tải được nội dung" description={error} onRetry={() => setAttempt(value => value + 1)} />}
 
-            {vocabulary && (
+            {!error && (
                 <div className="vocabulary-detail-layout">
-                    <div className="vocabulary-detail-main">
+                    <div className="vocabulary-detail-main" aria-busy={loading}>
+                      {loading && <SkeletonDetail label={t("Đang tải chi tiết từ vựng...")} />}
+                      {vocabulary && <>
                       <article className="vocabulary-card detail-card vocabulary-detail-card">
                         <header className="vocabulary-detail-header">
                           <div className="vocabulary-identity">
@@ -113,14 +111,15 @@ export default function VocabularyDetailPage() {
                         </div>
                       </article>
                       <div className="detail-examples"><ExampleSentences keyword={vocabulary.word} limit={5} /></div>
+                      </>}
                     </div>
 
-                    <div className="vocabulary-detail-sidebar">
-                        <RelatedKanji
-                            word={vocabulary.word}
-                        />
-                        <RelatedSearchCard mode="vocabulary" vocabularyId={vocabulary.id} sourceLabel={vocabulary.word} query={search || vocabulary.word} />
-                    </div>
+                    {validId && (
+                      <div className="vocabulary-detail-sidebar">
+                          {vocabulary && <RelatedKanji word={vocabulary.word} />}
+                          <RelatedSearchCard mode="vocabulary" vocabularyId={numericId} sourceLabel={vocabulary?.word} query={search || vocabulary?.word || ''} />
+                      </div>
+                    )}
                 </div>
             )}
         </main>

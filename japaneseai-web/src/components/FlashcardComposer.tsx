@@ -1,11 +1,13 @@
 import ActionButton from './ActionButton'
+import ActionIcon from './ActionIcon'
+import FilterSelect from './FilterSelect'
 import { useMeaningLanguage } from './MeaningLanguage'
 import { translate as t, useUiLanguage } from '../i18n/language'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { listDecks, saveCard, sourceLink, vocabularyDraft, type Deck, type Flashcard, type FlashcardDraft } from '../api/flashcardsApi'
 import { searchVocabulary, type Vocabulary } from '../api/vocabularyApi'
-import LoadingSpinner from './LoadingSpinner'
+import { SkeletonRows } from './LoadingSkeleton'
 import FlashcardDeckEditor from './FlashcardDeckEditor'
 import './Flashcards.css'
 
@@ -13,6 +15,10 @@ type OpenRequest = { draft: FlashcardDraft; deckId?: string; card?: Flashcard; s
 const Composer = createContext<((request: OpenRequest) => void) | null>(null)
 // eslint-disable-next-line react-refresh/only-export-components -- Shared composer event.
 export const flashcardsChanged = () => window.dispatchEvent(new Event('flashcards-changed'))
+// eslint-disable-next-line react-refresh/only-export-components -- Shared deck-list event.
+export const decksChanged = () => window.dispatchEvent(new Event('decks-changed'))
+// eslint-disable-next-line react-refresh/only-export-components -- Shared SRS event.
+export const srsChanged = () => window.dispatchEvent(new Event('srs-changed'))
 export function FlashcardButton({draft,deckId,card,children='Flashcard',onOpened,preserveSelection=false}:{draft:FlashcardDraft;deckId?:string;card?:Flashcard;children?:ReactNode;onOpened?:()=>void;preserveSelection?:boolean}) {
   useUiLanguage()
   const open = useContext(Composer)
@@ -25,15 +31,7 @@ export function FlashcardButton({draft,deckId,card,children='Flashcard',onOpened
     onMouseDown={event => {if(preserveSelection) event.preventDefault()}}
     onClick={() => {open({draft,deckId,card});onOpened?.()}}>
     {card ? children : <>
-      <svg className="fc-add-card-icon" width="26" height="26" viewBox="0 0 28 28"
-        fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="m7 5 12-2a2 2 0 0 1 2.3 1.7l1 6"/>
-        <rect x="3" y="8" width="15" height="17" rx="3"/>
-        <path d="M7 13h5M7 17h3"/>
-        <circle className="fc-add-plus-disc" cx="21" cy="19" r="6"/>
-        <path className="fc-add-plus-mark" d="M21 16v6m-3-3h6"/>
-        <path d="m24 4 .5 1.5L26 6l-1.5.5L24 8l-.5-1.5L22 6l1.5-.5z"/>
-      </svg>
+      <ActionIcon name="flashcardAdd" size={20} className="fc-add-card-icon" />
       <span className="fc-add-caption">Flashcard</span>
     </>}
   </button>
@@ -47,7 +45,7 @@ export default function FlashcardProvider({children}:{children:ReactNode}) {
   const [notice,setNotice] = useState<{deckName:string}|null>(null)
   const open=useCallback((next:OpenRequest)=>setRequest(next),[])
   useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(null),4000);return()=>clearTimeout(timer)},[notice])
-  return <Composer.Provider value={open}>{children}{request&&<ComposerPanel key={request.card?.id??'new'} request={request} close={()=>setRequest(null)} done={name=>{setRequest(null);setNotice({deckName:name});flashcardsChanged();request.saved?.()}}/>}{notice&&<div className="fc-toast" role="status">✓ {notice && t("Đã lưu thẻ vào {0}.", [notice.deckName])}</div>}</Composer.Provider>
+  return <Composer.Provider value={open}>{children}{request&&<ComposerPanel key={request.card?.id??'new'} request={request} close={()=>setRequest(null)} done={name=>{setRequest(null);setNotice({deckName:name});flashcardsChanged();request.saved?.()}}/>}{notice&&<div className="fc-toast" role="status"><ActionIcon name="check" size={16}/><span>{t("Đã lưu thẻ vào {0}.", [notice.deckName])}</span></div>}</Composer.Provider>
 }
 function ComposerPanel({request,close,done}:{request:OpenRequest;close:()=>void;done:(name:string)=>void}) {
   const meanings = useMeaningLanguage()
@@ -117,12 +115,12 @@ function ComposerPanel({request,close,done}:{request:OpenRequest;close:()=>void;
   }
   const source=sourceLink(draft)
   return <>{createPortal(<div className="fc-overlay fc-centered" inert={newDeck} style={newDeck?{display:'none'}:undefined} onPointerDown={event=>{if(event.target===event.currentTarget)dismiss()}}><div className="fc-composer" ref={panel} role="dialog" aria-modal="true" aria-labelledby="fc-composer-title" tabIndex={-1}>
-    <header className="fc-panel-heading"><div><span className="fc-eyebrow">単語帳 · Flashcards</span><h2 id="fc-composer-title">{request.card?t('Sửa flashcard'):t('Tạo flashcard')}</h2></div><button className="fc-close" onClick={dismiss} disabled={saving} aria-label={t("Đóng tạo flashcard")}>×</button></header>
+    <header className="fc-panel-heading"><div><span className="fc-eyebrow">単語帳 · Flashcards</span><h2 id="fc-composer-title">{request.card?t('Sửa flashcard'):t('Tạo flashcard')}</h2></div><button type="button" className="fc-close" onClick={dismiss} disabled={saving} aria-label={t("Đóng tạo flashcard")}><ActionIcon name="close" size={18}/></button></header>
     <form onSubmit={event=>void submit(event)}><fieldset className="fc-panel-fields" disabled={saving}>
-      {loading&&<LoadingSpinner label={t("Đang tải bộ thẻ…")}/>}{loadError&&<div role="alert"><p>{t(loadError)}</p><ActionButton icon="retry" type="button" onClick={()=>setRetry(x=>x+1)}>{t("Tải lại bộ thẻ")}</ActionButton></div>}
+      {loading&&<SkeletonRows rows={2} compact label={t("Đang tải bộ thẻ…")}/>}{loadError&&<div role="alert"><p>{t(loadError)}</p><ActionButton icon="retry" type="button" onClick={()=>setRetry(x=>x+1)}>{t("Tải lại bộ thẻ")}</ActionButton></div>}
       {!loading&&!loadError&&<div className="fc-deck-choice">
-        {decks.length>0?<label>{t("Bộ thẻ *")}<select value={deckId} disabled={saving} onChange={event=>{dirty.current=true;setDeckId(event.target.value)}}><option value="">{t("Chọn bộ thẻ")}</option>{decks.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>:<p>{t("Bạn chưa có bộ thẻ nào. Hãy tạo bộ thẻ mới trước khi thêm từ.")}</p>}
-        <ActionButton icon="plus" type="button" className="fc-secondary" disabled={saving} onClick={()=>setNewDeck(true)}>{t("＋ Tạo bộ thẻ mới")}</ActionButton>
+        {decks.length>0?<label>{t("Bộ thẻ *")}<FilterSelect value={deckId} disabled={saving} onChange={event=>{dirty.current=true;setDeckId(event.target.value)}}><option value="">{t("Chọn bộ thẻ")}</option>{decks.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</FilterSelect></label>:<p>{t("Bạn chưa có bộ thẻ nào. Hãy tạo bộ thẻ mới trước khi thêm từ.")}</p>}
+        <ActionButton icon="plus" type="button" className="fc-secondary" disabled={saving} onClick={()=>setNewDeck(true)}>{t("Tạo bộ thẻ mới")}</ActionButton>
       </div>}
       <fieldset className="fc-card-fields" disabled={!deckId||loading||!!loadError}>
       <label>{t("Mặt trước *")}<textarea lang="ja" value={draft.front} required maxLength={500} rows={2} onChange={event=>{lookupController.current?.abort();setLooking(false);setSuggestions([]);change('front',event.target.value)}} placeholder={t("Từ, câu hoặc mẫu ngữ pháp")}/></label>

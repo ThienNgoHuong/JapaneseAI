@@ -1,4 +1,5 @@
 import { secureFetch } from './authApi'
+
 type Entry<T> = {
     promise: Promise<T>
     controller: AbortController
@@ -7,13 +8,25 @@ type Entry<T> = {
     abortTimer?: ReturnType<typeof setTimeout>
 }
 
+export type RequestCache<T> = {
+    (key: string, load: (signal: AbortSignal) => Promise<T>, signal?: AbortSignal): Promise<T>
+    clear: (prefix?: string) => void
+}
+
 function abortReason(signal: AbortSignal) {
     return signal.reason ?? new DOMException('The operation was aborted.', 'AbortError')
 }
 
+const registeredCaches = new Set<() => void>()
+if (typeof window !== 'undefined') {
+    window.addEventListener('auth-expired', () => {
+        for (const clear of registeredCaches) clear()
+    })
+}
+
 // Share pending GETs as well as successful responses. Cancellation belongs to each
 // subscriber: unmounting a card must not cancel a request another card still needs.
-export function createRequestCache<T>({ ttl = 5 * 60 * 1000, maxEntries = 128 } = {}) {
+export function createRequestCache<T>({ ttl = 5 * 60 * 1000, maxEntries = 128, clearOnAuthExpired = true } = {}): RequestCache<T> {
     const entries = new Map<string, Entry<T>>()
 
     function trim() {
@@ -23,7 +36,27 @@ export function createRequestCache<T>({ ttl = 5 * 60 * 1000, maxEntries = 128 } 
         }
     }
 
-    return function get(
+    function clear(prefix?: string) {
+        if (!prefix) {
+            for (const entry of entries.values()) {
+                clearTimeout(entry.abortTimer)
+                if (entry.expiresAt === null) entry.controller.abort()
+            }
+            entries.clear()
+            return
+        }
+        for (const [key, entry] of entries) {
+            if (key.startsWith(prefix)) {
+                clearTimeout(entry.abortTimer)
+                if (entry.expiresAt === null) entry.controller.abort()
+                entries.delete(key)
+            }
+        }
+    }
+
+    if (clearOnAuthExpired) registeredCaches.add(() => clear())
+
+    const get = function get(
         key: string,
         load: (signal: AbortSignal) => Promise<T>,
         signal?: AbortSignal,
@@ -45,8 +78,12 @@ export function createRequestCache<T>({ ttl = 5 * 60 * 1000, maxEntries = 128 } 
             }
             created.promise = created.promise.then(data => {
                 if (controller.signal.aborted) throw abortReason(controller.signal)
-                created.expiresAt = Date.now() + ttl
-                trim()
+                if (ttl > 0) {
+                    created.expiresAt = Date.now() + ttl
+                    trim()
+                } else if (entries.get(key) === created) {
+                    entries.delete(key)
+                }
                 return data
             }).catch(error => {
                 if (entries.get(key) === created) entries.delete(key)
@@ -98,10 +135,17 @@ export function createRequestCache<T>({ ttl = 5 * 60 * 1000, maxEntries = 128 } 
                 reject(error)
             })
         })
-    }
+    } as RequestCache<T>
+
+    get.clear = clear
+    return get
 }
 
 const jsonRequests = createRequestCache<unknown>()
+
+export function clearJsonRequestCache(prefix?: string) {
+    jsonRequests.clear(prefix)
+}
 
 export function getCachedJson<T>(
     url: string,

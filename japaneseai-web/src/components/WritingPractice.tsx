@@ -2,7 +2,7 @@ import ActionIcon from './ActionIcon'
 import ActionButton, { ActionLink } from './ActionButton'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useAuth } from './AuthContext'
-import LoadingSpinner from './LoadingSpinner'
+import { SkeletonBoard } from './LoadingSkeleton'
 import KanaStrokeOrder from './KanaStrokeOrder'
 import KanjiStrokeOrder from './KanjiStrokeOrder'
 import { writingModel, saveWriting, type WritingScript, type WritingInput } from '../api/writingApi'
@@ -68,7 +68,7 @@ function Exercise({script,symbol,model,onNext}:{script:WritingScript;symbol:stri
   const next=model[accepted.length]
   const arrow=next&&next[Math.min(12,next.length-1)]
   return <section className="writing-exercise" aria-label={t('Luyện viết {0}',[symbol])}>
-    <header className="writing-heading"><div><span className="writing-eyebrow"><ActionIcon name="brush"/>{t('LUYỆN VIẾT')}</span><h2 lang="ja">{symbol}</h2></div><span className="writing-sticker" lang="ja" aria-hidden="true">筆</span></header>
+    <header className="writing-heading"><div><span className="writing-eyebrow"><ActionIcon name="brush" size={16}/>{t('LUYỆN VIẾT')}</span><h2 lang="ja">{symbol}</h2></div><span className="writing-sticker" lang="ja" aria-hidden="true">筆</span></header>
     <div className="writing-modes" aria-label={t('Chế độ luyện viết')}>{(['trace','free'] as const).map(value=><ActionButton icon={value==='trace'?'brush':'edit'} type="button" key={value} disabled={saveState==='saving'} aria-pressed={mode===value} onClick={()=>{if(value!==mode)reset(value)}}>{t(value==='trace'?'Tô theo mẫu':'Tự viết')}</ActionButton>)}</div>
     <svg className="writing-board" data-writing-enabled={!done&&!preview} viewBox="0 0 1000 1000" role="img" aria-label={t('Bảng viết {0}. Dùng chuột, bút hoặc cảm ứng.',[symbol])} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel} onLostPointerCapture={cancel}>
       <path className="writing-grid" d="M500 0V1000M0 500H1000M0 0L1000 1000M1000 0L0 1000"/>
@@ -77,7 +77,7 @@ function Exercise({script,symbol,model,onNext}:{script:WritingScript;symbol:stri
       {hint&&next&&<g className="writing-hint"><path d={pointsPath(next)}/><circle cx={next[0].x*1000} cy={next[0].y*1000} r="18"/>{arrow&&<path className="writing-arrow" d={`M${next[0].x*1000} ${next[0].y*1000} L${arrow.x*1000} ${arrow.y*1000}`} markerEnd="url(#writing-arrow)"/>}<defs><marker id="writing-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z"/></marker></defs></g>}
       {ink.length>0&&<path className="writing-ink" d={pointsPath(ink)}/>}
     </svg>
-    <p className={`writing-feedback${done?' is-complete':''}`} role="status" aria-live="polite"><ActionIcon name={done?'check':'brush'}/><span>{t(message)}</span></p>
+    <p className={`writing-feedback${done?' is-complete':''}`} role="status" aria-live="polite"><ActionIcon name={done?'checkCircle':'brush'} size={18}/><span>{t(message)}</span></p>
     <div className="writing-tools">
       <ActionButton icon="hint" type="button" disabled={done||preview} onClick={()=>{counters.current.hints++;setHint(true)}}>{t('Gợi ý nét tiếp theo')}</ActionButton>
       <ActionButton icon={preview?'close':'play'} type="button" aria-expanded={preview} onClick={()=>{cancel();if(!preview)counters.current.hints++;setPreview(!preview)}}>{t(preview?'Đóng mẫu':'Xem mẫu')}</ActionButton>
@@ -85,11 +85,11 @@ function Exercise({script,symbol,model,onNext}:{script:WritingScript;symbol:stri
       <ActionButton icon="retry" type="button" disabled={saveState==='saving'} onClick={()=>reset()}>{t('Viết lại')}</ActionButton>
     </div>
     {preview&&<div className="writing-preview">{script==='kanji'?<KanjiStrokeOrder literal={symbol}/>:<KanaStrokeOrder symbol={symbol}/>}</div>}
-    {done&&<div className="writing-completion"><div className="writing-result-heading"><span className="writing-success-seal"><ActionIcon name="check"/></span><div><span lang="ja" className="writing-result-kicker">よくできました</span><h3>{t('Một chữ nữa đã được luyện!')}</h3></div></div>
+    {done&&<div className="writing-completion"><div className="writing-result-heading"><span className="writing-success-seal"><ActionIcon name="check" size={18}/></span><div><span lang="ja" className="writing-result-kicker">よくできました</span><h3>{t('Một chữ nữa đã được luyện!')}</h3></div></div>
       {!user&&<p>{t('Lượt luyện chỉ lưu trong phiên này.')} <ActionLink icon="login" to="/login">{t('Đăng nhập để lưu tiến độ')}</ActionLink></p>}
-      {user&&<p className={`writing-save-status is-${saveState}`} role="status"><ActionIcon name={saveState==='saved'?'check':saveState==='saving'?'clock':'save'}/><span>{t(saveState==='saving'?'Đang lưu…':saveState==='saved'?'Đã lưu tiến độ luyện viết.':'Chưa lưu được tiến độ.')}</span></p>}
+      {user&&<p className={`writing-save-status is-${saveState}`} role="status"><ActionIcon name={saveState==='saved'?'checkCircle':saveState==='saving'?'spinner':'save'} size={18} className={saveState==='saving'?'is-spinning':''}/><span>{t(saveState==='saving'?'Đang lưu…':saveState==='saved'?'Đã lưu tiến độ luyện viết.':'Chưa lưu được tiến độ.')}</span></p>}
       {saveState==='error'&&<div className="writing-save-error" role="alert"><p>{t(saveError)}</p><ActionButton icon="retry" onClick={()=>result&&void persist(result)}>{t('Thử lưu lại')}</ActionButton></div>}
-      {onNext&&<ActionButton icon="next" className="btn btn--primary writing-next" disabled={saveState==='saving'||saveState==='error'} onClick={onNext}>{t('Chữ tiếp theo →')}</ActionButton>}
+      {onNext&&<ActionButton icon="next" className="btn btn--primary writing-next" disabled={saveState==='saving'||saveState==='error'} onClick={onNext}>{t('Chữ tiếp theo')}</ActionButton>}
       <details className="writing-explainer"><summary>{t('Về đánh giá nét viết')}</summary><p>{t('Đây là phản hồi luyện tập gần đúng, không phải chấm thư pháp.')}</p></details>
     </div>}
     <small className="writing-credit">{script==='kanji'?<a href="https://kanjivg.tagaini.net/" target="_blank" rel="noreferrer">KanjiVG · CC BY-SA 3.0</a>:<a href="https://github.com/parsimonhi/animCJK" target="_blank" rel="noreferrer">AnimCJK · LGPL 3.0+</a>}</small>
@@ -102,7 +102,7 @@ export default function WritingPractice({script,symbol,onNext}:{script:WritingSc
   const key=script+':'+symbol+':'+retry
   const [state,setState]=useState<{key:string;model?:Point[][];error?:string}>({key:''})
   useEffect(()=>{const controller=new AbortController();void writingModel(script,symbol,controller.signal).then(model=>{if(!controller.signal.aborted)setState({key,model})}).catch(()=>{if(!controller.signal.aborted)setState({key,error:'Chưa tải được dữ liệu nét cho chữ này. Hãy thử lại hoặc chọn chữ khác.'})});return()=>controller.abort()},[script,symbol,key])
-  if(state.key!==key)return <LoadingSpinner label={t('Đang tải nét viết…')}/>
-  if(state.error||!state.model?.length)return <div className="writing-unavailable" role="alert"><h2 lang="ja">{symbol}</h2><p>{t(state.error??'Chữ này chưa có dữ liệu nét viết.')}</p><ActionButton icon="retry" onClick={()=>setRetry(x=>x+1)}>{t('Thử lại')}</ActionButton>{onNext&&<ActionButton icon="next" onClick={onNext}>{t('Chữ tiếp theo →')}</ActionButton>}</div>
+  if(state.key!==key)return <SkeletonBoard variant="square" label={t('Đang tải nét viết…')}/>
+  if(state.error||!state.model?.length)return <div className="writing-unavailable" role="alert"><h2 lang="ja">{symbol}</h2><p>{t(state.error??'Chữ này chưa có dữ liệu nét viết.')}</p><ActionButton icon="retry" onClick={()=>setRetry(x=>x+1)}>{t('Thử lại')}</ActionButton>{onNext&&<ActionButton icon="next" onClick={onNext}>{t('Chữ tiếp theo')}</ActionButton>}</div>
   return <Exercise key={key} script={script} symbol={symbol} model={state.model} onNext={onNext}/>
 }

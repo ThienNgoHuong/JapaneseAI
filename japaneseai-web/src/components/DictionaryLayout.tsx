@@ -101,10 +101,10 @@ export default function DictionaryLayout() {
         const controller = new AbortController()
         controllerRef.current = controller
         const requestId = requestIdRef.current
-        setLoading(true)
 
         const execute = async () => {
             timerRef.current = null
+            setLoading(true)
             try {
                 const data = await loadResults(query, searchMode, controller.signal)
                 if (controller.signal.aborted || requestId !== requestIdRef.current) return

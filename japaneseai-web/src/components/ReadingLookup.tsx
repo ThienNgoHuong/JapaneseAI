@@ -1,4 +1,5 @@
 import ActionButton from './ActionButton'
+import ActionIcon from './ActionIcon'
 import { NotebookButton } from './NotebookComposer'
 import { useMeaningLanguage } from './MeaningLanguage'
 import { translate as t, useUiLanguage } from '../i18n/language'
@@ -134,16 +135,16 @@ export default function ReadingLookup({ children, articleId, articleTitle }: { c
     {view && createPortal(<div ref={popupRef} className={`reading-word-popup${view.mode === 'prompt' ? ' is-prompt' : ''}`} style={style}
       role={view.mode === 'prompt' ? undefined : 'dialog'} aria-label={view.mode === 'prompt' ? undefined : t("Nghĩa của {0}", [view.text])} tabIndex={-1}>
       {view.mode === 'prompt' ? <div className="reading-word-toolbar"><ActionButton icon="search" type="button" className="reading-word-trigger" onPointerDown={event => event.preventDefault()} onMouseDown={event => event.preventDefault()} onClick={() => void lookup()}>{t("Tra từ")}</ActionButton><FlashcardButton preserveSelection draft={draft()} onOpened={()=>dismiss(true)}>{t("Lưu từ")}</FlashcardButton><NotebookButton preserveSelection draft={{word:view.text,context:view.context,sourceLabel:articleTitle}} onOpened={()=>dismiss(true)}/></div> : <>
-        <header><strong lang="ja">{view.text}</strong><button type="button" className="reading-word-close" aria-label={t("Đóng nghĩa của từ")} onClick={() => { dismiss(true); areaRef.current?.focus({ preventScroll: true }) }}>×</button></header>
+        <header><strong lang="ja">{view.text}</strong><button type="button" className="reading-word-close" aria-label={t("Đóng nghĩa của từ")} onClick={() => { dismiss(true); areaRef.current?.focus({ preventScroll: true }) }}><ActionIcon name="close" size={16}/></button></header>
         {view.mode === 'loading' && <LoadingSpinner label={t("Đang tra nghĩa…")} />}
         {view.mode === 'error' && <div className="reading-word-message" role="alert"><p>{t(view.error ?? "")}</p><ActionButton icon="retry" onClick={() => void lookup()}>{t("Thử lại")}</ActionButton></div>}
         {view.mode === 'result' && (!view.items?.length ? <p className="reading-word-message">{t("Chưa tìm thấy từ này trong từ điển.")}</p> :
           <div className="reading-word-results">{view.items.map(item => <section key={item.id}>
             {(item.word !== view.text || view.items!.length > 1) && <h3 lang="ja">{item.word}</h3>}
-            <div className="reading-word-meanings"><span>{t('Nghĩa')}</span><p>{[...new Set(item.senses.flatMap(meanings))].join('; ') || t('Chưa có nghĩa')}</p></div><FlashcardButton preserveSelection draft={draft(item)} onOpened={()=>dismiss(true)}>{t("Thêm vào flashcard")}</FlashcardButton><NotebookButton preserveSelection draft={{word:item.word,kind:"vocabulary",sourceId:String(item.id),reading:item.readings.join('・'),vietnamese:item.senses.flatMap(x=>x.vietnameseMeanings).join('; '),english:item.senses.flatMap(x=>x.englishMeanings).join('; '),context:view.context,sourceLabel:articleTitle}} onOpened={()=>dismiss(true)}/>
+            <div className="reading-word-meanings"><span>{t('Nghĩa')}</span><p>{[...new Set(item.senses.flatMap(meanings))].join('; ') || t('Chưa có nghĩa')}</p></div>
+            <div className="reading-word-actions"><FlashcardButton preserveSelection draft={draft(item)} onOpened={()=>dismiss(true)}>{t("Thêm vào flashcard")}</FlashcardButton><NotebookButton preserveSelection draft={{word:item.word,kind:"vocabulary",sourceId:String(item.id),reading:item.readings.join('・'),vietnamese:item.senses.flatMap(x=>x.vietnameseMeanings).join('; '),english:item.senses.flatMap(x=>x.englishMeanings).join('; '),context:view.context,sourceLabel:articleTitle}} onOpened={()=>dismiss(true)}/></div>
           </section>)}</div>)}
-        <NotebookButton preserveSelection draft={{word:view.text,context:view.context,sourceLabel:articleTitle}} onOpened={()=>dismiss(true)}/>
-        {(view.mode==='error'||(view.mode==='result'&&!view.items?.length))&&<FlashcardButton preserveSelection draft={draft()} onOpened={()=>dismiss(true)}>{t("Tạo flashcard riêng")}</FlashcardButton>}
+        {(view.mode==='error'||(view.mode==='result'&&!view.items?.length))&&<div className="reading-word-fallback"><FlashcardButton preserveSelection draft={draft()} onOpened={()=>dismiss(true)}>{t("Tạo flashcard riêng")}</FlashcardButton><NotebookButton preserveSelection draft={{word:view.text,context:view.context,sourceLabel:articleTitle}} onOpened={()=>dismiss(true)}/></div>}
       </>}
     </div>, document.body)}
   </>
