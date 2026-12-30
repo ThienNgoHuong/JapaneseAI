@@ -810,7 +810,13 @@ export const messages: Record<string,string> = {
   "Theo dõi tài khoản, sử dụng AI và truy cập nhanh các công cụ quản trị.": "Monitor accounts, AI usage and jump into administration tools.",
   "Đã kết nối thống kê sử dụng AI trực tiếp. Duyệt chất lượng Kanji giữ giới hạn kiểm thử hiện có.": "Live AI usage statistics are connected. Kanji quality review retains test-database guards.",
   "Ít": "Less",
-  "Nhiều": "More"
+  "Nhiều": "More",
+  "hoặc": "or",
+  "Tiếp tục với Google": "Continue with Google",
+  "Bạn đã hủy đăng nhập bằng Google.": "Google sign-in was cancelled.",
+  "Tài khoản của bạn đang bị khóa hoặc tạm ngừng hoạt động.": "Your account is currently disabled or locked.",
+  "Đăng nhập bằng Google hiện chưa được bật trên hệ thống.": "Google sign-in is not enabled on this server yet.",
+  "Chưa thể đăng nhập bằng Google. Hãy thử lại.": "Could not sign in with Google. Please try again."
 }
 export const vietnameseLabels: Record<string,string> = {
 "vocabulary":"Từ vựng",

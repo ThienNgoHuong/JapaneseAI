@@ -54,6 +54,67 @@ public sealed class AccountService : IAccountService
         return await _repository.CheckPasswordAsync(user, input.Password) ? new(AuthOutcome.Ok, "", await Profile(user)) : InvalidLogin();
     }
 
+    public async Task<AuthResult> ExternalLoginAsync(ExternalLoginInput input)
+    {
+        var provider = input.Provider?.Trim() ?? "";
+        var key = input.ProviderKey?.Trim() ?? "";
+        var email = input.Email?.Trim() ?? "";
+        if (provider != "Google" || key.Length == 0 || email.Length == 0 || email.Length > 254 || !input.EmailVerified)
+            return new(AuthOutcome.Unauthorized, "Không thể xác thực tài khoản Google. Hãy đảm bảo email Google đã được xác minh.");
+
+        var existingByLogin = await _repository.ByExternalLoginAsync(provider, key);
+        if (existingByLogin is not null)
+        {
+            if (existingByLogin.IsDisabled || await _repository.IsLockedOutAsync(existingByLogin))
+                return new(AuthOutcome.Unauthorized, "Tài khoản của bạn đang bị khóa hoặc tạm ngừng hoạt động.");
+            return new(AuthOutcome.Ok, "", await Profile(existingByLogin));
+        }
+
+        var existingByEmail = await _repository.ByEmailAsync(email);
+        if (existingByEmail is not null)
+        {
+            if (existingByEmail.IsDisabled || await _repository.IsLockedOutAsync(existingByEmail))
+                return new(AuthOutcome.Unauthorized, "Tài khoản của bạn đang bị khóa hoặc tạm ngừng hoạt động.");
+            if (!existingByEmail.EmailConfirmed && !await _repository.ClaimUnconfirmedForExternalAsync(existingByEmail))
+                return new(AuthOutcome.Invalid, "Không thể liên kết tài khoản Google. Hãy thử lại.");
+            await _repository.AddExternalLoginAsync(existingByEmail, provider, key, provider);
+            return new(AuthOutcome.Ok, "", await Profile(existingByEmail));
+        }
+
+        var rawName = input.DisplayName?.Trim() ?? "";
+        if (rawName.Length == 0)
+        {
+            var at = email.IndexOf('@');
+            rawName = at > 0 ? email[..at] : email;
+        }
+
+        var displayName = rawName.Length > 80 ? rawName[..80] : rawName;
+        var created = new ApplicationUser
+        {
+            Id = Guid.NewGuid(),
+            Email = email,
+            UserName = email,
+            DisplayName = displayName,
+            EmailConfirmed = true,
+            LockoutEnabled = true
+        };
+        if (await _repository.CreateExternalAsync(created, provider, key, provider))
+            return new(AuthOutcome.Ok, "", await Profile(created));
+
+        // Handle rare concurrent sign-in race cleanly.
+        var raced = await _repository.ByExternalLoginAsync(provider, key) ?? await _repository.ByEmailAsync(email);
+        if (raced is not null && !raced.IsDisabled && !await _repository.IsLockedOutAsync(raced))
+        {
+            if (raced.EmailConfirmed)
+            {
+                await _repository.AddExternalLoginAsync(raced, provider, key, provider);
+                return new(AuthOutcome.Ok, "", await Profile(raced));
+            }
+        }
+
+        return new(AuthOutcome.Invalid, "Không thể tạo tài khoản từ Google. Hãy thử lại.");
+    }
+
     public async Task<AuthResult> ConfirmAsync(EmailTokenInput input)
     {
         var user = await _repository.ByEmailAsync(input.Email.Trim());

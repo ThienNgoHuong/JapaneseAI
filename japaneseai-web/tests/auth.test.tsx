@@ -2,12 +2,12 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 vi.unmock('../src/components/AuthContext')
-vi.mock('../src/api/authApi',()=>({currentUser:vi.fn(),login:vi.fn(),logout:vi.fn(),authRequest:vi.fn(),resetCsrf:vi.fn()}))
-import { currentUser,login,authRequest } from '../src/api/authApi'
+vi.mock('../src/api/authApi',()=>({currentUser:vi.fn(),login:vi.fn(),logout:vi.fn(),authRequest:vi.fn(),resetCsrf:vi.fn(),authProviders:vi.fn(),googleLoginUrl:(returnUrl?:string|null,rememberMe=false)=>'/api/auth/google/start'+(returnUrl||rememberMe?'?'+new URLSearchParams({...(returnUrl?{returnUrl}:{}),...(rememberMe?{rememberMe:'true'}:{})}).toString():'')}))
+import { authProviders,currentUser,login,authRequest } from '../src/api/authApi'
 import { AuthProvider,RequireAuth,RequireAdmin } from '../src/components/AuthContext'
 import AuthPages,{safeReturnUrl} from '../src/pages/AuthPages'
 const user={id:'user-a',email:'test@example.test',displayName:'Học viên',roles:['User']}
-beforeEach(()=>{vi.mocked(currentUser).mockResolvedValue(null)})
+beforeEach(()=>{vi.mocked(currentUser).mockResolvedValue(null);vi.mocked(authProviders).mockResolvedValue({google:false})})
 afterEach(()=>{cleanup();vi.resetAllMocks()})
 function mount(path='/login'){
   render(<MemoryRouter initialEntries={[path]}><AuthProvider><Routes><Route path="/login" element={<AuthPages/>}/><Route path="/signup" element={<AuthPages/>}/><Route path="/confirm-email" element={<AuthPages/>}/><Route path="/email-confirmed" element={<AuthPages/>}/><Route element={<RequireAuth/>}><Route path="/readings/42" element={<h1>Bài đọc riêng</h1>}/><Route element={<RequireAdmin/>}><Route path="/admin" element={<h1>Admin content</h1>}/></Route></Route></Routes></AuthProvider></MemoryRouter>)
@@ -82,4 +82,19 @@ it('identifies a mismatched confirmation next to the field and preserves its val
 
 it('takes a newly signed-in Admin to administration by default',async()=>{
  vi.mocked(login).mockResolvedValue({...user,roles:['User','Admin']});mount('/login');fireEvent.change(screen.getByLabelText('Email'),{target:{value:user.email}});fireEvent.change(screen.getByLabelText('Mật khẩu'),{target:{value:'MyPassword!2026'}});fireEvent.click(screen.getByRole('button',{name:'Đăng nhập'}));expect(await screen.findByText('Admin content')).toBeTruthy()
+})
+
+it('shows Google sign-in button only when enabled by server and preserves returnUrl',async()=>{
+ vi.mocked(authProviders).mockResolvedValue({google:true})
+ mount('/login?returnUrl=%2Freadings%2F42')
+ const googleLink=await screen.findByRole('link',{name:'Tiếp tục với Google'})
+ expect(googleLink.getAttribute('href')).toBe('/api/auth/google/start?returnUrl=%2Freadings%2F42')
+})
+
+it('hides Google sign-in button when disabled and shows localized callback errors',async()=>{
+ vi.mocked(authProviders).mockResolvedValue({google:false})
+ mount('/login?authError=google_disabled')
+ expect(await screen.findByRole('alert')).toBeTruthy()
+ expect(screen.getByText('Tài khoản của bạn đang bị khóa hoặc tạm ngừng hoạt động.')).toBeTruthy()
+ expect(screen.queryByRole('link',{name:'Tiếp tục với Google'})).toBeNull()
 })

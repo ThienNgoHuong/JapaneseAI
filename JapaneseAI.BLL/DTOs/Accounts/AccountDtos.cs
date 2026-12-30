@@ -18,6 +18,12 @@ public sealed record ResetInput(
     [Required, EmailAddress, MaxLength(254)] string Email,
     [Required, MaxLength(4096)] string Token,
     [Required, MinLength(8), MaxLength(128)] string Password);
+public sealed record ExternalLoginInput(
+    string Provider,
+    string ProviderKey,
+    string Email,
+    bool EmailVerified,
+    string DisplayName);
 public sealed record AccountDto(Guid Id, string Email, string DisplayName, IList<string> Roles);
 public enum AuthOutcome
 {

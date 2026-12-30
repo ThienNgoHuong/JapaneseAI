@@ -91,6 +91,9 @@ public static class AuthRegistration
         var keys = Path.GetFullPath(configuration["Auth:DataProtectionRoot"] ?? "../data/auth-keys", builder.Environment.ContentRootPath);
         services.AddDataProtection().SetApplicationName("JapaneseAI").PersistKeysToFileSystem(new DirectoryInfo(keys));
         services.AddScoped<AuthEmailSender>();
+        services.AddSingleton<IGoogleOidcKeysProvider, GoogleOidcKeysProvider>();
+        services.AddScoped<IGoogleOAuthService, GoogleOAuthService>();
+        services.AddHttpClient("GoogleOAuth", client => client.Timeout = TimeSpan.FromSeconds(15));
         services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = 429;

@@ -2,11 +2,29 @@ import { resolveApiUrl } from './apiConfig'
 import { translate as t } from '../i18n/language'
 
 export interface AuthUser { id: string; email: string; displayName: string; roles: string[] }
+export interface AuthProviders { google: boolean }
 
 let csrf: Promise<string> | undefined
 let pendingCurrentUser: Promise<AuthUser | null> | undefined
+let cachedProviders: Promise<AuthProviders> | undefined
 
 export function resetCsrf() { csrf = undefined }
+export function resetAuthProviders() { cachedProviders = undefined }
+
+export function authProviders(): Promise<AuthProviders> {
+  cachedProviders ??= fetch(resolveApiUrl('/api/auth/providers'), { credentials: 'same-origin' })
+    .then(async response => response.ok ? (await response.json() as AuthProviders) : { google: false })
+    .catch(() => { cachedProviders = undefined; return { google: false } })
+  return cachedProviders
+}
+
+export function googleLoginUrl(returnUrl?: string | null, rememberMe = false): string {
+  const query = new URLSearchParams()
+  if (returnUrl) query.set('returnUrl', returnUrl)
+  if (rememberMe) query.set('rememberMe', 'true')
+  const qs = query.toString()
+  return resolveApiUrl('/api/auth/google/start' + (qs ? '?' + qs : ''))
+}
 
 async function csrfToken() {
   csrf ??= fetch(resolveApiUrl('/api/auth/csrf'), { credentials: 'same-origin', cache: 'no-store' }).then(async response => {

@@ -15,6 +15,56 @@ public sealed class AccountRepository : IAccountRepository
 
     public Task<ApplicationUser?> ByEmailAsync(string email) => _users.FindByEmailAsync(email);
     public Task<ApplicationUser?> ByIdAsync(Guid id) => _users.FindByIdAsync(id.ToString());
+    public Task<ApplicationUser?> ByExternalLoginAsync(string provider, string providerKey) => _users.FindByLoginAsync(provider, providerKey);
+    public Task<bool> IsLockedOutAsync(ApplicationUser user) => _users.IsLockedOutAsync(user);
+
+    public async Task<bool> CreateExternalAsync(ApplicationUser user, string provider, string providerKey, string providerDisplayName)
+    {
+        try
+        {
+            var created = await _users.CreateAsync(user);
+            if (!created.Succeeded)
+                return false;
+            if (!(await _users.AddToRoleAsync(user, "User")).Succeeded)
+            {
+                await _users.DeleteAsync(user);
+                return false;
+            }
+
+            if ((await _users.AddLoginAsync(user, new UserLoginInfo(provider, providerKey, providerDisplayName))).Succeeded)
+                return true;
+            await _users.DeleteAsync(user);
+            return false;
+        }
+        catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: "23505" })
+        {
+            return false;
+        }
+    }
+
+    public async Task<bool> AddExternalLoginAsync(ApplicationUser user, string provider, string providerKey, string providerDisplayName)
+    {
+        var result = await _users.AddLoginAsync(user, new UserLoginInfo(provider, providerKey, providerDisplayName));
+        return result.Succeeded;
+    }
+
+    public async Task<bool> ClaimUnconfirmedForExternalAsync(ApplicationUser user)
+    {
+        // Pre-hijacking defense: clear any unconfirmed password hash and rotate security stamp
+        // before confirming email via a verified external identity provider.
+        if (await _users.HasPasswordAsync(user))
+        {
+            var removed = await _users.RemovePasswordAsync(user);
+            if (!removed.Succeeded)
+                return false;
+        }
+
+        user.EmailConfirmed = true;
+        if (!(await _users.UpdateAsync(user)).Succeeded)
+            return false;
+        return (await _users.UpdateSecurityStampAsync(user)).Succeeded;
+    }
+
     public async Task<bool> CreateAsync(ApplicationUser user, string password)
     {
         try

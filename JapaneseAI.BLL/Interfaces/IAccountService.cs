@@ -6,6 +6,7 @@ public interface IAccountService
     Task<AccountDto?> GetAsync(Guid id);
     Task<AuthResult> RegisterAsync(RegisterInput input, CancellationToken token);
     Task<AuthResult> LoginAsync(LoginInput input);
+    Task<AuthResult> ExternalLoginAsync(ExternalLoginInput input);
     Task<AuthResult> ConfirmAsync(EmailTokenInput input);
     Task<AuthResult> ResendAsync(EmailInput input, CancellationToken token);
     Task<AuthResult> ForgotAsync(EmailInput input, CancellationToken token);
