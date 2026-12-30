@@ -7,7 +7,6 @@ namespace JapaneseAI.BLL.Interfaces
     public interface ITatoebaImportService
     {
         Task ImportEnglishAsync(string directoryPath, CancellationToken cancellationToken = default);
-
         Task ImportAsync(string directoryPath, CancellationToken cancellationToken = default);
     }
 }

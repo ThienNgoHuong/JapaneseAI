@@ -8,8 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace JapaneseAI.Reading.Tests;
-
-[Trait("Category","Integration")]
+[Trait("Category", "Integration")]
 public class ReadingTests
 {
     private sealed class FakeRepository : IReadingRepository
@@ -17,15 +16,22 @@ public class ReadingTests
         public string Query = "";
         public Task<List<(ReadingSource Source, int Count)>> SourcesAsync(CancellationToken token) => Task.FromResult(new List<(ReadingSource, int)>());
         public Task<(List<ReadingArticle> Items, int Total)> SearchAsync(string source, string query, string length, int page, int size, CancellationToken token)
-        { Query = query; return Task.FromResult((new List<ReadingArticle>(), 0)); }
+        {
+            Query = query;
+            return Task.FromResult((new List<ReadingArticle>(), 0));
+        }
+
         public Task<ReadingArticle?> GetAsync(int id, CancellationToken token) => Task.FromResult<ReadingArticle?>(null);
         public Task<ReadingMedia?> MediaAsync(int id, CancellationToken token) => Task.FromResult<ReadingMedia?>(null);
     }
+
     [Theory]
-    [InlineData("unknown", "", 1, 20)] [InlineData("", "unknown", 1, 20)] [InlineData("", "", 0, 20)] [InlineData("", "", 1, 51)]
+    [InlineData("unknown", "", 1, 20)]
+    [InlineData("", "unknown", 1, 20)]
+    [InlineData("", "", 0, 20)]
+    [InlineData("", "", 1, 51)]
     public async Task RejectsInvalidSearch(string source, string length, int page, int size) =>
         await Assert.ThrowsAsync<ArgumentException>(() => new ReadingService(new FakeRepository()).SearchAsync(source, "", length, page, size, default));
-
     [Fact]
     public async Task NormalizesQuery()
     {
@@ -35,10 +41,12 @@ public class ReadingTests
     }
 
     [Theory]
-    [InlineData("../secrets.json")] [InlineData("wikipedia/../original.jpg")] [InlineData("C:/secrets.json")]
+    [InlineData("../secrets.json")]
+    [InlineData("wikipedia/../original.jpg")]
+    [InlineData("C:/secrets.json")]
     [InlineData("wikipedia/abc/original.svg")]
-    public void RejectsUnsafeStoragePaths(string key) => Assert.Throws<InvalidDataException>(() => ReadingImportService.ResolveMediaPath(Path.GetTempPath(), key));
-
+    public void RejectsUnsafeStoragePaths(string key) =>
+        Assert.Throws<InvalidDataException>(() => ReadingImportService.ResolveMediaPath(Path.GetTempPath(), key));
     [Fact]
     public void AllowsOnlyKnownRasterStoragePaths()
     {
@@ -47,7 +55,7 @@ public class ReadingTests
     }
 }
 
-[Trait("Category","Integration")]
+[Trait("Category", "Integration")]
 public sealed class ReadingDatabaseFactAttribute : FactAttribute
 {
     public ReadingDatabaseFactAttribute()
@@ -57,7 +65,7 @@ public sealed class ReadingDatabaseFactAttribute : FactAttribute
     }
 }
 
-[Trait("Category","Integration")]
+[Trait("Category", "Integration")]
 public class ReadingDatabaseTests
 {
     [ReadingDatabaseFact]
@@ -79,14 +87,30 @@ public class ReadingDatabaseTests
         var second = await repo.SearchAsync("", "", "", 2, 20, default);
         Assert.Empty(first.Items.Select(i => i.Id).Intersect(second.Items.Select(i => i.Id)));
         Assert.Contains(first.Items, a => a.Media.Any(m => m.Status == "Downloaded"));
-
         var sourceKey = "integration-test-" + Guid.NewGuid();
-        var sample = manifest.Articles[0] with { SourceKey = sourceKey, Title = "Integration fixture", ContentHash = new string('a', 64) };
-        var temporary = manifest with { Articles = [sample] };
+        var sample = manifest.Articles[0] with
+        {
+            SourceKey = sourceKey,
+            Title = "Integration fixture",
+            ContentHash = new string('a', 64)
+        };
+        var temporary = manifest with
+        {
+            Articles = [sample]
+        };
         try
         {
             Assert.Equal(1, (await ReadingImportService.ImportAsync(db, temporary)).Inserted);
-            var changed = temporary with { Articles = [sample with { Title = "Updated fixture", ContentHash = new string('b', 64) }] };
+            var changed = temporary with
+            {
+                Articles = [sample with
+                {
+                    Title = "Updated fixture",
+                    ContentHash = new string ('b', 64)
+                }
+
+                ]
+            };
             Assert.Equal(1, (await ReadingImportService.ImportAsync(db, changed)).Updated);
             db.ChangeTracker.Clear();
             var saved = await db.ReadingArticles.Include(a => a.Sections).SingleAsync(a => a.SourceKey == sourceKey);

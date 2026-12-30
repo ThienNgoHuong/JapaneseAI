@@ -1,31 +1,25 @@
-﻿using JapaneseAI.DAL.Context;
+using JapaneseAI.DAL.Context;
 using JapaneseAI.TranslationWorker.Models;
 using JapaneseAI.TranslationWorker.Services;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace JapaneseAI.TranslationWorker.Tests;
-
-[CollectionDefinition(
-    "AIReviewFailClosedEnvironment",
-    DisableParallelization = true)]
-[Trait("Category","Unit")]
+[CollectionDefinition("AIReviewFailClosedEnvironment", DisableParallelization = true)]
+[Trait("Category", "Unit")]
 public sealed class AIReviewFailClosedEnvironmentCollection
 {
 }
 
 [Collection("AIReviewFailClosedEnvironment")]
-[Trait("Category","Unit")]
+[Trait("Category", "Unit")]
 public sealed class KanjiAIReviewFailClosedTests
 {
     private static JapaneseAIDbContext CreateContext()
     {
         // No database provider or connection.
         // An unexpected EF Core database operation must fail.
-        var options =
-            new DbContextOptionsBuilder<JapaneseAIDbContext>()
-                .Options;
-
+        var options = new DbContextOptionsBuilder<JapaneseAIDbContext>().Options;
         return new JapaneseAIDbContext(options);
     }
 
@@ -35,44 +29,38 @@ public sealed class KanjiAIReviewFailClosedTests
         Kanji = "愛",
         EnglishMeanings = new()
         {
-            "love", "affection", "favourite"
+            "love",
+            "affection",
+            "favourite"
         },
         VietnameseMeanings = new()
         {
-            "yêu", "tình yêu", "tình cảm", "ưa thích"
+            "yêu",
+            "tình yêu",
+            "tình cảm",
+            "ưa thích"
         },
         AIQualityStatus = "Approved",
         IsAIApproved = true,
         ReviewReason = "Synthetic fail-closed test."
     };
-
-    private static async Task VerifyBlockedAsync(
-        string? environmentValue)
+    private static async Task VerifyBlockedAsync(string? environmentValue)
     {
         const string variable = "ENABLE_AI_REVIEW_WRITE";
-
         var previous = Environment.GetEnvironmentVariable(variable);
-
         try
         {
-            Environment.SetEnvironmentVariable(
-                variable, environmentValue);
-
+            Environment.SetEnvironmentVariable(variable, environmentValue);
             await using var db = CreateContext();
             var saver = new KanjiQualityReviewSaver(db);
-
             // If SaveAsync accesses EF Core database services,
             // this provider-less context will throw.
-            var result = await saver.SaveAsync(
-                CreateReview(),
-                dryRun: false);
-
+            var result = await saver.SaveAsync(CreateReview(), dryRun: false);
             Assert.False(result);
         }
         finally
         {
-            Environment.SetEnvironmentVariable(
-                variable, previous);
+            Environment.SetEnvironmentVariable(variable, previous);
         }
     }
 
@@ -99,11 +87,7 @@ public sealed class KanjiAIReviewFailClosedTests
     {
         await using var db = CreateContext();
         var saver = new KanjiQualityReviewSaver(db);
-
-        var result = await saver.SaveAsync(
-            CreateReview(),
-            dryRun: true);
-
+        var result = await saver.SaveAsync(CreateReview(), dryRun: true);
         Assert.True(result);
     }
 
@@ -112,14 +96,9 @@ public sealed class KanjiAIReviewFailClosedTests
     {
         await using var db = CreateContext();
         var saver = new KanjiQualityReviewSaver(db);
-
         var review = CreateReview();
         review.AIQualityStatus = "Approved";
         review.IsAIApproved = false;
-
-        await Assert.ThrowsAsync<ArgumentException>(
-            () => saver.SaveAsync(
-                review,
-                dryRun: false));
+        await Assert.ThrowsAsync<ArgumentException>(() => saver.SaveAsync(review, dryRun: false));
     }
 }

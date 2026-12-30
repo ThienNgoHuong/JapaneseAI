@@ -1,11 +1,9 @@
-﻿
 using JapaneseAI.TranslationWorker.Models;
 using JapaneseAI.TranslationWorker.Services;
 using Xunit;
 
 namespace JapaneseAI.TranslationWorker.Tests;
-
-[Trait("Category","Unit")]
+[Trait("Category", "Unit")]
 public sealed class KanjiReviewProvenanceTests
 {
     private static KanjiAIReviewProvenance CreateProvenance() => new()
@@ -17,7 +15,6 @@ public sealed class KanjiReviewProvenanceTests
         ExecutedAtUtc = DateTime.UtcNow,
         IsSimulation = false
     };
-
     private static KanjiReviewResult CreateReview() => new()
     {
         KanjiId = 1,
@@ -28,21 +25,17 @@ public sealed class KanjiReviewProvenanceTests
             "hậu tố tạo tính từ"
         }
     };
-
     private static void AssertValid(KanjiAIReviewProvenance? provenance)
     {
-        Assert.Empty(
-            KanjiAIReviewProvenanceValidator.Validate(provenance));
+        Assert.Empty(KanjiAIReviewProvenanceValidator.Validate(provenance));
     }
 
     private static void AssertInvalid(KanjiAIReviewProvenance? provenance)
     {
-        Assert.NotEmpty(
-            KanjiAIReviewProvenanceValidator.Validate(provenance));
+        Assert.NotEmpty(KanjiAIReviewProvenanceValidator.Validate(provenance));
     }
 
     // === Provenance validator: 12 tests ===
-
     [Fact]
     public void StructurallyValidMetadata_IsAccepted()
     {
@@ -62,7 +55,6 @@ public sealed class KanjiReviewProvenanceTests
         var value = CreateProvenance();
         value.SourceType = "Simulation";
         value.IsSimulation = true;
-
         AssertInvalid(value);
     }
 
@@ -71,7 +63,6 @@ public sealed class KanjiReviewProvenanceTests
     {
         var value = CreateProvenance();
         value.SourceType = "Unknown";
-
         AssertInvalid(value);
     }
 
@@ -80,7 +71,6 @@ public sealed class KanjiReviewProvenanceTests
     {
         var value = CreateProvenance();
         value.Provider = "Unknown";
-
         AssertInvalid(value);
     }
 
@@ -89,7 +79,6 @@ public sealed class KanjiReviewProvenanceTests
     {
         var value = CreateProvenance();
         value.Model = "";
-
         AssertInvalid(value);
     }
 
@@ -98,7 +87,6 @@ public sealed class KanjiReviewProvenanceTests
     {
         var value = CreateProvenance();
         value.ExecutionId = "not-a-guid";
-
         AssertInvalid(value);
     }
 
@@ -107,7 +95,6 @@ public sealed class KanjiReviewProvenanceTests
     {
         var value = CreateProvenance();
         value.ExecutionId = Guid.Empty.ToString();
-
         AssertInvalid(value);
     }
 
@@ -116,7 +103,6 @@ public sealed class KanjiReviewProvenanceTests
     {
         var value = CreateProvenance();
         value.ExecutedAtUtc = default;
-
         AssertInvalid(value);
     }
 
@@ -125,7 +111,6 @@ public sealed class KanjiReviewProvenanceTests
     {
         var value = CreateProvenance();
         value.ExecutedAtUtc = DateTime.UtcNow.AddDays(1);
-
         AssertInvalid(value);
     }
 
@@ -133,10 +118,7 @@ public sealed class KanjiReviewProvenanceTests
     public void NonUtcTimestamp_IsRejected()
     {
         var value = CreateProvenance();
-        value.ExecutedAtUtc = DateTime.SpecifyKind(
-            DateTime.UtcNow,
-            DateTimeKind.Local);
-
+        value.ExecutedAtUtc = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Local);
         AssertInvalid(value);
     }
 
@@ -147,12 +129,10 @@ public sealed class KanjiReviewProvenanceTests
     }
 
     // === Trusted review result: 9 tests ===
-
     [Fact]
     public void TrustedResult_PreservesKanjiId()
     {
         var trusted = CreateTrustedResult();
-
         Assert.Equal(1, trusted.Review.KanjiId);
     }
 
@@ -160,7 +140,6 @@ public sealed class KanjiReviewProvenanceTests
     public void TrustedResult_PreservesDecision()
     {
         var trusted = CreateTrustedResult();
-
         Assert.False(trusted.Review.IsApproved);
     }
 
@@ -168,33 +147,25 @@ public sealed class KanjiReviewProvenanceTests
     public void TrustedResult_PreservesReason()
     {
         var trusted = CreateTrustedResult();
-
-        Assert.Equal(
-            "Thiếu giải thích hậu tố -ous.",
-            trusted.Review.Reason);
+        Assert.Equal("Thiếu giải thích hậu tố -ous.", trusted.Review.Reason);
     }
 
     [Fact]
     public void TrustedResult_PreservesSuggestions()
     {
         var trusted = CreateTrustedResult();
-
-        Assert.Equal(
-            new[] { "hậu tố tạo tính từ" },
-            trusted.Review.SuggestedMeanings);
+        Assert.Equal(new[] { "hậu tố tạo tính từ" }, trusted.Review.SuggestedMeanings);
     }
 
     [Fact]
     public void TrustedResult_PreservesProvenance()
     {
         var provenance = CreateProvenance();
-
         var trusted = new KanjiTrustedReviewResult
         {
             Review = CreateReview(),
             Provenance = provenance
         };
-
         Assert.Same(provenance, trusted.Provenance);
     }
 
@@ -202,7 +173,6 @@ public sealed class KanjiReviewProvenanceTests
     public void TrustedResult_ProvenanceMetadataIsValid()
     {
         var trusted = CreateTrustedResult();
-
         AssertValid(trusted.Provenance);
     }
 
@@ -212,7 +182,6 @@ public sealed class KanjiReviewProvenanceTests
         var value = CreateProvenance();
         value.IsSimulation = true;
         value.SourceType = "Simulation";
-
         AssertInvalid(value);
     }
 
@@ -227,7 +196,6 @@ public sealed class KanjiReviewProvenanceTests
     {
         // Đây là giới hạn thiết kế, không phải bằng chứng đáng tin.
         var trusted = CreateTrustedResult();
-
         Assert.NotNull(trusted.Review);
         Assert.NotNull(trusted.Provenance);
     }

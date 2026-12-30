@@ -1,12 +1,10 @@
-﻿
 using System.Text;
 using JapaneseAI.TranslationWorker.Models;
 using JapaneseAI.TranslationWorker.Services;
 using Xunit;
 
 namespace JapaneseAI.TranslationWorker.Tests;
-
-[Trait("Category","Unit")]
+[Trait("Category", "Unit")]
 public sealed class KanjiReviewResultHashTests
 {
     private static KanjiReviewResult CreateReview() => new()
@@ -20,13 +18,10 @@ public sealed class KanjiReviewResultHashTests
             "mang tính chất"
         }
     };
-
     [Fact]
     public void Hash_HasValidSha256Format()
     {
-        var hash = KanjiReviewResultHashHelper.Compute(
-            CreateReview());
-
+        var hash = KanjiReviewResultHashHelper.Compute(CreateReview());
         Assert.Equal(64, hash.Length);
         Assert.Matches("^[0-9a-f]{64}$", hash);
     }
@@ -34,9 +29,7 @@ public sealed class KanjiReviewResultHashTests
     [Fact]
     public void SameReview_ProducesSameHash()
     {
-        Assert.Equal(
-            KanjiReviewResultHashHelper.Compute(CreateReview()),
-            KanjiReviewResultHashHelper.Compute(CreateReview()));
+        Assert.Equal(KanjiReviewResultHashHelper.Compute(CreateReview()), KanjiReviewResultHashHelper.Compute(CreateReview()));
     }
 
     [Fact]
@@ -44,29 +37,17 @@ public sealed class KanjiReviewResultHashTests
     {
         var changed = CreateReview();
         changed.Reason = "  Thiếu giải thích hậu tố -ous.  ";
-        changed.SuggestedMeanings[0] =
-            "  hậu tố tạo tính từ  ";
-
-        Assert.Equal(
-            KanjiReviewResultHashHelper.Compute(CreateReview()),
-            KanjiReviewResultHashHelper.Compute(changed));
+        changed.SuggestedMeanings[0] = "  hậu tố tạo tính từ  ";
+        Assert.Equal(KanjiReviewResultHashHelper.Compute(CreateReview()), KanjiReviewResultHashHelper.Compute(changed));
     }
 
     [Fact]
     public void Unicode_IsNormalized()
     {
         var changed = CreateReview();
-
-        changed.Reason =
-            changed.Reason.Normalize(NormalizationForm.FormD);
-
-        changed.SuggestedMeanings[0] =
-            changed.SuggestedMeanings[0]
-                .Normalize(NormalizationForm.FormD);
-
-        Assert.Equal(
-            KanjiReviewResultHashHelper.Compute(CreateReview()),
-            KanjiReviewResultHashHelper.Compute(changed));
+        changed.Reason = changed.Reason.Normalize(NormalizationForm.FormD);
+        changed.SuggestedMeanings[0] = changed.SuggestedMeanings[0].Normalize(NormalizationForm.FormD);
+        Assert.Equal(KanjiReviewResultHashHelper.Compute(CreateReview()), KanjiReviewResultHashHelper.Compute(changed));
     }
 
     [Fact]
@@ -74,7 +55,6 @@ public sealed class KanjiReviewResultHashTests
     {
         var changed = CreateReview();
         changed.KanjiId = 6;
-
         AssertHashChanged(changed);
     }
 
@@ -83,7 +63,6 @@ public sealed class KanjiReviewResultHashTests
     {
         var changed = CreateReview();
         changed.IsApproved = true;
-
         AssertHashChanged(changed);
     }
 
@@ -92,7 +71,6 @@ public sealed class KanjiReviewResultHashTests
     {
         var changed = CreateReview();
         changed.Reason = "Bản dịch chính xác.";
-
         AssertHashChanged(changed);
     }
 
@@ -101,7 +79,6 @@ public sealed class KanjiReviewResultHashTests
     {
         var changed = CreateReview();
         changed.SuggestedMeanings[0] = "cách giải thích khác";
-
         AssertHashChanged(changed);
     }
 
@@ -110,7 +87,6 @@ public sealed class KanjiReviewResultHashTests
     {
         var changed = CreateReview();
         changed.SuggestedMeanings.Reverse();
-
         AssertHashChanged(changed);
     }
 
@@ -119,7 +95,6 @@ public sealed class KanjiReviewResultHashTests
     {
         var changed = CreateReview();
         changed.SuggestedMeanings.RemoveAt(0);
-
         AssertHashChanged(changed);
     }
 
@@ -128,7 +103,6 @@ public sealed class KanjiReviewResultHashTests
     {
         var changed = CreateReview();
         changed.SuggestedMeanings.Add("giải thích bổ sung");
-
         AssertHashChanged(changed);
     }
 
@@ -136,18 +110,13 @@ public sealed class KanjiReviewResultHashTests
     public void Hash_IsStableAcrossCalls()
     {
         var review = CreateReview();
-
         var first = KanjiReviewResultHashHelper.Compute(review);
         var second = KanjiReviewResultHashHelper.Compute(review);
-
         Assert.Equal(first, second);
     }
 
-    private static void AssertHashChanged(
-        KanjiReviewResult changed)
+    private static void AssertHashChanged(KanjiReviewResult changed)
     {
-        Assert.NotEqual(
-            KanjiReviewResultHashHelper.Compute(CreateReview()),
-            KanjiReviewResultHashHelper.Compute(changed));
+        Assert.NotEqual(KanjiReviewResultHashHelper.Compute(CreateReview()), KanjiReviewResultHashHelper.Compute(changed));
     }
 }

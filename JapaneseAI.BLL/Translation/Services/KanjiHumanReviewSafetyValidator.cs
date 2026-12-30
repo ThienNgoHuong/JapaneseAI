@@ -1,9 +1,7 @@
-﻿
 using JapaneseAI.DAL.Entities;
 using JapaneseAI.BLL.Translation.Models;
 
 namespace JapaneseAI.BLL.Translation.Services;
-
 public static class KanjiHumanReviewSafetyValidator
 {
     public static List<string> Validate(
@@ -13,25 +11,14 @@ public static class KanjiHumanReviewSafetyValidator
         IReadOnlyList<string>? currentEnglish,
         IReadOnlyList<string>? currentVietnamese)
     {
-        var errors = KanjiHumanReviewAuditValidator.Validate(
-            decision,
-            reportItem,
-            audit);
-
+        var errors = KanjiHumanReviewAuditValidator.Validate(decision, reportItem, audit);
         if (errors.Count > 0)
         {
             return errors;
         }
 
-        var currentSourceErrors =
-            KanjiHumanReviewCurrentSourceValidator.Validate(
-                decision,
-                reportItem,
-                currentEnglish,
-                currentVietnamese);
-
+        var currentSourceErrors = KanjiHumanReviewCurrentSourceValidator.Validate(decision, reportItem, currentEnglish, currentVietnamese);
         errors.AddRange(currentSourceErrors);
-
         return errors;
     }
 }

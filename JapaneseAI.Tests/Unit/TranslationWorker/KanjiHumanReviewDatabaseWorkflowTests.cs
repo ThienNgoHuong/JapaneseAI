@@ -1,4 +1,3 @@
-﻿
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,18 +10,14 @@ using JapaneseAI.TranslationWorker.Services;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
-[Trait("Category","Unit")]
+[Trait("Category", "Unit")]
 public sealed class KanjiHumanReviewDatabaseWorkflowTests
 {
     [Fact]
     public async Task MissingDecision_IsRejected()
     {
         using var db = CreateDb();
-
-        var result =
-            await KanjiHumanReviewDatabaseWorkflow.EvaluateAsync(
-                db, null, null);
-
+        var result = await KanjiHumanReviewDatabaseWorkflow.EvaluateAsync(db, null, null);
         AssertRejected(result);
     }
 
@@ -31,11 +26,7 @@ public sealed class KanjiHumanReviewDatabaseWorkflowTests
     {
         using var db = CreateDb();
         var data = CreateValidData();
-
-        var result =
-            await KanjiHumanReviewDatabaseWorkflow.EvaluateAsync(
-                db, data.Decision, null);
-
+        var result = await KanjiHumanReviewDatabaseWorkflow.EvaluateAsync(db, data.Decision, null);
         AssertRejected(result);
     }
 
@@ -44,16 +35,9 @@ public sealed class KanjiHumanReviewDatabaseWorkflowTests
     {
         using var db = CreateDb();
         var data = CreateValidData();
-
-        var result =
-            await KanjiHumanReviewDatabaseWorkflow.EvaluateAsync(
-                db, data.Decision, data.Report);
-
+        var result = await KanjiHumanReviewDatabaseWorkflow.EvaluateAsync(db, data.Decision, data.Report);
         AssertRejected(result);
-
-        Assert.Contains(
-            "Current Kanji does not exist.",
-            result.Errors);
+        Assert.Contains("Current Kanji does not exist.", result.Errors);
     }
 
     [Fact]
@@ -61,24 +45,11 @@ public sealed class KanjiHumanReviewDatabaseWorkflowTests
     {
         using var db = CreateDb();
         var data = CreateValidData();
-
-        db.Kanjis.Add(new Kanji
-        {
-            Id = 6,
-            Literal = "亜"
-        });
-
+        db.Kanjis.Add(new Kanji { Id = 6, Literal = "亜" });
         await db.SaveChangesAsync();
-
-        var result =
-            await KanjiHumanReviewDatabaseWorkflow.EvaluateAsync(
-                db, data.Decision, data.Report);
-
+        var result = await KanjiHumanReviewDatabaseWorkflow.EvaluateAsync(db, data.Decision, data.Report);
         AssertRejected(result);
-
-        Assert.Contains(
-            "Current Kanji literal differs from reviewed source.",
-            result.Errors);
+        Assert.Contains("Current Kanji literal differs from reviewed source.", result.Errors);
     }
 
     [Fact]
@@ -86,24 +57,11 @@ public sealed class KanjiHumanReviewDatabaseWorkflowTests
     {
         using var db = CreateDb();
         var data = CreateValidData();
-
-        db.Kanjis.Add(new Kanji
-        {
-            Id = 6,
-            Literal = "愛"
-        });
-
+        db.Kanjis.Add(new Kanji { Id = 6, Literal = "愛" });
         await db.SaveChangesAsync();
-
-        var result =
-            await KanjiHumanReviewDatabaseWorkflow.EvaluateAsync(
-                db, data.Decision, data.Report);
-
+        var result = await KanjiHumanReviewDatabaseWorkflow.EvaluateAsync(db, data.Decision, data.Report);
         AssertRejected(result);
-
-        Assert.Contains(
-            "Audit record is missing.",
-            result.Errors);
+        Assert.Contains("Audit record is missing.", result.Errors);
     }
 
     [Fact]
@@ -111,23 +69,13 @@ public sealed class KanjiHumanReviewDatabaseWorkflowTests
     {
         using var db = CreateDb();
         var data = CreateValidData();
-
         await SeedAsync(db, data);
-
         var audit = await db.AITranslationRecords.SingleAsync();
         audit.AIQualityStatus = "NotReviewed";
-
         await db.SaveChangesAsync();
-
-        var result =
-            await KanjiHumanReviewDatabaseWorkflow.EvaluateAsync(
-                db, data.Decision, data.Report);
-
+        var result = await KanjiHumanReviewDatabaseWorkflow.EvaluateAsync(db, data.Decision, data.Report);
         AssertRejected(result);
-
-        Assert.Contains(
-            "Audit has no persisted eligible AI review.",
-            result.Errors);
+        Assert.Contains("Audit has no persisted eligible AI review.", result.Errors);
     }
 
     [Fact]
@@ -135,25 +83,13 @@ public sealed class KanjiHumanReviewDatabaseWorkflowTests
     {
         using var db = CreateDb();
         var data = CreateValidData();
-
         await SeedAsync(db, data);
-
-        var meaning = await db.KanjiMeanings
-            .SingleAsync(x => x.Language == "vie");
-
+        var meaning = await db.KanjiMeanings.SingleAsync(x => x.Language == "vie");
         meaning.Meaning = "nghĩa đã thay đổi";
-
         await db.SaveChangesAsync();
-
-        var result =
-            await KanjiHumanReviewDatabaseWorkflow.EvaluateAsync(
-                db, data.Decision, data.Report);
-
+        var result = await KanjiHumanReviewDatabaseWorkflow.EvaluateAsync(db, data.Decision, data.Report);
         AssertRejected(result);
-
-        Assert.Contains(
-            "Current Kanji meanings differ from reviewed source.",
-            result.Errors);
+        Assert.Contains("Current Kanji meanings differ from reviewed source.", result.Errors);
     }
 
     [Fact]
@@ -161,13 +97,8 @@ public sealed class KanjiHumanReviewDatabaseWorkflowTests
     {
         using var db = CreateDb();
         var data = CreateValidData();
-
         await SeedAsync(db, data);
-
-        var result =
-            await KanjiHumanReviewDatabaseWorkflow.EvaluateAsync(
-                db, data.Decision, data.Report);
-
+        var result = await KanjiHumanReviewDatabaseWorkflow.EvaluateAsync(db, data.Decision, data.Report);
         Assert.True(result.IsAccepted);
         Assert.False(result.DatabaseWritten);
         Assert.Equal("DryRunAccepted", result.Status);
@@ -176,45 +107,19 @@ public sealed class KanjiHumanReviewDatabaseWorkflowTests
 
     private static JapaneseAIDbContext CreateDb()
     {
-        var options =
-            new DbContextOptionsBuilder<JapaneseAIDbContext>()
-                .UseInMemoryDatabase(Guid.NewGuid().ToString())
-                .Options;
-
+        var options = new DbContextOptionsBuilder<JapaneseAIDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
         return new JapaneseAIDbContext(options);
     }
 
-    private static async Task SeedAsync(
-        JapaneseAIDbContext db,
-        TestData data)
+    private static async Task SeedAsync(JapaneseAIDbContext db, TestData data)
     {
-        db.Kanjis.Add(new Kanji
-        {
-            Id = 6,
-            Literal = "愛"
-        });
-
-        db.KanjiMeanings.AddRange(
-            new KanjiMeaning
-            {
-                KanjiId = 6,
-                Language = "eng",
-                Meaning = "love"
-            },
-            new KanjiMeaning
-            {
-                KanjiId = 6,
-                Language = "vie",
-                Meaning = "tình yêu"
-            });
-
+        db.Kanjis.Add(new Kanji { Id = 6, Literal = "愛" });
+        db.KanjiMeanings.AddRange(new KanjiMeaning { KanjiId = 6, Language = "eng", Meaning = "love" }, new KanjiMeaning { KanjiId = 6, Language = "vie", Meaning = "tình yêu" });
         db.AITranslationRecords.Add(data.Audit);
-
         await db.SaveChangesAsync();
     }
 
-    private static void AssertRejected(
-        KanjiHumanReviewWorkflowResult result)
+    private static void AssertRejected(KanjiHumanReviewWorkflowResult result)
     {
         Assert.False(result.IsAccepted);
         Assert.False(result.DatabaseWritten);
@@ -226,13 +131,15 @@ public sealed class KanjiHumanReviewDatabaseWorkflowTests
     {
         const int kanjiId = 6;
         const string kanji = "愛";
-
-        var english = new List<string> { "love" };
-        var vietnamese = new List<string> { "tình yêu" };
-
-        var hash = KanjiReviewHashHelper.Compute(
-            kanji, english, vietnamese);
-
+        var english = new List<string>
+        {
+            "love"
+        };
+        var vietnamese = new List<string>
+        {
+            "tình yêu"
+        };
+        var hash = KanjiReviewHashHelper.Compute(kanji, english, vietnamese);
         var decision = new KanjiHumanReviewDecision
         {
             KanjiId = kanjiId,
@@ -241,7 +148,6 @@ public sealed class KanjiHumanReviewDatabaseWorkflowTests
             SourceHash = hash,
             DecidedAtUtc = DateTime.UtcNow
         };
-
         var report = new KanjiBatchReviewReportItem
         {
             KanjiId = kanjiId,
@@ -255,7 +161,6 @@ public sealed class KanjiHumanReviewDatabaseWorkflowTests
             SaverDryRunAccepted = true,
             TransactionCheckPassed = true
         };
-
         var audit = new AITranslationRecord
         {
             EntityId = kanjiId,
@@ -273,7 +178,6 @@ public sealed class KanjiHumanReviewDatabaseWorkflowTests
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
-
         return new TestData(decision, report, audit);
     }
 

@@ -1,26 +1,25 @@
-﻿
 using JapaneseAI.TranslationWorker.Models;
 using JapaneseAI.TranslationWorker.Services;
 using Xunit;
 
 namespace JapaneseAI.TranslationWorker.Tests;
-
-[Trait("Category","Unit")]
+[Trait("Category", "Unit")]
 public sealed class KanjiHumanReviewSourceTests
 {
     private static readonly List<string> English = new()
     {
-        "Asia", "rank next", "come after", "-ous"
+        "Asia",
+        "rank next",
+        "come after",
+        "-ous"
     };
-
     private static readonly List<string> Vietnamese = new()
     {
-        "châu Á", "hạng nhì", "đứng sau"
+        "châu Á",
+        "hạng nhì",
+        "đứng sau"
     };
-
-    private static string SourceHash =>
-        KanjiReviewHashHelper.Compute(
-            "亜", English, Vietnamese);
+    private static string SourceHash => KanjiReviewHashHelper.Compute("亜", English, Vietnamese);
 
     private static KanjiBatchReviewReportItem CreateReport() => new()
     {
@@ -36,7 +35,6 @@ public sealed class KanjiHumanReviewSourceTests
         SaverDryRunAccepted = true,
         TransactionCheckPassed = true
     };
-
     private static KanjiHumanReviewDecision CreateDecision() => new()
     {
         KanjiId = 1,
@@ -53,23 +51,14 @@ public sealed class KanjiHumanReviewSourceTests
         SourceHash = SourceHash,
         DecidedAtUtc = DateTime.UtcNow
     };
-
-    private static void AssertValid(
-        KanjiHumanReviewDecision decision,
-        KanjiBatchReviewReportItem report)
+    private static void AssertValid(KanjiHumanReviewDecision decision, KanjiBatchReviewReportItem report)
     {
-        Assert.Empty(
-            KanjiHumanReviewSourceValidator.Validate(
-                decision, report));
+        Assert.Empty(KanjiHumanReviewSourceValidator.Validate(decision, report));
     }
 
-    private static void AssertInvalid(
-        KanjiHumanReviewDecision decision,
-        KanjiBatchReviewReportItem report)
+    private static void AssertInvalid(KanjiHumanReviewDecision decision, KanjiBatchReviewReportItem report)
     {
-        Assert.NotEmpty(
-            KanjiHumanReviewSourceValidator.Validate(
-                decision, report));
+        Assert.NotEmpty(KanjiHumanReviewSourceValidator.Validate(decision, report));
     }
 
     [Fact]
@@ -83,7 +72,6 @@ public sealed class KanjiHumanReviewSourceTests
     {
         var report = CreateReport();
         report.VietnameseMeanings[0] = "nghĩa đã thay đổi";
-
         AssertInvalid(CreateDecision(), report);
     }
 
@@ -92,7 +80,6 @@ public sealed class KanjiHumanReviewSourceTests
     {
         var report = CreateReport();
         report.EnglishMeanings.Add("new meaning");
-
         AssertInvalid(CreateDecision(), report);
     }
 
@@ -101,7 +88,6 @@ public sealed class KanjiHumanReviewSourceTests
     {
         var decision = CreateDecision();
         decision.SourceHash = new string('a', 64);
-
         AssertInvalid(decision, CreateReport());
     }
 
@@ -110,7 +96,6 @@ public sealed class KanjiHumanReviewSourceTests
     {
         var decision = CreateDecision();
         decision.KanjiId = 6;
-
         AssertInvalid(decision, CreateReport());
     }
 
@@ -119,7 +104,6 @@ public sealed class KanjiHumanReviewSourceTests
     {
         var report = CreateReport();
         report.TransactionCheckPassed = false;
-
         AssertInvalid(CreateDecision(), report);
     }
 
@@ -128,7 +112,6 @@ public sealed class KanjiHumanReviewSourceTests
     {
         var report = CreateReport();
         report.AIQualityStatus = "ReviewError";
-
         AssertInvalid(CreateDecision(), report);
     }
 }

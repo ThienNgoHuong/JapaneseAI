@@ -1,7 +1,6 @@
 using System.Text.Json;
 
 namespace JapaneseAI.Api.Dokkai;
-
 // Only fixed diagnostic text is persisted. Never expose provider bodies, keys or prompts.
 internal static class GeminiErrorDiagnostic
 {
@@ -16,9 +15,11 @@ internal static class GeminiErrorDiagnostic
             while (length < buffer.Length)
             {
                 var read = await stream.ReadAsync(buffer.AsMemory(length), ct);
-                if (read == 0) break;
+                if (read == 0)
+                    break;
                 length += read;
             }
+
             using var json = JsonDocument.Parse(buffer.AsMemory(0, length));
             var root = json.RootElement;
             if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("error", out var error) || error.ValueKind != JsonValueKind.Object)

@@ -1,15 +1,11 @@
-﻿
 using JapaneseAI.TranslationWorker.Models;
 
 namespace JapaneseAI.TranslationWorker.Services;
-
 public static class KanjiAIReviewProvenanceValidator
 {
-    public static List<string> Validate(
-        KanjiAIReviewProvenance? provenance)
+    public static List<string> Validate(KanjiAIReviewProvenance? provenance)
     {
         var errors = new List<string>();
-
         if (provenance is null)
         {
             errors.Add("AI review provenance is missing.");
@@ -26,10 +22,7 @@ public static class KanjiAIReviewProvenanceValidator
             errors.Add("AI review source is not GeminiApi.");
         }
 
-        if (!string.Equals(
-                provenance.Provider,
-                "Google",
-                StringComparison.Ordinal))
+        if (!string.Equals(provenance.Provider, "Google", StringComparison.Ordinal))
         {
             errors.Add("AI review provider is invalid.");
         }
@@ -39,17 +32,12 @@ public static class KanjiAIReviewProvenanceValidator
             errors.Add("AI review model is missing.");
         }
 
-        if (!Guid.TryParse(
-                provenance.ExecutionId,
-                out var executionId) ||
-            executionId == Guid.Empty)
+        if (!Guid.TryParse(provenance.ExecutionId, out var executionId) || executionId == Guid.Empty)
         {
             errors.Add("AI review execution ID is invalid.");
         }
 
-        if (provenance.ExecutedAtUtc == default ||
-            provenance.ExecutedAtUtc.Kind != DateTimeKind.Utc ||
-            provenance.ExecutedAtUtc > DateTime.UtcNow)
+        if (provenance.ExecutedAtUtc == default || provenance.ExecutedAtUtc.Kind != DateTimeKind.Utc || provenance.ExecutedAtUtc > DateTime.UtcNow)
         {
             errors.Add("AI review execution timestamp is invalid.");
         }

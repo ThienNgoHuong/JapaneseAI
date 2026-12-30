@@ -1,27 +1,26 @@
-﻿
 using JapaneseAI.DAL.Entities;
 using JapaneseAI.TranslationWorker.Models;
 using JapaneseAI.TranslationWorker.Services;
 using Xunit;
 
 namespace JapaneseAI.TranslationWorker.Tests;
-
-[Trait("Category","Unit")]
+[Trait("Category", "Unit")]
 public sealed class KanjiHumanReviewAuditTests
 {
     private static readonly List<string> English = new()
     {
-        "Asia", "rank next", "come after", "-ous"
+        "Asia",
+        "rank next",
+        "come after",
+        "-ous"
     };
-
     private static readonly List<string> Vietnamese = new()
     {
-        "châu Á", "hạng nhì", "đứng sau"
+        "châu Á",
+        "hạng nhì",
+        "đứng sau"
     };
-
-    private static string SourceHash =>
-        KanjiReviewHashHelper.Compute(
-            "亜", English, Vietnamese);
+    private static string SourceHash => KanjiReviewHashHelper.Compute("亜", English, Vietnamese);
 
     private static KanjiHumanReviewDecision CreateDecision() => new()
     {
@@ -39,7 +38,6 @@ public sealed class KanjiHumanReviewAuditTests
         SourceHash = SourceHash,
         DecidedAtUtc = DateTime.UtcNow
     };
-
     private static KanjiBatchReviewReportItem CreateReport() => new()
     {
         KanjiId = 1,
@@ -53,7 +51,6 @@ public sealed class KanjiHumanReviewAuditTests
         SaverDryRunAccepted = true,
         TransactionCheckPassed = true
     };
-
     private static AITranslationRecord CreateAudit() => new()
     {
         Id = 2,
@@ -68,23 +65,14 @@ public sealed class KanjiHumanReviewAuditTests
         AIReviewedAt = DateTime.UtcNow,
         TranslationJson = "[\"châu Á\",\"hạng nhì\",\"đứng sau\"]"
     };
-
     private static void AssertValid(AITranslationRecord? audit)
     {
-        Assert.Empty(
-            KanjiHumanReviewAuditValidator.Validate(
-                CreateDecision(),
-                CreateReport(),
-                audit));
+        Assert.Empty(KanjiHumanReviewAuditValidator.Validate(CreateDecision(), CreateReport(), audit));
     }
 
     private static void AssertInvalid(AITranslationRecord? audit)
     {
-        Assert.NotEmpty(
-            KanjiHumanReviewAuditValidator.Validate(
-                CreateDecision(),
-                CreateReport(),
-                audit));
+        Assert.NotEmpty(KanjiHumanReviewAuditValidator.Validate(CreateDecision(), CreateReport(), audit));
     }
 
     [Fact]
@@ -100,7 +88,6 @@ public sealed class KanjiHumanReviewAuditTests
     {
         var audit = CreateAudit();
         audit.AIQualityStatus = "NotReviewed";
-
         AssertInvalid(audit);
     }
 
@@ -109,7 +96,6 @@ public sealed class KanjiHumanReviewAuditTests
     {
         var audit = CreateAudit();
         audit.Status = "Pending";
-
         AssertInvalid(audit);
     }
 
@@ -118,7 +104,6 @@ public sealed class KanjiHumanReviewAuditTests
     {
         var audit = CreateAudit();
         audit.ReviewStatus = "Approved";
-
         AssertInvalid(audit);
     }
 
@@ -127,7 +112,6 @@ public sealed class KanjiHumanReviewAuditTests
     {
         var audit = CreateAudit();
         audit.AIReviewSourceHash = new string('a', 64);
-
         AssertInvalid(audit);
     }
 
@@ -136,7 +120,6 @@ public sealed class KanjiHumanReviewAuditTests
     {
         var audit = CreateAudit();
         audit.EntityId = 6;
-
         AssertInvalid(audit);
     }
 

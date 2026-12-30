@@ -1,4 +1,5 @@
 using JapaneseAI.DAL.Entities;
+
 namespace JapaneseAI.DAL.Repositories.Interfaces;
 public sealed record WritingTotals(int Attempts, int Characters, int Today, WritingAttempt? Latest);
 public interface IWritingPracticeRepository

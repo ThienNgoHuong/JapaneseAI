@@ -6,8 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
 namespace JapaneseAI.TranslationWorker.Tests;
-
-[Trait("Category","Integration")]
+[Trait("Category", "Integration")]
 public sealed class VocabularyPostgresFactAttribute : FactAttribute
 {
     public const string Setting = "JAPANESEAI_VOCABULARY_TEST_CONNECTION";
@@ -18,7 +17,7 @@ public sealed class VocabularyPostgresFactAttribute : FactAttribute
     }
 }
 
-[Trait("Category","Integration")]
+[Trait("Category", "Integration")]
 public class VocabularyTranslationPostgresTests
 {
     [VocabularyPostgresFact]
@@ -29,25 +28,26 @@ public class VocabularyTranslationPostgresTests
         var senses = fixture.Senses;
         // Snapshot before an English source edit, and before another process adds Vietnamese.
         var entries = senses.Select(s => fixture.Entry(s)).ToArray();
-        senses[0].Glosses.Add(new() { Language = "vie", Meaning = "giữ nguyên", SortOrder = 0 });
+        senses[0].Glosses.Add(new()
+        {
+            Language = "vie",
+            Meaning = "giữ nguyên",
+            SortOrder = 0
+        });
         senses[1].Glosses.Single().Meaning = "source changed after translation";
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
         await fixture.ReportAsync(entries);
-
         Assert.Equal(0, await VocabularyTranslationCommand.ApplyAsync(db, fixture.Path, 1, default));
-        Assert.Equal(1, await db.AITranslationRecords.CountAsync(a => a.EntityType == "VocabularySense" &&
-            fixture.Ids.Contains(a.EntityId)));
+        Assert.Equal(1, await db.AITranslationRecords.CountAsync(a => a.EntityType == "VocabularySense" && fixture.Ids.Contains(a.EntityId)));
         Assert.Empty(await db.VocabularyGlosses.Where(g => g.VocabularySenseId == senses[3].Id && g.Language == "vie").ToListAsync());
         Assert.Equal(0, await VocabularyTranslationCommand.ApplyAsync(db, fixture.Path, 10, default));
         var before = await fixture.SnapshotAsync();
         Assert.Equal(0, await VocabularyTranslationCommand.ApplyAsync(db, fixture.Path, 10, default));
         Assert.Equal(before, await fixture.SnapshotAsync());
-        Assert.Equal(new[] { "giữ nguyên" }, await db.VocabularyGlosses.Where(g =>
-            g.VocabularySenseId == senses[0].Id && g.Language == "vie").Select(g => g.Meaning).ToArrayAsync());
+        Assert.Equal(new[] { "giữ nguyên" }, await db.VocabularyGlosses.Where(g => g.VocabularySenseId == senses[0].Id && g.Language == "vie").Select(g => g.Meaning).ToArrayAsync());
         Assert.False(await db.VocabularyGlosses.AnyAsync(g => g.VocabularySenseId == senses[1].Id && g.Language == "vie"));
-        var audits = await db.AITranslationRecords.AsNoTracking().Where(a =>
-            a.EntityType == "VocabularySense" && fixture.Ids.Contains(a.EntityId)).ToListAsync();
+        var audits = await db.AITranslationRecords.AsNoTracking().Where(a => a.EntityType == "VocabularySense" && fixture.Ids.Contains(a.EntityId)).ToListAsync();
         Assert.Equal(2, audits.Count);
         Assert.All(audits, a =>
         {
@@ -57,9 +57,7 @@ public class VocabularyTranslationPostgresTests
             Assert.Equal(1, a.AttemptCount);
         });
         foreach (var sense in senses.Skip(2))
-            Assert.Equal(new[] { "ngân hàng", "nhà băng" }, await db.VocabularyGlosses
-                .Where(g => g.VocabularySenseId == sense.Id && g.Language == "vie")
-                .OrderBy(g => g.SortOrder).Select(g => g.Meaning).ToArrayAsync());
+            Assert.Equal(new[] { "ngân hàng", "nhà băng" }, await db.VocabularyGlosses.Where(g => g.VocabularySenseId == sense.Id && g.Language == "vie").OrderBy(g => g.SortOrder).Select(g => g.Meaning).ToArrayAsync());
     }
 
     [VocabularyPostgresFact]
@@ -68,8 +66,7 @@ public class VocabularyTranslationPostgresTests
         await using var fixture = await Fixture.CreateAsync();
         // PostgreSQL rejects this model beyond varchar(100), after glosses have been staged.
         await fixture.ReportAsync([fixture.Entry(fixture.Senses[0]) with { Model = new string('x', 101) }]);
-        await Assert.ThrowsAsync<DbUpdateException>(() =>
-            VocabularyTranslationCommand.ApplyAsync(fixture.Db, fixture.Path, 1, default));
+        await Assert.ThrowsAsync<DbUpdateException>(() => VocabularyTranslationCommand.ApplyAsync(fixture.Db, fixture.Path, 1, default));
         fixture.Db.ChangeTracker.Clear();
         Assert.False(await fixture.Db.VocabularyGlosses.AnyAsync(g => fixture.Ids.Contains(g.VocabularySenseId) && g.Language == "vie"));
         Assert.False(await fixture.Db.AITranslationRecords.AnyAsync(a => a.EntityType == "VocabularySense" && fixture.Ids.Contains(a.EntityId)));
@@ -80,15 +77,25 @@ public class VocabularyTranslationPostgresTests
     {
         await using var fixture = await Fixture.CreateAsync();
         await fixture.ReportAsync([fixture.Entry(fixture.Senses[0]), fixture.Entry(fixture.Senses[1]) with { SourceHash = "bad" }]);
-        await Assert.ThrowsAsync<InvalidDataException>(() =>
-            VocabularyTranslationCommand.ApplyAsync(fixture.Db, fixture.Path, 10, default));
+        await Assert.ThrowsAsync<InvalidDataException>(() => VocabularyTranslationCommand.ApplyAsync(fixture.Db, fixture.Path, 10, default));
         Assert.False(await fixture.Db.VocabularyGlosses.AnyAsync(g => fixture.Ids.Contains(g.VocabularySenseId) && g.Language == "vie"));
     }
 
     private sealed class Fixture : IAsyncDisposable
     {
-        public required JapaneseAIDbContext Db { get; init; }
-        public Vocabulary Word { get; } = new() { Word = "vocab-worker-test-" + Guid.NewGuid().ToString("N"), Reading = "ぎんこう", Meaning = "isolated test fixture" };
+        public required JapaneseAIDbContext Db
+        {
+            get; init;
+        }
+        public Vocabulary Word
+        {
+            get;
+        } = new()
+        {
+            Word = "vocab-worker-test-" + Guid.NewGuid().ToString("N"),
+            Reading = "ぎんこう",
+            Meaning = "isolated test fixture"
+        };
         public List<VocabularySense> Senses { get; } = [];
         public int[] Ids => Senses.Select(s => s.Id).ToArray();
         public string Path { get; } = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "vocab-test-" + Guid.NewGuid().ToString("N") + ".jsonl");
@@ -97,7 +104,10 @@ public class VocabularyTranslationPostgresTests
         {
             var connection = new NpgsqlConnectionStringBuilder(Environment.GetEnvironmentVariable(VocabularyPostgresFactAttribute.Setting));
             Assert.Equal("japanese_ai_test_db", connection.Database);
-            var fixture = new Fixture { Db = new(new DbContextOptionsBuilder<JapaneseAIDbContext>().UseNpgsql(connection.ConnectionString).Options) };
+            var fixture = new Fixture
+            {
+                Db = new(new DbContextOptionsBuilder<JapaneseAIDbContext>().UseNpgsql(connection.ConnectionString).Options)
+            };
             try
             {
                 await fixture.Db.Database.OpenConnectionAsync();
@@ -105,14 +115,24 @@ public class VocabularyTranslationPostgresTests
                 check.CommandText = "SELECT current_database()";
                 Assert.Equal("japanese_ai_test_db", await check.ExecuteScalarAsync());
                 for (var i = 0; i < 4; i++)
-                    fixture.Senses.Add(new() { Vocabulary = fixture.Word, Language = "eng", Meaning = "bank", Order = i,
-                        Glosses = [new() { Language = "eng", Meaning = "bank", SortOrder = 0 }] });
+                    fixture.Senses.Add(new()
+                    {
+                        Vocabulary = fixture.Word,
+                        Language = "eng",
+                        Meaning = "bank",
+                        Order = i,
+                        Glosses = [new() { Language = "eng", Meaning = "bank", SortOrder = 0 }]
+                    });
                 fixture.Db.VocabularySenses.AddRange(fixture.Senses);
                 await fixture.Db.SaveChangesAsync();
                 Console.WriteLine($"TEST fixture vocabulary={fixture.Word.Id}; senses={string.Join(',', fixture.Ids)}; database=japanese_ai_test_db");
                 return fixture;
             }
-            catch { await fixture.DisposeAsync(); throw; }
+            catch
+            {
+                await fixture.DisposeAsync();
+                throw;
+            }
         }
 
         public VocabularyTranslationEntry Entry(VocabularySense sense)
@@ -120,17 +140,14 @@ public class VocabularyTranslationPostgresTests
             var source = VocabularyTranslationPolicy.Source(sense)!;
             return new(source, VocabularyTranslationPolicy.Hash(source), ["ngân hàng", "nhà băng"], "test-model");
         }
-        public Task ReportAsync(VocabularyTranslationEntry[] entries) =>
-            File.WriteAllLinesAsync(Path, entries.Select(e => JsonSerializer.Serialize(e)));
 
-        public async Task<string> SnapshotAsync() => JsonSerializer.Serialize(new
-        {
-            Glosses = await Db.VocabularyGlosses.AsNoTracking().Where(g => Ids.Contains(g.VocabularySenseId)).OrderBy(g => g.Id)
-                .Select(g => new { g.Id, g.VocabularySenseId, g.Language, g.Meaning, g.SortOrder }).ToArrayAsync(),
-            Audits = await Db.AITranslationRecords.AsNoTracking().Where(a => a.EntityType == "VocabularySense" && Ids.Contains(a.EntityId))
-                .OrderBy(a => a.Id).ToArrayAsync()
-        });
-
+        public Task ReportAsync(VocabularyTranslationEntry[] entries) => File.WriteAllLinesAsync(Path, entries.Select(e => JsonSerializer.Serialize(e)));
+        public async Task<string> SnapshotAsync() =>
+            JsonSerializer.Serialize(new
+            {
+                Glosses = await Db.VocabularyGlosses.AsNoTracking().Where(g => Ids.Contains(g.VocabularySenseId)).OrderBy(g => g.Id).Select(g => new { g.Id, g.VocabularySenseId, g.Language, g.Meaning, g.SortOrder }).ToArrayAsync(),
+                Audits = await Db.AITranslationRecords.AsNoTracking().Where(a => a.EntityType == "VocabularySense" && Ids.Contains(a.EntityId)).OrderBy(a => a.Id).ToArrayAsync()
+            });
         public async ValueTask DisposeAsync()
         {
             try
@@ -149,7 +166,12 @@ public class VocabularyTranslationPostgresTests
                     Console.WriteLine($"CLEANED fixture vocabulary={Word.Id}");
                 }
             }
-            finally { await Db.DisposeAsync(); if (File.Exists(Path)) File.Delete(Path); }
+            finally
+            {
+                await Db.DisposeAsync();
+                if (File.Exists(Path))
+                    File.Delete(Path);
+            }
         }
     }
 }

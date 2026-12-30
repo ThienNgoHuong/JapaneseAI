@@ -1,4 +1,3 @@
-﻿
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
@@ -7,21 +6,14 @@ using JapaneseAI.TranslationWorker.Models;
 using JapaneseAI.TranslationWorker.Services;
 using Xunit;
 
-[Trait("Category","Unit")]
+[Trait("Category", "Unit")]
 public sealed class KanjiHumanReviewWorkflowTests
 {
     [Fact]
     public void MissingDecision_IsRejected()
     {
         var data = CreateValidData();
-
-        var result = KanjiHumanReviewWorkflow.Evaluate(
-            null,
-            data.Report,
-            data.Audit,
-            data.English,
-            data.Vietnamese);
-
+        var result = KanjiHumanReviewWorkflow.Evaluate(null, data.Report, data.Audit, data.English, data.Vietnamese);
         AssertRejected(result);
     }
 
@@ -29,14 +21,7 @@ public sealed class KanjiHumanReviewWorkflowTests
     public void MissingReport_IsRejected()
     {
         var data = CreateValidData();
-
-        var result = KanjiHumanReviewWorkflow.Evaluate(
-            data.Decision,
-            null,
-            data.Audit,
-            data.English,
-            data.Vietnamese);
-
+        var result = KanjiHumanReviewWorkflow.Evaluate(data.Decision, null, data.Audit, data.English, data.Vietnamese);
         AssertRejected(result);
     }
 
@@ -44,18 +29,9 @@ public sealed class KanjiHumanReviewWorkflowTests
     public void MissingAudit_IsRejected()
     {
         var data = CreateValidData();
-
-        var result = KanjiHumanReviewWorkflow.Evaluate(
-            data.Decision,
-            data.Report,
-            null,
-            data.English,
-            data.Vietnamese);
-
+        var result = KanjiHumanReviewWorkflow.Evaluate(data.Decision, data.Report, null, data.English, data.Vietnamese);
         AssertRejected(result);
-        Assert.Contains(
-            "Audit record is missing.",
-            result.Errors);
+        Assert.Contains("Audit record is missing.", result.Errors);
     }
 
     [Fact]
@@ -63,13 +39,9 @@ public sealed class KanjiHumanReviewWorkflowTests
     {
         var data = CreateValidData();
         data.Audit.AIQualityStatus = "NotReviewed";
-
         var result = Evaluate(data);
-
         AssertRejected(result);
-        Assert.Contains(
-            "Audit has no persisted eligible AI review.",
-            result.Errors);
+        Assert.Contains("Audit has no persisted eligible AI review.", result.Errors);
     }
 
     [Fact]
@@ -77,64 +49,41 @@ public sealed class KanjiHumanReviewWorkflowTests
     {
         var data = CreateValidData();
         data.Report.SourceHash = "invalid-hash";
-
         var result = Evaluate(data);
-
         AssertRejected(result);
-        Assert.Contains(
-            "SourceHash is invalid.",
-            result.Errors);
+        Assert.Contains("SourceHash is invalid.", result.Errors);
     }
 
     [Fact]
     public void ChangedCurrentMeanings_IsRejected()
     {
         var data = CreateValidData();
-
         var changedVietnamese = new List<string>
         {
             "nghĩa đã thay đổi"
         };
-
-        var result = KanjiHumanReviewWorkflow.Evaluate(
-            data.Decision,
-            data.Report,
-            data.Audit,
-            data.English,
-            changedVietnamese);
-
+        var result = KanjiHumanReviewWorkflow.Evaluate(data.Decision, data.Report, data.Audit, data.English, changedVietnamese);
         AssertRejected(result);
-        Assert.Contains(
-            "Current Kanji meanings differ from reviewed source.",
-            result.Errors);
+        Assert.Contains("Current Kanji meanings differ from reviewed source.", result.Errors);
     }
 
     [Fact]
     public void ValidInputs_AreDryRunAccepted_WithoutDatabaseWrite()
     {
         var data = CreateValidData();
-
         var result = Evaluate(data);
-
         Assert.True(result.IsAccepted);
         Assert.False(result.DatabaseWritten);
         Assert.Equal("DryRunAccepted", result.Status);
         Assert.Empty(result.Errors);
     }
 
-    private static KanjiHumanReviewWorkflowResult Evaluate(
-        TestData data)
+    private static KanjiHumanReviewWorkflowResult Evaluate(TestData data)
     {
-        return KanjiHumanReviewWorkflow.Evaluate(
-            data.Decision,
-            data.Report,
-            data.Audit,
-            data.English,
-            data.Vietnamese);
+        return KanjiHumanReviewWorkflow.Evaluate(data.Decision, data.Report, data.Audit, data.English, data.Vietnamese);
     }
 
-    private static void AssertRejected(
-        KanjiHumanReviewWorkflowResult result)
+    private static void AssertRejected(KanjiHumanReviewWorkflowResult result)
     {
         Assert.False(result.IsAccepted);
         Assert.False(result.DatabaseWritten);
@@ -146,24 +95,17 @@ public sealed class KanjiHumanReviewWorkflowTests
     {
         const int kanjiId = 6;
         const string kanji = "愛";
-
         var english = new List<string>
         {
             "love",
             "affection"
         };
-
         var vietnamese = new List<string>
         {
             "tình yêu",
             "tình cảm"
         };
-
-        var hash = KanjiReviewHashHelper.Compute(
-            kanji,
-            english,
-            vietnamese);
-
+        var hash = KanjiReviewHashHelper.Compute(kanji, english, vietnamese);
         var decision = new KanjiHumanReviewDecision
         {
             KanjiId = kanjiId,
@@ -172,7 +114,6 @@ public sealed class KanjiHumanReviewWorkflowTests
             SourceHash = hash,
             DecidedAtUtc = DateTime.UtcNow
         };
-
         var report = new KanjiBatchReviewReportItem
         {
             KanjiId = kanjiId,
@@ -186,7 +127,6 @@ public sealed class KanjiHumanReviewWorkflowTests
             SaverDryRunAccepted = true,
             TransactionCheckPassed = true
         };
-
         var audit = new AITranslationRecord
         {
             EntityId = kanjiId,
@@ -200,13 +140,7 @@ public sealed class KanjiHumanReviewWorkflowTests
             AIReviewedAt = DateTime.UtcNow,
             TranslationJson = JsonSerializer.Serialize(vietnamese)
         };
-
-        return new TestData(
-            decision,
-            report,
-            audit,
-            english,
-            vietnamese);
+        return new TestData(decision, report, audit, english, vietnamese);
     }
 
     private sealed record TestData(

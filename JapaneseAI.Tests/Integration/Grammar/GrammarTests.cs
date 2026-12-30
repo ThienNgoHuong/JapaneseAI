@@ -8,8 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace JapaneseAI.Grammar.Tests;
-
-[Trait("Category","Integration")]
+[Trait("Category", "Integration")]
 public class GrammarTests
 {
     private sealed class FakeRepository : IGrammarRepository
@@ -17,15 +16,21 @@ public class GrammarTests
         public string LastQuery = "";
         public Task<Dictionary<int, int>> LevelsAsync(CancellationToken token = default) => Task.FromResult(new Dictionary<int, int> { [5] = 136 });
         public Task<(List<GrammarPoint> Items, int Total)> SearchAsync(int? level, string query, int page, int size, CancellationToken token = default)
-        { LastQuery = query; return Task.FromResult((new List<GrammarPoint>(), 0)); }
+        {
+            LastQuery = query;
+            return Task.FromResult((new List<GrammarPoint>(), 0));
+        }
+
         public Task<GrammarPoint?> GetAsync(int id, CancellationToken token = default) => Task.FromResult<GrammarPoint?>(null);
     }
 
     [Theory]
-    [InlineData(0, 1, 20)] [InlineData(6, 1, 20)] [InlineData(5, 0, 20)] [InlineData(5, 1, 51)]
+    [InlineData(0, 1, 20)]
+    [InlineData(6, 1, 20)]
+    [InlineData(5, 0, 20)]
+    [InlineData(5, 1, 51)]
     public async Task RejectsInvalidParameters(int level, int page, int size) =>
         await Assert.ThrowsAsync<ArgumentException>(() => new GrammarService(new FakeRepository()).SearchAsync(level, "", page, size));
-
     [Fact]
     public async Task NormalizesQueryAndReturnsAllLevels()
     {
@@ -56,11 +61,14 @@ public class GrammarTests
             await File.WriteAllTextAsync(Path.Combine(directory, "grammar_ja_N5_full_alphabetical_0001.json"), "[]");
             await Assert.ThrowsAsync<InvalidDataException>(() => GrammarImportService.ReadAsync(directory));
         }
-        finally { Directory.Delete(directory, true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
     }
 }
 
-[Trait("Category","Integration")]
+[Trait("Category", "Integration")]
 public sealed class GrammarDatabaseFactAttribute : FactAttribute
 {
     public GrammarDatabaseFactAttribute()
@@ -70,7 +78,7 @@ public sealed class GrammarDatabaseFactAttribute : FactAttribute
     }
 }
 
-[Trait("Category","Integration")]
+[Trait("Category", "Integration")]
 public class GrammarDatabaseTests
 {
     [GrammarDatabaseFact]

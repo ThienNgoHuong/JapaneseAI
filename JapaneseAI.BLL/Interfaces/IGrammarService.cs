@@ -1,7 +1,6 @@
 using JapaneseAI.BLL.DTOs.Grammar;
 
 namespace JapaneseAI.BLL.Interfaces;
-
 public interface IGrammarService
 {
     Task<List<GrammarLevelResponse>> LevelsAsync(CancellationToken token = default);

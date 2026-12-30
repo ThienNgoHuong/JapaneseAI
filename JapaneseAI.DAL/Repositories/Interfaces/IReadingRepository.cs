@@ -1,6 +1,6 @@
 using JapaneseAI.DAL.Entities;
-namespace JapaneseAI.DAL.Repositories.Interfaces;
 
+namespace JapaneseAI.DAL.Repositories.Interfaces;
 public interface IReadingRepository
 {
     Task<List<(ReadingSource Source, int Count)>> SourcesAsync(CancellationToken token);

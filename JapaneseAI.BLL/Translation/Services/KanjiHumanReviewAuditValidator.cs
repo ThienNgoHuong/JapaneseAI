@@ -1,9 +1,7 @@
-
 using JapaneseAI.DAL.Entities;
 using JapaneseAI.BLL.Translation.Models;
 
 namespace JapaneseAI.BLL.Translation.Services;
-
 public static class KanjiHumanReviewAuditValidator
 {
     public static List<string> Validate(
@@ -11,25 +9,18 @@ public static class KanjiHumanReviewAuditValidator
         KanjiBatchReviewReportItem? reportItem,
         AITranslationRecord? audit)
     {
-        var errors = KanjiHumanReviewSourceValidator.Validate(
-            decision,
-            reportItem);
-
+        var errors = KanjiHumanReviewSourceValidator.Validate(decision, reportItem);
         if (errors.Count > 0)
             return errors;
-
         if (decision is null || reportItem is null)
             return ["Human review source is missing."];
-
         if (audit is null)
         {
             errors.Add("Audit record is missing.");
             return errors;
         }
 
-        if (audit.EntityType != "Kanji" ||
-            audit.EntityId != decision!.KanjiId ||
-            audit.TargetLanguage != "vie")
+        if (audit.EntityType != "Kanji" || audit.EntityId != decision!.KanjiId || audit.TargetLanguage != "vie")
         {
             errors.Add("Audit identity does not match.");
         }
@@ -44,38 +35,25 @@ public static class KanjiHumanReviewAuditValidator
             errors.Add("Audit is not pending human review.");
         }
 
-        if (audit.AIQualityStatus is not
-            ("Approved" or "NeedsReview"))
+        if (audit.AIQualityStatus is not ("Approved" or "NeedsReview"))
         {
-            errors.Add(
-                "Audit has no persisted eligible AI review.");
+            errors.Add("Audit has no persisted eligible AI review.");
         }
 
-        if (!string.Equals(
-                audit.AIQualityStatus,
-                reportItem!.AIQualityStatus,
-                StringComparison.Ordinal))
+        if (!string.Equals(audit.AIQualityStatus, reportItem!.AIQualityStatus, StringComparison.Ordinal))
         {
-            errors.Add(
-                "Audit AI quality status differs from report.");
+            errors.Add("Audit AI quality status differs from report.");
         }
 
-        if (!string.Equals(
-                audit.AIReviewSourceHash,
-                decision.SourceHash,
-                StringComparison.Ordinal))
+        if (!string.Equals(audit.AIReviewSourceHash, decision.SourceHash, StringComparison.Ordinal))
         {
-            errors.Add(
-                "Audit AI review source hash does not match.");
+            errors.Add("Audit AI review source hash does not match.");
         }
 
-        if (string.IsNullOrWhiteSpace(audit.AIReviewJson) ||
-            audit.AIReviewedAt is null)
+        if (string.IsNullOrWhiteSpace(audit.AIReviewJson) || audit.AIReviewedAt is null)
         {
-            errors.Add(
-                "Persisted AI review evidence is incomplete.");
+            errors.Add("Persisted AI review evidence is incomplete.");
         }
-
 
         if (string.IsNullOrWhiteSpace(audit.TranslationJson))
         {
@@ -85,35 +63,18 @@ public static class KanjiHumanReviewAuditValidator
         {
             try
             {
-                var auditMeanings =
-                    System.Text.Json.JsonSerializer.Deserialize<List<string>>(
-                        audit.TranslationJson);
-
-                if (auditMeanings is null ||
-                    auditMeanings.Count == 0 ||
-                    auditMeanings.Any(string.IsNullOrWhiteSpace))
+                var auditMeanings = System.Text.Json.JsonSerializer.Deserialize<List<string>>(audit.TranslationJson);
+                if (auditMeanings is null || auditMeanings.Count == 0 || auditMeanings.Any(string.IsNullOrWhiteSpace))
                 {
-                    errors.Add(
-                        "Audit translation meanings are invalid.");
+                    errors.Add("Audit translation meanings are invalid.");
                 }
                 else
                 {
-                    var normalizedAudit = auditMeanings
-                        .Select(x => x.Trim().Normalize(
-                            System.Text.NormalizationForm.FormC))
-                        .ToList();
-
-                    var normalizedReport = reportItem!.VietnameseMeanings
-                        .Select(x => x.Trim().Normalize(
-                            System.Text.NormalizationForm.FormC))
-                        .ToList();
-
-                    if (!normalizedAudit.SequenceEqual(
-                            normalizedReport,
-                            StringComparer.Ordinal))
+                    var normalizedAudit = auditMeanings.Select(x => x.Trim().Normalize(System.Text.NormalizationForm.FormC)).ToList();
+                    var normalizedReport = reportItem!.VietnameseMeanings.Select(x => x.Trim().Normalize(System.Text.NormalizationForm.FormC)).ToList();
+                    if (!normalizedAudit.SequenceEqual(normalizedReport, StringComparer.Ordinal))
                     {
-                        errors.Add(
-                            "Audit translation meanings differ from report.");
+                        errors.Add("Audit translation meanings differ from report.");
                     }
                 }
             }
@@ -124,6 +85,5 @@ public static class KanjiHumanReviewAuditValidator
         }
 
         return errors;
-
     }
 }

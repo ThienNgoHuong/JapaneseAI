@@ -1,10 +1,9 @@
-﻿using JapaneseAI.DAL.Entities;
+using JapaneseAI.DAL.Entities;
 using JapaneseAI.TranslationWorker.Services;
 using Xunit;
 
 namespace JapaneseAI.TranslationWorker.Tests;
-
-[Trait("Category","Unit")]
+[Trait("Category", "Unit")]
 public sealed class KanjiAIReviewAuditEligibilityTests
 {
     private static AITranslationRecord CreateAudit() => new()
@@ -17,13 +16,10 @@ public sealed class KanjiAIReviewAuditEligibilityTests
         ReviewStatus = "PendingReview",
         AIQualityStatus = "NotReviewed"
     };
-
     [Fact]
     public void EligibleAudit_Passes()
     {
-        Assert.Empty(
-            KanjiAIReviewAuditEligibilityPolicy.Validate(
-                CreateAudit(), 6));
+        Assert.Empty(KanjiAIReviewAuditEligibilityPolicy.Validate(CreateAudit(), 6));
     }
 
     [Fact]
@@ -31,9 +27,7 @@ public sealed class KanjiAIReviewAuditEligibilityTests
     {
         var audit = CreateAudit();
         audit.Status = "Pending";
-
-        Assert.NotEmpty(
-            KanjiAIReviewAuditEligibilityPolicy.Validate(audit, 6));
+        Assert.NotEmpty(KanjiAIReviewAuditEligibilityPolicy.Validate(audit, 6));
     }
 
     [Fact]
@@ -41,10 +35,7 @@ public sealed class KanjiAIReviewAuditEligibilityTests
     {
         var audit = CreateAudit();
         audit.AIQualityStatus = "Approved";
-
-        Assert.Contains(
-            KanjiAIReviewAuditEligibilityPolicy.Validate(audit, 6),
-            e => e.Contains("AI quality"));
+        Assert.Contains(KanjiAIReviewAuditEligibilityPolicy.Validate(audit, 6), e => e.Contains("AI quality"));
     }
 
     [Fact]
@@ -52,10 +43,7 @@ public sealed class KanjiAIReviewAuditEligibilityTests
     {
         var audit = CreateAudit();
         audit.ReviewStatus = "Approved";
-
-        Assert.Contains(
-            KanjiAIReviewAuditEligibilityPolicy.Validate(audit, 6),
-            e => e.Contains("Human review"));
+        Assert.Contains(KanjiAIReviewAuditEligibilityPolicy.Validate(audit, 6), e => e.Contains("Human review"));
     }
 
     [Fact]
@@ -63,17 +51,13 @@ public sealed class KanjiAIReviewAuditEligibilityTests
     {
         var audit = CreateAudit();
         audit.EntityType = "Vocabulary";
-
-        Assert.NotEmpty(
-            KanjiAIReviewAuditEligibilityPolicy.Validate(audit, 6));
+        Assert.NotEmpty(KanjiAIReviewAuditEligibilityPolicy.Validate(audit, 6));
     }
 
     [Fact]
     public void WrongKanjiId_IsBlocked()
     {
-        Assert.NotEmpty(
-            KanjiAIReviewAuditEligibilityPolicy.Validate(
-                CreateAudit(), 1));
+        Assert.NotEmpty(KanjiAIReviewAuditEligibilityPolicy.Validate(CreateAudit(), 1));
     }
 
     [Fact]
@@ -81,15 +65,12 @@ public sealed class KanjiAIReviewAuditEligibilityTests
     {
         var audit = CreateAudit();
         audit.TargetLanguage = "eng";
-
-        Assert.NotEmpty(
-            KanjiAIReviewAuditEligibilityPolicy.Validate(audit, 6));
+        Assert.NotEmpty(KanjiAIReviewAuditEligibilityPolicy.Validate(audit, 6));
     }
 
     [Fact]
     public void MissingAudit_IsBlocked()
     {
-        Assert.NotEmpty(
-            KanjiAIReviewAuditEligibilityPolicy.Validate(null, 6));
+        Assert.NotEmpty(KanjiAIReviewAuditEligibilityPolicy.Validate(null, 6));
     }
 }

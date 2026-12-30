@@ -1,6 +1,6 @@
 using JapaneseAI.DAL.Entities;
-namespace JapaneseAI.DAL.Repositories.Interfaces;
 
+namespace JapaneseAI.DAL.Repositories.Interfaces;
 public interface IKanjiStudyRepository
 {
     Task<KanjiStudyDatabasePage> PageAsync(int level, string query, string sort, int offset, int limit, CancellationToken token);

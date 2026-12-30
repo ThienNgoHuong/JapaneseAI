@@ -1,10 +1,9 @@
-﻿using JapaneseAI.TranslationWorker.Models;
+using JapaneseAI.TranslationWorker.Models;
 using JapaneseAI.TranslationWorker.Services;
 using Xunit;
 
 namespace JapaneseAI.TranslationWorker.Tests;
-
-[Trait("Category","Unit")]
+[Trait("Category", "Unit")]
 public sealed class KanjiTrustedReviewIntegrityTests
 {
     private static KanjiReviewResult CreateReview() => new()
@@ -14,14 +13,12 @@ public sealed class KanjiTrustedReviewIntegrityTests
         Reason = "Các nghĩa tiếng Việt phù hợp.",
         SuggestedMeanings = new()
     };
-
     private static KanjiTrustedReviewResult CreateResult(
         Action<KanjiReviewResult>? modifyReview = null,
         Action<KanjiAIReviewProvenance>? modifyProvenance = null)
     {
         var review = CreateReview();
         modifyReview?.Invoke(review);
-
         var provenance = new KanjiAIReviewProvenance
         {
             SourceType = "GeminiApi",
@@ -30,12 +27,9 @@ public sealed class KanjiTrustedReviewIntegrityTests
             ExecutionId = Guid.NewGuid().ToString("D"),
             ExecutedAtUtc = DateTime.UtcNow,
             IsSimulation = false,
-            ReviewResultHash =
-                KanjiReviewResultHashHelper.Compute(review)
+            ReviewResultHash = KanjiReviewResultHashHelper.Compute(review)
         };
-
         modifyProvenance?.Invoke(provenance);
-
         return new KanjiTrustedReviewResult
         {
             Review = review,
@@ -46,16 +40,13 @@ public sealed class KanjiTrustedReviewIntegrityTests
     [Fact]
     public void ConsistentSyntheticResult_PassesIntegrityCheck()
     {
-        Assert.Empty(
-            KanjiTrustedReviewIntegrityValidator.Validate(
-                CreateResult()));
+        Assert.Empty(KanjiTrustedReviewIntegrityValidator.Validate(CreateResult()));
     }
 
     [Fact]
     public void NullResult_IsBlocked()
     {
-        Assert.NotEmpty(
-            KanjiTrustedReviewIntegrityValidator.Validate(null));
+        Assert.NotEmpty(KanjiTrustedReviewIntegrityValidator.Validate(null));
     }
 
     [Fact]
@@ -66,9 +57,7 @@ public sealed class KanjiTrustedReviewIntegrityTests
             Review = null!,
             Provenance = CreateResult().Provenance
         };
-
-        Assert.NotEmpty(
-            KanjiTrustedReviewIntegrityValidator.Validate(result));
+        Assert.NotEmpty(KanjiTrustedReviewIntegrityValidator.Validate(result));
     }
 
     [Fact]
@@ -79,50 +68,34 @@ public sealed class KanjiTrustedReviewIntegrityTests
             Review = CreateReview(),
             Provenance = null!
         };
-
-        Assert.NotEmpty(
-            KanjiTrustedReviewIntegrityValidator.Validate(result));
+        Assert.NotEmpty(KanjiTrustedReviewIntegrityValidator.Validate(result));
     }
 
     [Fact]
     public void ModifiedHash_IsBlocked()
     {
-        var result = CreateResult(
-            modifyProvenance: p =>
-                p.ReviewResultHash = new string('a', 64));
-
-        Assert.Contains(
-            KanjiTrustedReviewIntegrityValidator.Validate(result),
-            e => e.Contains("ReviewResultHash"));
+        var result = CreateResult(modifyProvenance: p => p.ReviewResultHash = new string('a', 64));
+        Assert.Contains(KanjiTrustedReviewIntegrityValidator.Validate(result), e => e.Contains("ReviewResultHash"));
     }
 
     [Fact]
     public void Simulation_IsBlocked()
     {
-        var result = CreateResult(
-            modifyProvenance: p => p.IsSimulation = true);
-
-        Assert.NotEmpty(
-            KanjiTrustedReviewIntegrityValidator.Validate(result));
+        var result = CreateResult(modifyProvenance: p => p.IsSimulation = true);
+        Assert.NotEmpty(KanjiTrustedReviewIntegrityValidator.Validate(result));
     }
 
     [Fact]
     public void FakeProvider_IsBlocked()
     {
-        var result = CreateResult(
-            modifyProvenance: p => p.Provider = "Unknown");
-
-        Assert.NotEmpty(
-            KanjiTrustedReviewIntegrityValidator.Validate(result));
+        var result = CreateResult(modifyProvenance: p => p.Provider = "Unknown");
+        Assert.NotEmpty(KanjiTrustedReviewIntegrityValidator.Validate(result));
     }
 
     [Fact]
     public void MissingReason_IsBlocked()
     {
-        var result = CreateResult(
-            modifyReview: r => r.Reason = "");
-
-        Assert.NotEmpty(
-            KanjiTrustedReviewIntegrityValidator.Validate(result));
+        var result = CreateResult(modifyReview: r => r.Reason = "");
+        Assert.NotEmpty(KanjiTrustedReviewIntegrityValidator.Validate(result));
     }
 }

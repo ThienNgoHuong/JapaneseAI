@@ -1,7 +1,6 @@
 using JapaneseAI.DAL.Entities;
 
 namespace JapaneseAI.DAL.Repositories.Interfaces;
-
 public interface IGrammarRepository
 {
     Task<Dictionary<int, int>> LevelsAsync(CancellationToken token = default);

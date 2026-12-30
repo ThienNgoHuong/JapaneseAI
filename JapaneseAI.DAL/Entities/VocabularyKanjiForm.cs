@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -6,10 +6,19 @@ namespace JapaneseAI.DAL.Entities
 {
     public class VocabularyKanjiForm
     {
-        public int Id { get; set; }
-        public int VocabularyId { get; set; }
+        public int Id
+        {
+            get; set;
+        }
+        public int VocabularyId
+        {
+            get; set;
+        }
         public string Text { get; set; } = string.Empty;
-        public int SortOrder { get; set; }
+        public int SortOrder
+        {
+            get; set;
+        }
         public Vocabulary Vocabulary { get; set; } = null!;
     }
 }

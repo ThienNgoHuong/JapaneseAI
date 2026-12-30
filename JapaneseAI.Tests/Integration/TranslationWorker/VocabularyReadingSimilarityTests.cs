@@ -5,18 +5,16 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
 namespace JapaneseAI.TranslationWorker.Tests;
-
-[Trait("Category","Integration")]
+[Trait("Category", "Integration")]
 public class VocabularyReadingSimilarityTests
 {
     [Theory]
     [InlineData("ソコガワ", "そこがわ")]
     [InlineData("ｿｺｶﾞﾜ", "そこがわ")]
     [InlineData("そこそこ", "そこそこ")]
-    public void NormalizesKanaForReadingSeeds(string source, string expected) =>
-        Assert.Equal(expected, VocabularyReadingSimilarity.Normalize(source));
-
-    [Fact] public void RepeatedReadingSharesTwoKanaWithDifferentWord()
+    public void NormalizesKanaForReadingSeeds(string source, string expected) => Assert.Equal(expected, VocabularyReadingSimilarity.Normalize(source));
+    [Fact]
+    public void RepeatedReadingSharesTwoKanaWithDifferentWord()
     {
         var repeated = VocabularyReadingSimilarity.Prefixes(["そこそこ"]);
         var leather = VocabularyReadingSimilarity.Prefixes(["そこがわ"]);
@@ -24,34 +22,40 @@ public class VocabularyReadingSimilarityTests
         Assert.DoesNotContain("そ", repeated);
     }
 
-    [Fact] public void SingleKanaAndNonReadingInputsDoNotBroadenSearch() =>
-        Assert.Empty(VocabularyReadingSimilarity.Prefixes(["そ", "底革", "%", "_", "hello"]));
-
+    [Fact]
+    public void SingleKanaAndNonReadingInputsDoNotBroadenSearch() => Assert.Empty(VocabularyReadingSimilarity.Prefixes(["そ", "底革", "%", "_", "hello"]));
     [VocabularyPostgresFact]
     public async Task RelatedQueryWorksBothDirectionsAndPaginatesWithoutDuplicates()
     {
         var cs = new NpgsqlConnectionStringBuilder(Environment.GetEnvironmentVariable(VocabularyPostgresFactAttribute.Setting));
         Assert.Equal("japanese_ai_test_db", cs.Database);
-        await using var db = new JapaneseAIDbContext(new DbContextOptionsBuilder<JapaneseAIDbContext>()
-            .UseNpgsql(cs.ConnectionString).Options);
+        await using var db = new JapaneseAIDbContext(new DbContextOptionsBuilder<JapaneseAIDbContext>().UseNpgsql(cs.ConnectionString).Options);
         await db.Database.OpenConnectionAsync();
         using (var check = db.Database.GetDbConnection().CreateCommand())
         {
             check.CommandText = "SELECT current_database()";
             Assert.Equal("japanese_ai_test_db", await check.ExecuteScalarAsync());
         }
+
         Vocabulary Word(string word, string reading, params string[] readings) => new()
         {
-            Word = word, Reading = reading, Meaning = "isolated related-reading test",
+            Word = word,
+            Reading = reading,
+            Meaning = "isolated related-reading test",
             Readings = readings.Select((r, i) => new VocabularyReading { Reading = r, SortOrder = i }).ToList()
         };
         var repeated = Word("そこそこ", "そこそこ", "そこそこ");
         var leather = Word("底革", "そこがわ", "そこがわ");
         var alternative = Word("fixture-alternative", "べつ", "ソコソコ");
         var unrelated = Word("fixture-unrelated", "そら", "そら");
-        var words = new List<Vocabulary> { repeated, leather, alternative, unrelated };
-        words.AddRange(Enumerable.Range(0, 24).Select(i => Word("fixture-" + i,
-            "そこ" + (char)('\u3041' + i), "そこ" + (char)('\u3041' + i))));
+        var words = new List<Vocabulary>
+        {
+            repeated,
+            leather,
+            alternative,
+            unrelated
+        };
+        words.AddRange(Enumerable.Range(0, 24).Select(i => Word("fixture-" + i, "そこ" + (char)('\u3041' + i), "そこ" + (char)('\u3041' + i))));
         try
         {
             db.Vocabularies.AddRange(words);
